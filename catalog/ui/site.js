@@ -57,7 +57,51 @@
     autoOff: ['自动运行已关闭', 'Auto-run off'],
     prev: ['上一个示例', 'Previous example'],
     next: ['下一个示例', 'Next example'],
+    heroEyebrow: ['WebGL2 · TypeScript · G6 5.x 风格 API', 'WebGL2 · TypeScript · G6 5.x-style API'],
+    heroTitle: ['在浏览器里流畅地画关系图', 'Fast, interactive graphs in the browser'],
+    heroLead: [
+      'GL6 用 WebGL2 绘制二维图，沿用 G6 的数据、配置和方法名。下面每个示例都能在线修改、运行，并下载为独立网页。',
+      'GL6 draws 2D graphs with WebGL2 and keeps G6’s data, options and method names. Every example below can be edited, run and downloaded as a standalone page.',
+    ],
+    quickStart: ['快速开始', 'Get started'],
+    browse: ['浏览示例', 'Browse examples'],
+    copyInstall: ['复制安装命令', 'Copy install command'],
+    statExamples: ['可编辑示例', 'editable examples'],
+    statSections: ['分类', 'categories'],
+    statGroups: ['分组', 'groups'],
+    statLayouts: ['内置布局', 'built-in layouts'],
+    demos: ['完整演示', 'Full demos'],
+    labText: [
+      '六种场景的交互工作台：邻居、折叠、框选、连线与撤销。',
+      'Six scenes with neighbours, collapse, selection, linking and undo.',
+    ],
+    playgroundText: [
+      '拖入自己的 JSON，试用布局、改色、组合与导出。',
+      'Drop in your own JSON to try layouts, styling, combos and export.',
+    ],
+    analysis: ['路网分析', 'Network analysis'],
+    analysisText: [
+      '带权最短路径、PageRank、时间轴和集合轮廓。',
+      'Weighted shortest paths, PageRank, a timeline and set outlines.',
+    ],
+    stress: ['大图测试', 'Stress test'],
+    stressText: [
+      '在 1,000 至 100,000 个节点之间切换并实时更新。',
+      'Switch between 1,000 and 100,000 nodes with live updates.',
+    ],
+    categories: ['按分类浏览', 'Browse by category'],
+    onPage: ['本页内容', 'On this page'],
+    previous: ['上一篇', 'Previous'],
+    following: ['下一篇', 'Next'],
+    groupStart: ['入门', 'Get started'],
+    groupGuides: ['指南', 'Guides'],
+    groupDeep: ['深入', 'In depth'],
   };
+  const docGroups = [
+    ['groupStart', ['README', 'gallery', 'playground']],
+    ['groupGuides', ['api', 'extensions', 'migration']],
+    ['groupDeep', ['architecture', 'performance', 'testing']],
+  ];
   const icons = {
     feature: 'M12 2l3.1 6.5 7 1-5.1 5 1.25 7L12 18l-6.25 3.5L7 14.5l-5-5 6.9-1Z',
     layout:
@@ -86,6 +130,11 @@
     code: 'm7 5-6 7 6 7m10-14 6 7-6 7m-3-16-4 18',
     prev: 'm15 5-7 7 7 7',
     next: 'm9 5 7 7-7 7',
+    arrow: 'M5 12h14m-6-6 6 6-6 6',
+    lab: 'M3 4h18v12H3ZM8 20h8m-4-4v4M7 12l3-3 3 2 4-4',
+    playground: 'M12 15V3m-5 5 5-5 5 5M4 15v5h16v-5',
+    analysis: 'M5 16V9m7 7V4m7 12v-5M3 20h18',
+    stress: 'M12 14l4-4M3.3 19a10 10 0 1 1 17.4 0',
   };
   icons['scene-case'] = icons.algorithm = icons.feature;
   icons.performance = icons.layout;
@@ -254,9 +303,158 @@
   function jump(el) {
     main.scrollTop = el.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop - 32;
   }
+  // Decorative network drawn once per render; seeded so the picture is stable between visits.
+  function heroArt() {
+    let seed = 7;
+    const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+    const hubs = [
+      [250, 170, '#305dd6'],
+      [120, 92, '#159c81'],
+      [390, 88, '#7359cc'],
+      [110, 270, '#e08a2c'],
+      [392, 272, '#d0587e'],
+    ];
+    const nodes = [],
+      edges = [];
+    hubs.forEach(([x, y, color], h) => {
+      nodes.push({ x, y, r: h ? 11 : 16, color, hub: true });
+      if (h) edges.push([0, nodes.length - 1, color]);
+      const n = h ? 5 : 0;
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2 + rand() * 0.8 + h;
+        const d = 46 + rand() * 26;
+        nodes.push({ x: x + Math.cos(a) * d, y: y + Math.sin(a) * d * 0.85, r: 4 + rand() * 2.5, color });
+        edges.push([nodes.findIndex((p) => p.x === x && p.y === y), nodes.length - 1, color]);
+      }
+    });
+    for (let i = 0; i < 6; i++) {
+      const a = 1 + Math.floor(rand() * (nodes.length - 1)),
+        b = 1 + Math.floor(rand() * (nodes.length - 1));
+      if (nodes[a].color !== nodes[b].color) edges.push([a, b, '#9fb0cc', true]);
+    }
+    return (
+      '<svg class="hero-art" viewBox="0 0 500 350" aria-hidden="true">' +
+      edges
+        .map(
+          ([a, b, color, dashed], i) =>
+            '<line x1="' +
+            nodes[a].x.toFixed(1) +
+            '" y1="' +
+            nodes[a].y.toFixed(1) +
+            '" x2="' +
+            nodes[b].x.toFixed(1) +
+            '" y2="' +
+            nodes[b].y.toFixed(1) +
+            '" stroke="' +
+            color +
+            '"' +
+            (dashed ? ' class="dashed"' : ' style="--d:' + ((i * 0.37) % 3).toFixed(2) + 's"') +
+            '/>',
+        )
+        .join('') +
+      nodes
+        .map(
+          (n, i) =>
+            '<circle cx="' +
+            n.x.toFixed(1) +
+            '" cy="' +
+            n.y.toFixed(1) +
+            '" r="' +
+            n.r.toFixed(1) +
+            '" fill="' +
+            (n.hub ? n.color : 'white') +
+            '" stroke="' +
+            n.color +
+            '"' +
+            (n.hub ? ' class="hub" style="--d:' + (i * 0.4).toFixed(1) + 's"' : '') +
+            '/>',
+        )
+        .join('') +
+      '</svg>'
+    );
+  }
+  function hero() {
+    const sections = catalog.sections.length,
+      groups = catalog.sections.reduce((n, s) => n + s.groups.length, 0),
+      layouts = catalog.sections.find((s) => s.key === 'layout');
+    const install = 'npm install ./gl6-' + catalog.package + '.tgz';
+    const tile = (url, key, text, iconName) =>
+      '<a class="tile" href="' +
+      url +
+      '"><span class="tile-icon">' +
+      icon(iconName, 20) +
+      '</span><strong>' +
+      t(key) +
+      '</strong><span>' +
+      t(text) +
+      '</span></a>';
+    return (
+      '<div class="hero"><div class="hero-copy"><span class="eyebrow">' +
+      t('heroEyebrow') +
+      '</span><h1>' +
+      t('heroTitle') +
+      '</h1><p>' +
+      t('heroLead') +
+      '</p><div class="hero-actions"><a class="button primary" href="' +
+      href('docs/README') +
+      '">' +
+      t('quickStart') +
+      icon('arrow', 16) +
+      '</a><button type="button" class="button" data-goto="' +
+      catalog.sections[0].key +
+      '">' +
+      t('browse') +
+      '</button></div><button type="button" class="install" id="install" title="' +
+      t('copyInstall') +
+      '"><span>$</span><code>' +
+      safe(install) +
+      '</code>' +
+      icon('copy', 15) +
+      '</button></div>' +
+      heroArt() +
+      '</div><dl class="stats"><div><dt>' +
+      rows.length +
+      '</dt><dd>' +
+      t('statExamples') +
+      '</dd></div><div><dt>' +
+      sections +
+      '</dt><dd>' +
+      t('statSections') +
+      '</dd></div><div><dt>' +
+      groups +
+      '</dt><dd>' +
+      t('statGroups') +
+      '</dd></div><div><dt>' +
+      (layouts ? 19 : '—') +
+      '</dt><dd>' +
+      t('statLayouts') +
+      '</dd></div></dl><div class="tiles" aria-label="' +
+      t('demos') +
+      '">' +
+      tile('../index.html', 'lab', 'labText', 'lab') +
+      tile('../playground.html', 'playground', 'playgroundText', 'playground') +
+      tile('../analysis.html', 'analysis', 'analysisText', 'analysis') +
+      tile('../stress.html', 'stress', 'stressText', 'stress') +
+      '</div><div class="chips"><span>' +
+      t('categories') +
+      '</span>' +
+      catalog.sections
+        .map(
+          (section) =>
+            '<button type="button" data-goto="' +
+            section.key +
+            '">' +
+            icon(section.key, 14) +
+            title(section) +
+            '</button>',
+        )
+        .join('') +
+      '</div>'
+    );
+  }
   function list() {
     const railHtml = [],
-      html = ['<h1 class="visually-hidden">' + t('examples') + '</h1>'];
+      html = [hero()];
     for (const section of catalog.sections) {
       const groups = section.groups,
         items = groups.flatMap((g) => g.items);
@@ -273,7 +471,10 @@
         '<section id="' +
           section.key +
           '"><h2>' +
+          icon(section.key, 22) +
+          '<span>' +
           title(section) +
+          '</span>' +
           '<small>' +
           count(items.length) +
           '</small></h2>',
@@ -297,9 +498,11 @@
               href(row.id) +
               '"><span class="thumb"><img loading="lazy" width="640" height="400" src="' +
               thumb(row) +
-              '" alt=""></span>' +
+              '" alt=""></span><span>' +
               title(item) +
-              '</a>',
+              '<i class="go">' +
+              icon('arrow', 15) +
+              '</i></span></a>',
           );
         }
         html.push('</div>');
@@ -331,6 +534,9 @@
     };
     track();
     main.addEventListener('scroll', track, { passive: true });
+    for (const button of $$('[data-goto]', main))
+      button.onclick = () => jump(document.getElementById(button.dataset.goto));
+    $('#install').onclick = () => copyText($('#install code').textContent);
     for (const button of $$('[data-jump]', rail))
       button.onclick = () => {
         const sub = button.nextElementSibling;
@@ -479,21 +685,109 @@
     const chapter = Object.hasOwn(all, name) ? all[name] : null;
     if (!chapter) return missing();
     document.title = chapter.title + ' · GL6';
+    const label = (id) => safe(id === 'README' ? 'GL6 · 快速开始' : all[id].title);
+    const grouped = docGroups.map(([, ids]) => ids).flat();
+    const groups = [...docGroups, ['docs', Object.keys(all).filter((id) => !grouped.includes(id))]];
     rail.innerHTML =
       mobileNav() +
-      Object.entries(all)
+      groups
+        .map(([key, ids]) => [key, ids.filter((id) => Object.hasOwn(all, id))])
+        .filter(([, ids]) => ids.length)
         .map(
-          ([id, value]) =>
-            '<a class="navitem" href="' +
-            href('docs/' + id) +
-            '" ' +
-            (name === id ? 'aria-current="page"' : '') +
-            '>' +
-            safe(id === 'README' ? 'GL6 · 快速开始' : value.title) +
-            '</a>',
+          ([key, ids]) =>
+            '<p class="rail-label">' +
+            t(key) +
+            '</p>' +
+            ids
+              .map(
+                (id) =>
+                  '<a class="navitem" data-doc="' +
+                  id +
+                  '" href="' +
+                  href('docs/' + id) +
+                  '" ' +
+                  (name === id ? 'aria-current="page"' : '') +
+                  '>' +
+                  label(id) +
+                  '</a>',
+              )
+              .join(''),
         )
         .join('');
-    main.innerHTML = '<article class="prose">' + chapter.html + '</article>';
+    const order = $$('a[data-doc]', rail).map((a) => a.dataset.doc);
+    const at = order.indexOf(name);
+    const pagerLink = (id, cls, key) =>
+      id
+        ? '<a class="' +
+          cls +
+          '" href="' +
+          href('docs/' + id) +
+          '"><small>' +
+          t(key) +
+          '</small>' +
+          label(id) +
+          '</a>'
+        : '';
+    main.innerHTML =
+      '<div class="doc-column"><nav class="crumbs" aria-label="breadcrumb"><a href="' +
+      href('docs/README') +
+      '">' +
+      t('docs') +
+      '</a>/<span>' +
+      label(name) +
+      '</span></nav><article class="prose">' +
+      chapter.html +
+      '</article><nav class="doc-pager">' +
+      pagerLink(order[at - 1], 'prev', 'previous') +
+      pagerLink(order[at + 1], 'next', 'following') +
+      '</nav></div><nav class="toc" aria-label="' +
+      t('onPage') +
+      '"></nav>';
+    const headings = $$('.prose h2', main);
+    const toc = $('.toc', main);
+    if (headings.length < 2) toc.remove();
+    else {
+      toc.innerHTML =
+        '<strong>' +
+        t('onPage') +
+        '</strong>' +
+        headings
+          .map((h, i) => {
+            h.id = 'section-' + (i + 1);
+            return (
+              '<a href="' +
+              href('docs/' + name) +
+              '" data-anchor="' +
+              h.id +
+              '">' +
+              safe(h.textContent) +
+              '</a>'
+            );
+          })
+          .join('');
+      const links = $$('a', toc);
+      for (const a of links)
+        a.onclick = (e) => {
+          e.preventDefault();
+          jump(document.getElementById(a.dataset.anchor));
+        };
+      let active;
+      const spy = () => {
+        const y = main.getBoundingClientRect().top + 90;
+        let current = 0;
+        headings.forEach((h, i) => {
+          if (h.getBoundingClientRect().top < y) current = i;
+        });
+        if (main.scrollTop + main.clientHeight >= main.scrollHeight - 2) current = headings.length - 1;
+        if (current === active) return;
+        links[active]?.classList.remove('active');
+        links[current].classList.add('active');
+        active = current;
+      };
+      spy();
+      main.addEventListener('scroll', spy, { passive: true });
+      cleanup = () => main.removeEventListener('scroll', spy);
+    }
     localLinks(document);
   }
   function missing() {
