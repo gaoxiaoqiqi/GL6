@@ -2,6 +2,8 @@
 
 A browser app that connects to any Neo4j 5.x database, reads its schema, and lets you find entities, grow the picture one hop at a time and analyze relationships. GL6 draws and lays out the graph. Neo4j stays the source of truth.
 
+![The explorer with a betweenness ranking on the sample graph](./screenshot.png)
+
 The canvas holds a working subgraph, never the database. Every action either pulls a bounded slice of Neo4j into that subgraph or analyzes the slice already there.
 
 ## Run it
