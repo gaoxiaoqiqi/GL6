@@ -77,11 +77,16 @@ export class LayoutController {
   private pinned = false;
   private generated = new Map<ID, Point[]>();
   private updating = false;
+  /** The last run ended because the data changed under it, not because it was stopped or replaced. */
+  interrupted = false;
   constructor(private graph: Graph) {
     graph.onInternal('datachange', (e) => {
       if (this.updating) return;
       if (e.data.kind === 'set') this.generated.clear();
-      if (this.running) this.stop();
+      if (this.running) {
+        this.stop();
+        this.interrupted = true;
+      }
     });
     graph.onInternal('dragpin', () => {
       if (this.running) {
@@ -182,6 +187,7 @@ export class LayoutController {
   }
   async execute(layout: LayoutOptions) {
     this.stop();
+    this.interrupted = false;
     const controller = (this.running = new AbortController());
     const { signal } = controller;
     const graph = this.graph;

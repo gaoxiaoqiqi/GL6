@@ -377,3 +377,28 @@ test('an undefined style, data or states patch keeps the stored value', () => {
   assert.deepEqual(g.getElementPosition('a'), [5, 6]);
   g.destroy();
 });
+test('render lays out data that changed while its first layout was running', async () => {
+  const g = new Graph({
+    data: { nodes: [{ id: 'a' }, { id: 'b' }, { id: 'c' }], edges: [{ source: 'a', target: 'b' }] },
+    layout: { type: 'grid' },
+  });
+  const events = [];
+  g.on('afterlayout', (e) => events.push(e.data.cancelled));
+  g.on('afterrender', () => events.push('rendered'));
+  const pending = g.render();
+  g.addNodeData([{ id: 'late' }]);
+  await g.setElementState('a', 'selected');
+  await pending;
+  assert.deepEqual(events, [true, false, 'rendered']);
+  assert.equal(g.rendered, true);
+  const points = g.getNodeData().map((d) => [d.style.x, d.style.y]);
+  assert.equal(points.length, 4);
+  assert.ok(points.flat().every(Number.isFinite));
+  assert.equal(new Set(points.map(String)).size, 4);
+  // An explicit stop still abandons the render.
+  const stopped = g.render();
+  g.stopLayout();
+  await stopped;
+  assert.deepEqual(events.slice(3), [true]);
+  g.destroy();
+});
