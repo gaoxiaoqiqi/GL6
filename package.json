@@ -90,5 +90,5 @@
     "rbush": "4.0.1",
     "typescript": "5.9.3"
   },
-  "license": "UNLICENSED"
+  "license": "Apache-2.0"
 }
