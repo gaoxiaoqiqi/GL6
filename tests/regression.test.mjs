@@ -323,3 +323,57 @@ test('terminal arrow size is independent of curve tessellation and constrained b
     /edge.style.endArrowType/,
   );
 });
+test('a patch that restates current values is not a change and leaves no undo step', async () => {
+  const g = new Graph({
+    data: {
+      nodes: [
+        { id: 'a', combo: 'c', states: ['selected'], style: { x: 5, y: 6, ports: [{ key: 'p' }] } },
+        { id: 'b', data: { weight: 2 } },
+      ],
+      edges: [{ id: 'ab', source: 'a', target: 'b', style: { controlPoints: [[1, 2]] } }],
+      combos: [{ id: 'c' }],
+    },
+    plugins: ['history'],
+  });
+  await g.render();
+  const history = g.getPluginInstance('history');
+  let changes = 0;
+  g.on('datachange', () => changes++);
+  g.updateNodeData([{ id: 'a', combo: 'c', style: { x: 5, ports: [{ key: 'p' }] } }]);
+  g.updateNodeData([{ id: 'b', data: { weight: 2 }, combo: undefined }]);
+  g.updateEdgeData([{ id: 'ab', target: 'b', style: { controlPoints: [[1, 2]] } }]);
+  await g.setElementState('a', 'selected');
+  await g.setElementZIndex('a', undefined);
+  await g.translateElementBy('a', [0, 0]);
+  assert.equal(changes, 0);
+  assert.equal(history.canUndo(), false);
+  // Two patches for one record in a single call are merged before they are compared.
+  g.updateNodeData([
+    { id: 'a', style: { x: 9 } },
+    { id: 'a', style: { x: 5 } },
+  ]);
+  assert.equal(changes, 0);
+  g.updateData({ nodes: [{ id: 'a', style: { x: 5 } }], edges: [{ id: 'ab', style: { lineWidth: 3 } }] });
+  assert.equal(changes, 1);
+  assert.equal(history.getUndoStack().length, 1);
+  await g.undo();
+  assert.equal(g.getEdgeData('ab').style.lineWidth, undefined);
+  g.destroy();
+});
+test('an undefined style, data or states patch keeps the stored value', () => {
+  const g = new Graph({
+    data: { nodes: [{ id: 'a', states: ['selected'], data: { k: 1 }, style: { x: 5, y: 6 } }] },
+  });
+  g.updateNodeData([{ id: 'a', style: undefined, data: undefined, states: undefined }]);
+  assert.deepEqual(g.getNodeData('a'), {
+    id: 'a',
+    states: ['selected'],
+    data: { k: 1 },
+    style: { x: 5, y: 6 },
+  });
+  g.updateNodeData([{ id: 'a', style: undefined, type: 'rect' }]);
+  assert.deepEqual(g.getNodeData('a').style, { x: 5, y: 6 });
+  assert.equal(g.getNodeData('a').type, 'rect');
+  assert.deepEqual(g.getElementPosition('a'), [5, 6]);
+  g.destroy();
+});

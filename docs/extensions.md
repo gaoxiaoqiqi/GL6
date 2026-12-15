@@ -56,7 +56,7 @@ await graph.render()
 
 ### Worker 与取消
 
-浏览器内置布局默认在独立 Worker 计算，按需加载。Node 或显式 `enableWorker: false` 在主线程执行。配置如包含未预处理的函数、DOM 对象等不可克隆值，请关闭 Worker 或改成可序列化数据。默认 Worker 源由包内代码创建，限制 Blob Worker 的站点可以复制 `dist/layout.worker.js` 并指定 `workerURL: '/assets/layout.worker.js'`。
+浏览器内置布局默认在独立 Worker 计算，按需加载。Node 或显式 `enableWorker: false` 在主线程执行。配置如包含函数（例如 `collide.radius`、`ranksepFunc`）或 DOM 对象，该阶段自动改在主线程执行，回调收到的是布局节点（`id`、`width`、`height` 等），不含业务 `data`。默认 Worker 源由包内代码创建，限制 Blob Worker 的站点可以复制 `dist/layout.worker.js` 并指定 `workerURL: '/assets/layout.worker.js'`。
 
 ```ts
 graph.setLayout({

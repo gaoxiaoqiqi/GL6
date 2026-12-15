@@ -1495,6 +1495,46 @@ test('mixed edge styles promote per batch and return to identical plain pixels a
   });
   assert.deepEqual(steps, [true, 4, true, true, true, 1]);
 });
+test('layout callbacks run on the main thread and plain options keep the Worker', async (page) => {
+  await graph(page, { data });
+  const out = await page.evaluate(async () => {
+    const stages = [];
+    g.on('beforestagelayout', (e) => stages.push(e.data.worker));
+    const finite = () =>
+      g.getNodeData().every((d) => Number.isFinite(d.style.x) && Number.isFinite(d.style.y));
+    await g.layout({ type: 'd3-force', iterations: 8, collide: { radius: () => 30 } });
+    const force = finite();
+    await g.layout({ type: 'dagre', ranksepFunc: () => 40 });
+    const dagre = finite();
+    await g.layout({ type: 'dagre', ranksep: 40, nodeSize: () => 30 });
+    return { stages, force, dagre, plain: finite() };
+  });
+  assert.deepEqual(out, { stages: [false, false, true], force: true, dagre: true, plain: true });
+});
+test('pointer events and menus skip an element removed since the last draw', async (page) => {
+  await graph(page, { data, behaviors: ['hover-activate'], plugins: ['tooltip', 'contextmenu'] });
+  await page.mouse.move(40 + 360, 30 + 130);
+  await wait(page, () => getComputedStyle(document.querySelector('.gl6-tooltip')).display === 'block');
+  await page.mouse.click(40 + 360, 30 + 130, { button: 'right' });
+  const seen = await page.evaluate(() => {
+    window.seen = [];
+    g.on('node:pointerenter', (e) => seen.push(e.target.id));
+    g.on('node:pointermove', (e) => seen.push(e.target.id));
+    // No draw follows: the scene still holds both nodes.
+    g.removeNodeData(['a', 'b']);
+    return document.querySelectorAll('.gl6-contextmenu button').length;
+  });
+  assert.equal(seen, 2);
+  await page.locator('.gl6-contextmenu button').first().click();
+  await page.mouse.move(40 + 120, 30 + 130, { steps: 3 });
+  await page.mouse.move(40 + 362, 30 + 132, { steps: 3 });
+  const after = await page.evaluate(() => ({
+    seen,
+    tooltip: getComputedStyle(document.querySelector('.gl6-tooltip')).display,
+    nodes: g.getNodeData().map((d) => d.id),
+  }));
+  assert.deepEqual(after, { seen: [], tooltip: 'none', nodes: ['c'] });
+});
 // More scenarios are registered here.
 let failed = 0;
 try {

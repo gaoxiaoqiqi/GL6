@@ -151,7 +151,10 @@ export class Input {
     const graph = this.graph;
     const world = graph.getCanvasByClient([e.clientX, e.clientY]),
       screen = graph.getViewportByCanvas(world);
-    const hit: Hit | undefined = dragging ? undefined : graph.scene.pick(world, graph.getZoom());
+    let hit: Hit | undefined = dragging ? undefined : graph.scene.pick(world, graph.getZoom());
+    // Data can change without a draw. The scene then still holds elements that
+    // no longer exist, and no listener should receive one as its target.
+    if (hit && !graph.model.index.get(hit.id)) hit = undefined;
     const type = hit?.type || 'canvas';
     return {
       type: e.type,
