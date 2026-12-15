@@ -1,0 +1,24 @@
+{
+  "name": "chrome-2",
+  "gl6Sha256": "822cc052e6fb47c69aaa668943b3e3d0aa7dd1bf42ad9431f1766855253b072d",
+  "env": {
+    "BROWSER": "chrome",
+    "DPR": 2,
+    "RUNS": 1,
+    "MS": 5000,
+    "WARMUP": 1500,
+    "REPLAYS": 1,
+    "ADAPTIVE": 0,
+    "TIMEOUT": 90000,
+    "TRACE_BATCHES": 0,
+    "TRACE_BLOCK": 0,
+    "ALLOW_FAILURES": "",
+    "ENGINES": "gl6",
+    "CASES": "A,B,C,D",
+    "OUT": "chrome-2"
+  },
+  "started": "2026-12-15T08:47:32.905Z",
+  "elapsedMs": 41599,
+  "code": 0,
+  "complete": true
+}

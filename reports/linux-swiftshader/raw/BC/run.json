@@ -1,0 +1,23 @@
+{
+  "name": "BC",
+  "env": {
+    "BROWSER": "chrome",
+    "DPR": 1,
+    "RUNS": 5,
+    "MS": 30000,
+    "WARMUP": 1500,
+    "REPLAYS": 1,
+    "ADAPTIVE": 0,
+    "TIMEOUT": 90000,
+    "TRACE_BATCHES": 0,
+    "TRACE_BLOCK": 0,
+    "ALLOW_FAILURES": "",
+    "ENGINES": "canvas",
+    "CASES": "B,C",
+    "OUT": "BC"
+  },
+  "started": "2026-12-15T08:48:14.504Z",
+  "elapsedMs": 459492,
+  "code": 0,
+  "complete": true
+}

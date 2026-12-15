@@ -1,0 +1,743 @@
+{
+  "date": "2026-12-15T07:48:54.561Z",
+  "browser": "158.0.8127.88",
+  "ms": 8000,
+  "warmup": 1500,
+  "results": [
+    {
+      "name": "A",
+      "settings": {
+        "constructorMs": 5.8999999994412065,
+        "renderMs": 64.5,
+        "paintMs": 257.69999999925494,
+        "heapDeltaMiB": 5,
+        "layers": [
+          [
+            1920,
+            1080,
+            "webgl2"
+          ]
+        ],
+        "probe": [
+          80.93023255813954,
+          70
+        ],
+        "labels": 200
+      },
+      "initial": {
+        "drawCalls": 3,
+        "uploadedBytes": 5344912,
+        "bufferBytes": 1117840,
+        "textureBytes": 4227072,
+        "renderedEdges": 3000,
+        "renderedSegments": 12993,
+        "sceneMs": 19.700000000186265,
+        "atlasMs": 15.799999999813735,
+        "submitMs": 10,
+        "overlayMs": 0.09999999962747097,
+        "droppedSprites": 0,
+        "domMounted": 0,
+        "domTotal": 0,
+        "frameMs": 45.59999999962747,
+        "renderedFrames": 1,
+        "nodes": 1000,
+        "edges": 3000,
+        "combos": 0,
+        "labels": 200,
+        "labelCandidates": 200,
+        "fullBuilds": 1,
+        "partialUpdates": 0
+      },
+      "operations": 59,
+      "passes": 118,
+      "layouts": 0,
+      "summary": {
+        "sceneMs": {
+          "min": 0,
+          "median": 0,
+          "p95": 0.09999999962747097,
+          "max": 0.09999999962747097
+        },
+        "atlasMs": {
+          "min": 0,
+          "median": 0,
+          "p95": 0.09999999962747097,
+          "max": 0.09999999962747097
+        },
+        "submitMs": {
+          "min": 0,
+          "median": 0,
+          "p95": 0.10000000055879354,
+          "max": 0.7999999998137355
+        },
+        "overlayMs": {
+          "min": 0,
+          "median": 0,
+          "p95": 0.10000000055879354,
+          "max": 0.10000000055879354
+        },
+        "frameMs": {
+          "min": 0,
+          "median": 0.09999999962747097,
+          "p95": 0.20000000018626451,
+          "max": 0.7999999998137355
+        },
+        "drawCalls": {
+          "min": 3,
+          "median": 3,
+          "p95": 3,
+          "max": 3
+        },
+        "uploadedBytes": {
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "bufferBytes": {
+          "min": 1117840,
+          "median": 1117840,
+          "p95": 1117840,
+          "max": 1117840
+        },
+        "textureBytes": {
+          "min": 4227072,
+          "median": 4227072,
+          "p95": 4227072,
+          "max": 4227072
+        },
+        "nodes": {
+          "min": 1000,
+          "median": 1000,
+          "p95": 1000,
+          "max": 1000
+        },
+        "renderedEdges": {
+          "min": 3000,
+          "median": 3000,
+          "p95": 3000,
+          "max": 3000
+        },
+        "renderedSegments": {
+          "min": 12993,
+          "median": 12993,
+          "p95": 12993,
+          "max": 12993
+        },
+        "labelCandidates": {
+          "min": 200,
+          "median": 200,
+          "p95": 200,
+          "max": 200
+        },
+        "labels": {
+          "min": 200,
+          "median": 200,
+          "p95": 200,
+          "max": 200
+        },
+        "droppedSprites": {
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "fullBuilds": {
+          "min": 1,
+          "median": 1,
+          "p95": 1,
+          "max": 1
+        }
+      }
+    },
+    {
+      "name": "B",
+      "settings": {
+        "constructorMs": 40.5,
+        "renderMs": 175.8999999994412,
+        "paintMs": 606.7999999998137,
+        "heapDeltaMiB": 25,
+        "layers": [
+          [
+            1920,
+            1080,
+            "webgl2"
+          ]
+        ],
+        "probe": [
+          66.61764705882354,
+          56.486486486486484
+        ],
+        "labels": 300
+      },
+      "initial": {
+        "drawCalls": 3,
+        "uploadedBytes": 7576384,
+        "bufferBytes": 3054400,
+        "textureBytes": 4521984,
+        "renderedEdges": 30000,
+        "renderedSegments": 30000,
+        "sceneMs": 96.40000000037253,
+        "atlasMs": 14,
+        "submitMs": 12.099999999627471,
+        "overlayMs": 0.10000000055879354,
+        "droppedSprites": 0,
+        "domMounted": 0,
+        "domTotal": 0,
+        "frameMs": 122.6000000005588,
+        "renderedFrames": 1,
+        "nodes": 10000,
+        "edges": 30000,
+        "combos": 0,
+        "labels": 300,
+        "labelCandidates": 300,
+        "fullBuilds": 1,
+        "partialUpdates": 0
+      },
+      "operations": 13,
+      "passes": 26,
+      "layouts": 0,
+      "summary": {
+        "sceneMs": {
+          "min": 0,
+          "median": 0,
+          "p95": 0.10000000055879354,
+          "max": 0.10000000055879354
+        },
+        "atlasMs": {
+          "min": 0,
+          "median": 0,
+          "p95": 0.09999999962747097,
+          "max": 0.10000000055879354
+        },
+        "submitMs": {
+          "min": 0,
+          "median": 0.09999999962747097,
+          "p95": 0.20000000018626451,
+          "max": 0.20000000018626451
+        },
+        "overlayMs": {
+          "min": 0,
+          "median": 0,
+          "p95": 0.10000000055879354,
+          "max": 0.10000000055879354
+        },
+        "frameMs": {
+          "min": 0,
+          "median": 0.09999999962747097,
+          "p95": 0.20000000018626451,
+          "max": 0.30000000074505806
+        },
+        "drawCalls": {
+          "min": 3,
+          "median": 3,
+          "p95": 3,
+          "max": 3
+        },
+        "uploadedBytes": {
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "bufferBytes": {
+          "min": 3054400,
+          "median": 3054400,
+          "p95": 3054400,
+          "max": 3054400
+        },
+        "textureBytes": {
+          "min": 4521984,
+          "median": 4521984,
+          "p95": 4521984,
+          "max": 4521984
+        },
+        "nodes": {
+          "min": 10000,
+          "median": 10000,
+          "p95": 10000,
+          "max": 10000
+        },
+        "renderedEdges": {
+          "min": 30000,
+          "median": 30000,
+          "p95": 30000,
+          "max": 30000
+        },
+        "renderedSegments": {
+          "min": 30000,
+          "median": 30000,
+          "p95": 30000,
+          "max": 30000
+        },
+        "labelCandidates": {
+          "min": 300,
+          "median": 300,
+          "p95": 300,
+          "max": 300
+        },
+        "labels": {
+          "min": 300,
+          "median": 300,
+          "p95": 300,
+          "max": 300
+        },
+        "droppedSprites": {
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "fullBuilds": {
+          "min": 1,
+          "median": 1,
+          "p95": 1,
+          "max": 1
+        }
+      }
+    },
+    {
+      "name": "C",
+      "settings": {
+        "constructorMs": 95.8999999994412,
+        "renderMs": 342,
+        "paintMs": 1189.8999999994412,
+        "heapDeltaMiB": 39,
+        "layers": [
+          [
+            1920,
+            1080,
+            "webgl2"
+          ]
+        ],
+        "probe": [
+          64.6875,
+          54.57142857142857
+        ],
+        "labels": 300
+      },
+      "initial": {
+        "drawCalls": 4,
+        "uploadedBytes": 15138368,
+        "bufferBytes": 6094400,
+        "textureBytes": 9043968,
+        "renderedEdges": 60000,
+        "renderedSegments": 60000,
+        "sceneMs": 191.70000000018626,
+        "atlasMs": 18.59999999962747,
+        "submitMs": 14.900000000372529,
+        "overlayMs": 0.20000000018626451,
+        "droppedSprites": 0,
+        "domMounted": 0,
+        "domTotal": 0,
+        "frameMs": 225.40000000037253,
+        "renderedFrames": 1,
+        "nodes": 20000,
+        "edges": 60000,
+        "combos": 0,
+        "labels": 300,
+        "labelCandidates": 300,
+        "fullBuilds": 1,
+        "partialUpdates": 0
+      },
+      "operations": 11,
+      "passes": 11,
+      "layouts": 0,
+      "summary": {
+        "sceneMs": {
+          "min": 0,
+          "median": 0.10000000055879354,
+          "p95": 7.6000000005587935,
+          "max": 7.6000000005587935
+        },
+        "atlasMs": {
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "submitMs": {
+          "min": 0,
+          "median": 0.10000000055879354,
+          "p95": 0.2999999998137355,
+          "max": 0.2999999998137355
+        },
+        "overlayMs": {
+          "min": 0,
+          "median": 0,
+          "p95": 0.20000000018626451,
+          "max": 0.20000000018626451
+        },
+        "frameMs": {
+          "min": 0.09999999962747097,
+          "median": 0.2999999998137355,
+          "p95": 7.7000000001862645,
+          "max": 7.7000000001862645
+        },
+        "drawCalls": {
+          "min": 4,
+          "median": 4,
+          "p95": 4,
+          "max": 4
+        },
+        "uploadedBytes": {
+          "min": 96,
+          "median": 96,
+          "p95": 96,
+          "max": 96
+        },
+        "bufferBytes": {
+          "min": 6094400,
+          "median": 6094400,
+          "p95": 6094400,
+          "max": 6094400
+        },
+        "textureBytes": {
+          "min": 9043968,
+          "median": 9043968,
+          "p95": 9043968,
+          "max": 9043968
+        },
+        "nodes": {
+          "min": 20000,
+          "median": 20000,
+          "p95": 20000,
+          "max": 20000
+        },
+        "renderedEdges": {
+          "min": 60000,
+          "median": 60000,
+          "p95": 60000,
+          "max": 60000
+        },
+        "renderedSegments": {
+          "min": 60000,
+          "median": 60000,
+          "p95": 60000,
+          "max": 60000
+        },
+        "labelCandidates": {
+          "min": 300,
+          "median": 300,
+          "p95": 300,
+          "max": 300
+        },
+        "labels": {
+          "min": 300,
+          "median": 300,
+          "p95": 300,
+          "max": 300
+        },
+        "droppedSprites": {
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "fullBuilds": {
+          "min": 1,
+          "median": 1,
+          "p95": 1,
+          "max": 1
+        }
+      }
+    },
+    {
+      "name": "D",
+      "settings": {
+        "constructorMs": 68.20000000018626,
+        "renderMs": 223.70000000018626,
+        "paintMs": 678.5,
+        "heapDeltaMiB": 24,
+        "layers": [
+          [
+            1920,
+            1080,
+            "webgl2"
+          ]
+        ],
+        "probe": [
+          66.61764705882354,
+          56.486486486486484
+        ],
+        "labels": 300
+      },
+      "initial": {
+        "drawCalls": 3,
+        "uploadedBytes": 7576384,
+        "bufferBytes": 3054400,
+        "textureBytes": 4521984,
+        "renderedEdges": 30000,
+        "renderedSegments": 30000,
+        "sceneMs": 116.29999999981374,
+        "atlasMs": 17.299999999813735,
+        "submitMs": 10.599999999627471,
+        "overlayMs": 0.20000000018626451,
+        "droppedSprites": 0,
+        "domMounted": 0,
+        "domTotal": 0,
+        "frameMs": 144.3999999994412,
+        "renderedFrames": 1,
+        "nodes": 10000,
+        "edges": 30000,
+        "combos": 0,
+        "labels": 300,
+        "labelCandidates": 300,
+        "fullBuilds": 1,
+        "partialUpdates": 0
+      },
+      "operations": 23,
+      "passes": 23,
+      "layouts": 0,
+      "summary": {
+        "sceneMs": {
+          "min": 0.09999999962747097,
+          "median": 0.20000000018626451,
+          "p95": 0.40000000037252903,
+          "max": 0.7000000001862645
+        },
+        "atlasMs": {
+          "min": 0,
+          "median": 0,
+          "p95": 0.09999999962747097,
+          "max": 0.09999999962747097
+        },
+        "submitMs": {
+          "min": 0,
+          "median": 0.10000000055879354,
+          "p95": 0.20000000018626451,
+          "max": 0.2999999998137355
+        },
+        "overlayMs": {
+          "min": 0,
+          "median": 0,
+          "p95": 0.09999999962747097,
+          "max": 0.10000000055879354
+        },
+        "frameMs": {
+          "min": 0.20000000018626451,
+          "median": 0.39999999944120646,
+          "p95": 0.7000000001862645,
+          "max": 0.8999999994412065
+        },
+        "drawCalls": {
+          "min": 3,
+          "median": 3,
+          "p95": 3,
+          "max": 3
+        },
+        "uploadedBytes": {
+          "min": 6400,
+          "median": 6400,
+          "p95": 6400,
+          "max": 6400
+        },
+        "bufferBytes": {
+          "min": 3054400,
+          "median": 3054400,
+          "p95": 3054400,
+          "max": 3054400
+        },
+        "textureBytes": {
+          "min": 4521984,
+          "median": 4521984,
+          "p95": 4521984,
+          "max": 4521984
+        },
+        "nodes": {
+          "min": 10000,
+          "median": 10000,
+          "p95": 10000,
+          "max": 10000
+        },
+        "renderedEdges": {
+          "min": 30000,
+          "median": 30000,
+          "p95": 30000,
+          "max": 30000
+        },
+        "renderedSegments": {
+          "min": 30000,
+          "median": 30000,
+          "p95": 30000,
+          "max": 30000
+        },
+        "labelCandidates": {
+          "min": 300,
+          "median": 300,
+          "p95": 300,
+          "max": 300
+        },
+        "labels": {
+          "min": 300,
+          "median": 300,
+          "p95": 300,
+          "max": 300
+        },
+        "droppedSprites": {
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "fullBuilds": {
+          "min": 1,
+          "median": 1,
+          "p95": 1,
+          "max": 1
+        }
+      }
+    },
+    {
+      "name": "E",
+      "settings": {
+        "constructorMs": 1065,
+        "renderMs": 1852.0999999996275,
+        "paintMs": 4142.899999999441,
+        "heapDeltaMiB": 222,
+        "layers": [
+          [
+            1920,
+            1080,
+            "webgl2"
+          ]
+        ],
+        "probe": [
+          62.0979020979021,
+          52.05128205128205
+        ],
+        "labels": 30
+      },
+      "initial": {
+        "drawCalls": 3,
+        "uploadedBytes": 37807008,
+        "bufferBytes": 30401440,
+        "textureBytes": 7405568,
+        "renderedEdges": 300000,
+        "renderedSegments": 300000,
+        "sceneMs": 722.2999999998137,
+        "atlasMs": 18.90000000037253,
+        "submitMs": 32.89999999944121,
+        "overlayMs": 0.20000000018626451,
+        "droppedSprites": 0,
+        "domMounted": 0,
+        "domTotal": 0,
+        "frameMs": 774.2999999998137,
+        "renderedFrames": 1,
+        "nodes": 100000,
+        "edges": 300000,
+        "combos": 0,
+        "labels": 30,
+        "labelCandidates": 30,
+        "fullBuilds": 1,
+        "partialUpdates": 0
+      },
+      "operations": 2,
+      "passes": 4,
+      "layouts": 0,
+      "summary": {
+        "sceneMs": {
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "atlasMs": {
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "submitMs": {
+          "min": 0,
+          "median": 0.19999999925494194,
+          "p95": 0.20000000018626451,
+          "max": 0.20000000018626451
+        },
+        "overlayMs": {
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "frameMs": {
+          "min": 0,
+          "median": 0.19999999925494194,
+          "p95": 0.20000000018626451,
+          "max": 0.20000000018626451
+        },
+        "drawCalls": {
+          "min": 3,
+          "median": 3,
+          "p95": 3,
+          "max": 3
+        },
+        "uploadedBytes": {
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "bufferBytes": {
+          "min": 30401440,
+          "median": 30401440,
+          "p95": 30401440,
+          "max": 30401440
+        },
+        "textureBytes": {
+          "min": 7405568,
+          "median": 7405568,
+          "p95": 7405568,
+          "max": 7405568
+        },
+        "nodes": {
+          "min": 100000,
+          "median": 100000,
+          "p95": 100000,
+          "max": 100000
+        },
+        "renderedEdges": {
+          "min": 300000,
+          "median": 300000,
+          "p95": 300000,
+          "max": 300000
+        },
+        "renderedSegments": {
+          "min": 300000,
+          "median": 300000,
+          "p95": 300000,
+          "max": 300000
+        },
+        "labelCandidates": {
+          "min": 30,
+          "median": 30,
+          "p95": 30,
+          "max": 30
+        },
+        "labels": {
+          "min": 30,
+          "median": 30,
+          "p95": 30,
+          "max": 30
+        },
+        "droppedSprites": {
+          "min": 0,
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "fullBuilds": {
+          "min": 1,
+          "median": 1,
+          "p95": 1,
+          "max": 1
+        }
+      }
+    }
+  ],
+  "gpu": {
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "texture": 8192,
+    "dpr": 1
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "capacity",
+  "gl6Sha256": "822cc052e6fb47c69aaa668943b3e3d0aa7dd1bf42ad9431f1766855253b072d",
+  "env": {
+    "BROWSER": "chrome",
+    "DPR": 1,
+    "RUNS": 3,
+    "MS": 10000,
+    "WARMUP": 1500,
+    "REPLAYS": 1,
+    "ADAPTIVE": 0,
+    "TIMEOUT": 90000,
+    "TRACE_BATCHES": 0,
+    "TRACE_BLOCK": 0,
+    "ALLOW_FAILURES": "",
+    "ENGINES": "gl6",
+    "CASES": "E25,E50,E75",
+    "OUT": "capacity"
+  },
+  "started": "2026-12-15T08:45:08.120Z",
+  "elapsedMs": 144783,
+  "code": 0,
+  "complete": true
+}

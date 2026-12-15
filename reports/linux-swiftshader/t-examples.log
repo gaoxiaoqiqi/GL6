@@ -1,0 +1,16 @@
+
+> gl6@0.1.0 test:examples
+> node tests/examples.mjs
+
+✓ workbench search, filtering and multi-selection
+✓ labels, theme, minimap and PNG download
+✓ layout switch and tree collapse/expand
+✓ combo drag, selection, live data and editor undo
+✓ transit analysis: directed rank, route costs, years, lenses and hulls
+✓ stress view updates and zoom, capacity sample, minimal example
+✓ offline standalone on a narrow viewport
+✓ JSON playground rejects invalid data and leaves the current scene unchanged
+✓ playground editor, JSON round trip and PNG export
+✓ tree input, recomputing the layout, cancellation and narrow-screen editing
+✓ local JSON fixtures, nested combos, tree collapse and file drop
+✓ all examples explain a missing WebGL2 context

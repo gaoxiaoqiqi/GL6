@@ -1,0 +1,24 @@
+{
+  "name": "warm-D",
+  "gl6Sha256": "822cc052e6fb47c69aaa668943b3e3d0aa7dd1bf42ad9431f1766855253b072d",
+  "env": {
+    "BROWSER": "chrome",
+    "DPR": 1,
+    "RUNS": 1,
+    "MS": 60000,
+    "WARMUP": 1500,
+    "REPLAYS": 5,
+    "ADAPTIVE": 0,
+    "TIMEOUT": 90000,
+    "TRACE_BATCHES": 60,
+    "TRACE_BLOCK": 6,
+    "ALLOW_FAILURES": "",
+    "ENGINES": "canvas,gl6",
+    "CASES": "D",
+    "OUT": "warm-D"
+  },
+  "started": "2026-12-15T09:14:28.919Z",
+  "elapsedMs": 737882,
+  "code": 1,
+  "complete": true
+}

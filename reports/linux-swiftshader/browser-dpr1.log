@@ -1,0 +1,48 @@
+
+> gl6@0.1.0 test:browser
+> node tests/browser.mjs
+
+158.0.8127.88 {
+  renderer: 'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)',
+  texture: 8192,
+  dpr: 1
+}
+PASS WebGL2 readback, text, primary hit, export formats, incremental upload
+PASS selection, neighbor activation, drag and canvas zoom
+PASS box and lasso selection with distinct modifiers
+PASS ports, create-edge, snapping, escaped gesture
+PASS 20 mount, resize, reuse and destroy cycles
+PASS WebGL context loss and recovery retain viewport and states
+PASS all layout workers, cancellation and main-thread fallback
+PASS layout Worker measures visible combo bounds with nested groups and missing positions
+PASS brush filtering includes Combo and enclosed edges, scroll axis and alignment hints
+PASS plugin lifecycle, legend, timebar and independent filters
+PASS drag history groups edits and supports keyboard undo
+PASS analysis layers and distortion restore the underlying graph
+PASS combo collapse, link endpoint restoration and custom node actions
+PASS export releases stale images, supports concurrent and 20 repeated exports
+PASS hover state queries agree, changing behavior clears hover, click can remove its target
+PASS eight named animations, state interpolation, cancellation and single-step history
+PASS initial reveal, animated visibility and stopAnimation
+PASS bounded DOM nodes and parts, safe text, interactive content, clipping and explicit export
+PASS large coordinates preserve nodes, text and curved edges below float32 resolution
+PASS sparse GPU updates, clean idle frame, empty scene releases instance buffers
+PASS drag out of expanding combo and into another, drop events and undo
+PASS changing data during a captured gesture invalidates the original target
+PASS opt-in navigation preview omits links only in motion and restores hit testing
+PASS gradient stops, local SVG clips, nested parts and custom hit areas
+PASS delayed font and image loading, background lifetime and reusable avatar atlas
+PASS cross-screen edges, tile seams, size guard and PNG coordinate fidelity
+PASS two-contact pointer gestures keep their anchor and cancellation resets the gesture
+PASS empty render, missing WebGL2, context menus and minimap navigation
+PASS new labels follow moved endpoints and wide ports are both drawn and pickable
+PASS badge text is centered on its background after icon drawing restores the context
+PASS scroll versus zoom modifiers, double-click focus, and click-to-connect callbacks
+PASS label conflict resolution, selection priority, atlas overflow and export recovery
+PASS force drag pins during the gesture, restarts on release, and pausing preserves new positions
+PASS real fullscreen round trip when available and restored dimensions
+PASS polygon halos follow outlines on state changes without filling the interior
+PASS WebGL arrow symbols are mirrored, distinct and present in PNG export after edits
+PASS dragging and animating a Combo carries polyline bends through cancel, pick and undo
+PASS one-pass viewport update and animated camera keep the focal point pickable
+PASS mixed edge styles promote per batch and return to identical plain pixels after editing
