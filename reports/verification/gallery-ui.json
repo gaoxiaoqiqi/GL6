@@ -1,0 +1,154 @@
+{
+  "started": "2026-12-14T07:59:17.561Z",
+  "browser": "chrome",
+  "version": "158.0.8127.109",
+  "contentSha256": "5f7f684ee75d2b68407784d88021a8d77b54f684f786dc51766d470c9ca9c2b7",
+  "checks": [
+    {
+      "title": "catalog order, thumbnails, group jump and responsive columns",
+      "ms": 574
+    },
+    {
+      "title": "keyboard search, bilingual aliases, sidebar filtering and browser back",
+      "ms": 793
+    },
+    {
+      "title": "G6-style HTTP paths, history, offline local documentation and reference link",
+      "ms": 2005
+    },
+    {
+      "title": "CodeMirror, edited HTML roundtrip, multi-file editing, failure recovery and reset",
+      "ms": 2568
+    },
+    {
+      "title": "edited files survive switching HTTP language, navigation and Markdown export",
+      "ms": 1223
+    },
+    {
+      "title": "split pane resize, focus mode, mobile navigation and run",
+      "ms": 1532
+    },
+    {
+      "title": "theme switch preserves model and viewport, zoom via mouse wheel",
+      "ms": 512
+    },
+    {
+      "title": "tree editor folds, adds, renames, reparents, removes and restores a branch",
+      "ms": 1352
+    },
+    {
+      "title": "fund-flow hit areas, nested subgraph expansion and parent cleanup",
+      "ms": 954
+    },
+    {
+      "title": "organization detail zoom and branch closure",
+      "ms": 1202
+    },
+    {
+      "title": "dagre and nested layout direction, layout-specific controls",
+      "ms": 851
+    },
+    {
+      "title": "worker re-run, custom GPU solver with readback and standalone download",
+      "ms": 1272
+    },
+    {
+      "title": "drag and pin a force node, clear its fixed coordinates",
+      "ms": 729
+    },
+    {
+      "title": "draw edge by dragging or clicking, custom style and undo/redo",
+      "ms": 1465
+    },
+    {
+      "title": "select neighbors, shift multiselect, brush combos only, hit custom parts",
+      "ms": 1035
+    },
+    {
+      "title": "vertical scrolling rejects horizontal wheel motion, label hover updates",
+      "ms": 599
+    },
+    {
+      "title": "history, legend filters, contextual actions and histogram time range",
+      "ms": 1834
+    },
+    {
+      "title": "parallel edge merge and separation preserve input",
+      "ms": 402
+    },
+    {
+      "title": "weighted path endpoints, subgraph matching and community labels",
+      "ms": 1378
+    },
+    {
+      "title": "React state, GL6 bounds and independent exported card",
+      "ms": 1221
+    },
+    {
+      "title": "embedded G2 activity and bar charts redraw on refresh",
+      "ms": 2341
+    },
+    {
+      "title": "3D camera orbit, ray-based selection and independent solar scene",
+      "ms": 2413
+    },
+    {
+      "title": "large datasets switch between catalog and reference counts",
+      "ms": 1173
+    },
+    {
+      "title": "persistent animations pause, resume and update their visible data",
+      "ms": 3200
+    },
+    {
+      "title": "edge reveal, interpolated states and fold animations finish in the correct state",
+      "ms": 7458
+    },
+    {
+      "title": "local layout radius, six solvers and same-instance data replacement",
+      "ms": 1172
+    },
+    {
+      "title": "node ports, movable polyline control points and custom endpoint geometry",
+      "ms": 1303
+    },
+    {
+      "title": "custom combo button follows collapse, expanded visibility and viewport zoom",
+      "ms": 1478
+    },
+    {
+      "title": "hull membership, hover summary, pinned details and click-away dismissal",
+      "ms": 820
+    },
+    {
+      "title": "toolbar adds and undoes, exported PNG contains the rendered drawing",
+      "ms": 706
+    },
+    {
+      "title": "navigation preview drops work only during motion and fixed labels keep screen size",
+      "ms": 1140
+    },
+    {
+      "title": "drag HTML, React and G2 nodes while preserving clicks, local state and zoom",
+      "ms": 2325
+    },
+    {
+      "title": "lens radius, distortion, drag position and endpoint filters",
+      "ms": 1346
+    },
+    {
+      "title": "native arrow controls change both ends, survive a drag and export all marker types",
+      "ms": 945
+    },
+    {
+      "title": "radial tree folds preserve anchors, leaf spacing and the label origin",
+      "ms": 1384
+    },
+    {
+      "title": "investor focus locks one-hop relationships, shows rounds and restores the overview",
+      "ms": 815
+    }
+  ],
+  "failed": [],
+  "finished": "2026-12-14T08:00:11.158Z"
+}

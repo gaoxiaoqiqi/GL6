@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN" class="dark">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <link href="./lab.css" rel="stylesheet" />
+  <title>GL6 · 大图性能实验</title>
+  <style>
+    header {
+      gap: 18px;
+      padding-inline: 24px;
+      justify-content: flex-start;
+    }
+    .back {
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .back:hover {
+      color: var(--blue);
+    }
+    h1 {
+      flex: auto;
+    }
+    #controls {
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    #controls button,
+    select {
+      padding: 8px 14px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--base);
+      font-size: 13px;
+    }
+    #controls button.active,
+    button#load {
+      background: #315fda;
+      color: white;
+    }
+    #controls button:hover {
+      border-color: var(--blue);
+    }
+    .stage {
+      background: #091221;
+    }
+    #statsBar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px 35px;
+      align-items: center;
+      padding: 12px 24px;
+      color: var(--muted);
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+    }
+    #statsBar strong {
+      display: block;
+      font:
+        600 19px/1.7 ui-monospace,
+        monospace;
+      color: var(--text);
+    }
+    #statsBar a {
+      margin-left: auto;
+      color: var(--blue);
+    }
+    #message {
+      margin: 0 24px 14px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    @media (max-width: 800px) {
+      body {
+        height: 100dvh;
+      }
+      .stage {
+        min-height: 350px;
+      }
+      header {
+        height: 65px;
+      }
+      #controls {
+        gap: 6px;
+        padding: 12px;
+      }
+      #statsBar {
+        padding: 12px;
+        gap: 12px;
+      }
+    }
+  </style>
+  <header>
+    <a class="back" href="./index.html">← 返回工作台</a><span class="sep"></span>
+    <h1>大图性能实验</h1>
+    <span class="engine"><b></b> WebGL2</span>
+  </header>
+  <div id="controls">
+    <select id="count" aria-label="节点数">
+      <option value="1000">1,000 节点</option>
+      <option value="10000" selected>10,000 节点</option>
+      <option value="20000">20,000 节点</option>
+      <option value="100000">100,000 节点</option>
+    </select>
+    <button id="load">重新生成</button>
+    <button id="pan">连续缩放</button>
+    <button id="stream">每秒更新 1,000 个节点</button>
+    <button id="restore">全图</button>
+    <label style="font-size: 13px; display: flex; gap: 4px; align-items: center"
+      ><input id="preview" type="checkbox" />导航时暂时隐藏边</label
+    >
+  </div>
+  <p id="message">加载本地数据中…</p>
+  <div class="stage"><div id="graph"></div></div>
+  <div id="statsBar" aria-live="polite">
+    <span>节点 / 边<strong id="total">—</strong></span>
+    <span>初绘耗时<strong id="first">—</strong></span>
+    <span>帧间隔 P95<strong id="frame">—</strong></span>
+    <span>已绘制边<strong id="rendered">—</strong></span>
+    <span>绘制调用<strong id="calls">—</strong></span>
+    <span>最近一帧上传<strong id="sent">—</strong></span>
+    <span>GPU 分配估算<strong id="memory">—</strong></span>
+    <a href="./minimal.html">最小示例 ↗</a>
+  </div>
+  <script src="../dist/gl6.min.js"></script>
+  <script src="./startup.js"></script>
+  <script src="./stress.js"></script>
+</html>

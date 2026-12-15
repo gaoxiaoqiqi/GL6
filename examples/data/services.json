@@ -1,0 +1,279 @@
+{
+  "nodes": [
+    {
+      "id": "mobile",
+      "type": "rect",
+      "data": {
+        "name": "移动端"
+      },
+      "style": {
+        "x": 80,
+        "y": 210,
+        "size": [
+          138,
+          56
+        ],
+        "fill": "#365ec9",
+        "radius": 12,
+        "labelPlacement": "center",
+        "labelFill": "#ffffff",
+        "labelFontSize": 16,
+        "labelFontWeight": 600,
+        "portR": 4,
+        "portStroke": "#365ec9",
+        "ports": [
+          {
+            "key": "input",
+            "placement": "left"
+          },
+          {
+            "key": "output",
+            "placement": "right"
+          }
+        ]
+      }
+    },
+    {
+      "id": "gateway",
+      "type": "rect",
+      "combo": "edge",
+      "data": {
+        "name": "接入网关"
+      },
+      "style": {
+        "x": 332,
+        "y": 210,
+        "size": [
+          138,
+          56
+        ],
+        "fill": "#365ec9",
+        "radius": 12,
+        "labelPlacement": "center",
+        "labelFill": "#ffffff",
+        "labelFontSize": 16,
+        "labelFontWeight": 600,
+        "portR": 4,
+        "portStroke": "#365ec9",
+        "ports": [
+          {
+            "key": "input",
+            "placement": "left"
+          },
+          {
+            "key": "output",
+            "placement": "right"
+          }
+        ]
+      }
+    },
+    {
+      "id": "order",
+      "type": "rect",
+      "combo": "core",
+      "data": {
+        "name": "订单"
+      },
+      "style": {
+        "x": 574,
+        "y": 124,
+        "size": [
+          138,
+          56
+        ],
+        "fill": "#0c8b80",
+        "radius": 12,
+        "labelPlacement": "center",
+        "labelFill": "#ffffff",
+        "labelFontSize": 16,
+        "labelFontWeight": 600,
+        "portR": 4,
+        "portStroke": "#0c8b80",
+        "ports": [
+          {
+            "key": "input",
+            "placement": "left"
+          },
+          {
+            "key": "output",
+            "placement": "right"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stock",
+      "type": "rect",
+      "combo": "core",
+      "data": {
+        "name": "库存"
+      },
+      "style": {
+        "x": 574,
+        "y": 296,
+        "size": [
+          138,
+          56
+        ],
+        "fill": "#0c8b80",
+        "radius": 12,
+        "labelPlacement": "center",
+        "labelFill": "#ffffff",
+        "labelFontSize": 16,
+        "labelFontWeight": 600,
+        "portR": 4,
+        "portStroke": "#0c8b80",
+        "ports": [
+          {
+            "key": "input",
+            "placement": "left"
+          },
+          {
+            "key": "output",
+            "placement": "right"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ledger",
+      "type": "rect",
+      "data": {
+        "name": "交易记录"
+      },
+      "style": {
+        "x": 865,
+        "y": 210,
+        "size": [
+          138,
+          56
+        ],
+        "fill": "#754fcc",
+        "radius": 12,
+        "labelPlacement": "center",
+        "labelFill": "#ffffff",
+        "labelFontSize": 16,
+        "labelFontWeight": 600,
+        "portR": 4,
+        "portStroke": "#754fcc",
+        "ports": [
+          {
+            "key": "input",
+            "placement": "left"
+          },
+          {
+            "key": "output",
+            "placement": "right"
+          }
+        ]
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source": "mobile",
+      "target": "gateway",
+      "id": "mobile-gateway",
+      "type": "cubic-horizontal",
+      "style": {
+        "sourcePort": "output",
+        "targetPort": "input"
+      }
+    },
+    {
+      "source": "gateway",
+      "target": "order",
+      "id": "gateway-order",
+      "type": "cubic-horizontal",
+      "style": {
+        "sourcePort": "output",
+        "targetPort": "input"
+      }
+    },
+    {
+      "source": "gateway",
+      "target": "stock",
+      "id": "gateway-stock",
+      "type": "cubic-horizontal",
+      "style": {
+        "sourcePort": "output",
+        "targetPort": "input"
+      }
+    },
+    {
+      "source": "order",
+      "target": "ledger",
+      "id": "order-ledger",
+      "type": "cubic-horizontal",
+      "style": {
+        "sourcePort": "output",
+        "targetPort": "input"
+      }
+    },
+    {
+      "source": "stock",
+      "target": "ledger",
+      "id": "stock-ledger",
+      "type": "cubic-horizontal",
+      "style": {
+        "sourcePort": "output",
+        "targetPort": "input"
+      }
+    }
+  ],
+  "combos": [
+    {
+      "id": "zone",
+      "type": "rect",
+      "style": {
+        "labelText": "服务集群",
+        "labelPlacement": "top",
+        "padding": 40,
+        "radius": 22,
+        "stroke": "#829bc6",
+        "lineWidth": 1,
+        "fill": "#f3f7ff",
+        "collapsedSize": [
+          138,
+          68
+        ]
+      }
+    },
+    {
+      "id": "edge",
+      "type": "rect",
+      "combo": "zone",
+      "style": {
+        "labelText": "接入域",
+        "labelPlacement": "top",
+        "padding": 26,
+        "fill": "#e2edfd",
+        "stroke": "#89a2dc",
+        "lineWidth": 1,
+        "radius": 18,
+        "collapsedSize": [
+          130,
+          62
+        ]
+      }
+    },
+    {
+      "id": "core",
+      "type": "rect",
+      "combo": "zone",
+      "style": {
+        "labelText": "业务域",
+        "labelPlacement": "top",
+        "padding": 26,
+        "fill": "#ddf5ef",
+        "stroke": "#77b7a8",
+        "lineWidth": 1,
+        "radius": 18,
+        "collapsedSize": [
+          130,
+          62
+        ]
+      }
+    }
+  ]
+}

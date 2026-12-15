@@ -1,0 +1,1007 @@
+<!doctype html>
+<html lang="zh-CN">
+ <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>GL6 · 性能测试报告</title>
+  <link rel="icon" href="data:,"/>
+  <style>:root {
+  font-family:
+    Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    'PingFang SC',
+    'Microsoft YaHei',
+    sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #182537;
+  background: #f5f7f8;
+  --primary: #087860;
+  --muted: #596a7c;
+  --line: #dce4e8;
+  --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-padding-top: 20px;
+}
+body,
+h1,
+h2,
+p {
+  margin: 0;
+}
+button,
+select,
+input {
+  font: inherit;
+  cursor: pointer;
+  accent-color: var(--primary);
+}
+button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+a {
+  color: var(--primary);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+:focus-visible {
+  outline: 3px solid #189ac4;
+  outline-offset: 2px;
+}
+header {
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+.topline,
+main,
+footer {
+  max-width: 1360px;
+  margin: auto;
+  padding: 0 clamp(24px, 4vw, 64px);
+}
+.topline {
+  min-height: 72px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.logo {
+  font-size: 24px;
+  font-weight: 750;
+  letter-spacing: -1.2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #122137;
+}
+.logo:hover {
+  text-decoration: none;
+}
+.topline strong {
+  font-size: 16px;
+  padding-left: 16px;
+  border-left: 1px solid var(--line);
+}
+.version {
+  font-size: 12px;
+  font-family: var(--mono);
+  color: #526478;
+}
+nav {
+  display: flex;
+  gap: 28px;
+  margin-left: auto;
+}
+nav a {
+  color: #425268;
+  font-weight: 500;
+}
+.export {
+  padding: 7px 13px;
+  border: 1px solid #bfdbd3;
+  border-radius: 7px;
+  font-weight: 600;
+  margin-left: 14px;
+}
+.env {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  font-size: 13px;
+  min-height: 70px;
+  padding: 15px 0;
+  color: var(--muted);
+}
+.env b {
+  margin-right: auto;
+  font-weight: 550;
+  color: #2f4256;
+}
+.workarea {
+  display: grid;
+  grid-template-columns: 196px minmax(0, 1fr);
+  gap: 32px;
+}
+aside {
+  position: sticky;
+  top: 26px;
+  align-self: start;
+}
+aside h2 {
+  color: #566679;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 12px;
+  padding-left: 14px;
+}
+aside button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+aside button:hover {
+  background: #e9eff2;
+}
+aside button small {
+  display: block;
+  color: #65778a;
+  font: 12px/1.8 var(--mono);
+}
+aside button .letter {
+  min-width: 22px;
+  font-weight: 600;
+  font-family: var(--mono);
+  color: #59697c;
+}
+aside button[aria-pressed='true'] {
+  background: #ddefea;
+  color: #086850;
+  font-weight: 700;
+}
+aside button[aria-pressed='true'] .letter,
+aside button[aria-pressed='true'] small {
+  color: var(--primary);
+}
+#scenes h3 {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 20px 14px 6px;
+  border-top: 1px solid #d7dfe4;
+  padding-top: 20px;
+  font-weight: 500;
+}
+article {
+  min-width: 0;
+}
+section {
+  background: white;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  padding: 30px 34px;
+  margin-bottom: 24px;
+}
+.section-title,
+.tools {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+}
+.section-title {
+  margin-bottom: 22px;
+}
+.eyebrow {
+  color: var(--primary);
+  font-weight: 600;
+  font-size: 12px;
+  margin-bottom: 4px;
+  letter-spacing: 0.035em;
+}
+h1 {
+  font-size: 29px;
+  line-height: 1.35;
+  letter-spacing: -0.7px;
+  font-weight: 670;
+}
+h2 {
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.3px;
+}
+.stats {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  color: var(--muted);
+  flex-wrap: wrap;
+  margin-bottom: 25px;
+}
+.stats span {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+.stats b {
+  font: 600 17px var(--mono);
+  color: #182c3d;
+}
+.segments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  border-radius: 8px;
+  padding: 3px;
+  background: #eff3f6;
+}
+.segments:empty {
+  display: none;
+}
+.segments button {
+  font-size: 13px;
+  color: #465970;
+  padding: 6px 13px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.segments button[aria-pressed='true'] {
+  box-shadow:
+    0 1px 3px #24354224,
+    0 0 0 1px #263e5910;
+  background: white;
+  color: #182c3d;
+  font-weight: 600;
+}
+.segments button:hover {
+  color: #0b735d;
+}
+.tools label {
+  font-size: 13px;
+  color: #52667a;
+  cursor: pointer;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+#chart {
+  margin: 28px 0 17px;
+  display: grid;
+  gap: 20px;
+}
+.series {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 125px 1fr minmax(134px, max-content);
+  gap: 16px;
+}
+.series b {
+  font-weight: 580;
+}
+.track {
+  height: 18px;
+  background-color: #edf2f4;
+  border-radius: 4px;
+}
+.track i {
+  display: block;
+  height: 100%;
+  background: var(--paint);
+  border-radius: 4px;
+  min-width: 1px;
+}
+.value {
+  justify-self: end;
+  font: 600 16px var(--mono);
+  letter-spacing: -0.4px;
+  white-space: nowrap;
+}
+.value small {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+  letter-spacing: 0;
+}
+#note,
+.small {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+#note {
+  padding: 8px 0 21px;
+  max-width: 72ch;
+}
+.table {
+  overflow: auto;
+  border-top: 1px solid var(--line);
+}
+table {
+  border-spacing: 0;
+  width: 100%;
+  color: #23374c;
+  font-size: 13px;
+  white-space: nowrap;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+tr:last-child td {
+  border-bottom: none;
+}
+th,
+td {
+  border-bottom: 1px solid #eaf0f3;
+  padding: 12px 11px;
+}
+th {
+  font-weight: 500;
+  color: var(--muted);
+  font-size: 12px;
+}
+th:first-child,
+td:first-child {
+  text-align: left;
+  padding-left: 0;
+}
+th:last-child,
+td:last-child {
+  padding-right: 0;
+}
+td:first-child {
+  font-weight: 550;
+}
+td.numeric {
+  font-family: var(--mono);
+}
+#checks td:nth-child(2),
+#checks th:nth-child(2) {
+  text-align: left;
+}
+td.good {
+  color: #08765d;
+  font-weight: 550;
+}
+td.review {
+  color: #b4412d;
+}
+.table + .small,
+.gallery + .small {
+  margin-top: 16px;
+}
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 16px;
+}
+.gallery a {
+  color: #21344a;
+  font-weight: 600;
+  font-size: 13px;
+}
+.gallery img {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  aspect-ratio: 16/9;
+  object-fit: contain;
+  background: #f8fafb;
+  margin-bottom: 10px;
+}
+.gallery a:hover img {
+  border-color: var(--primary);
+}
+.gallery small {
+  display: block;
+  font-size: 12px;
+  color: #566a7a;
+  font-weight: 400;
+  margin-top: 3px;
+}
+#viewport-note {
+  margin: 0 0 14px;
+}
+#resources {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  margin-top: 6px;
+  padding-top: 18px;
+  font-size: 13px;
+}
+footer {
+  color: #617386;
+  font-size: 13px;
+  padding-block: 6px 38px;
+}
+footer span {
+  padding: 0 6px;
+}
+@media (max-width: 1040px) {
+  .topline,
+  main,
+  footer {
+    padding-inline: 24px;
+  }
+  .workarea {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  aside {
+    position: static;
+    min-width: 0;
+  }
+  #scenes {
+    display: flex;
+    overflow: auto;
+    gap: 4px;
+  }
+  aside button {
+    width: auto;
+    padding: 8px 16px;
+    flex: none;
+  }
+  aside h2,
+  #scenes h3,
+  nav {
+    display: none;
+  }
+  .export {
+    margin-left: auto;
+  }
+}
+@media (max-width: 680px) {
+  .topline,
+  main,
+  footer {
+    padding-inline: 14px;
+  }
+  .topline {
+    min-height: 60px;
+    gap: 10px;
+  }
+  .topline strong {
+    padding-left: 10px;
+    font-size: 14px;
+  }
+  .logo {
+    font-size: 20px;
+    gap: 6px;
+  }
+  .export {
+    font-size: 12px;
+    padding: 5px 9px;
+  }
+  .version {
+    display: none;
+  }
+  .env {
+    font-size: 12px;
+    padding: 14px 4px;
+    gap: 4px 12px;
+  }
+  .env b {
+    width: 100%;
+  }
+  section {
+    padding: 20px 16px;
+  }
+  .section-title {
+    margin-bottom: 15px;
+  }
+  .stats {
+    gap: 6px 14px;
+    font-size: 12px;
+    margin-bottom: 16px;
+  }
+  .stats b {
+    font-size: 14px;
+  }
+  .segments button {
+    padding: 6px 9px;
+    font-size: 12px;
+  }
+  .series {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .track {
+    grid-column: 1/-1;
+    grid-row: 2;
+    height: 12px;
+  }
+  .value {
+    font-size: 14px;
+  }
+  #chart {
+    gap: 14px;
+    margin: 18px 0 6px;
+  }
+  h1 {
+    font-size: 24px;
+  }
+  h2 {
+    font-size: 19px;
+  }
+  #note,
+  .small {
+    font-size: 12px;
+  }
+}
+.draft {
+  border-radius: 8px;
+  background: #fff6e5;
+  border: 1px solid #ede1c8;
+  color: #7e5421;
+  font-size: 13px;
+  padding: 12px 18px;
+  margin: 0 0 20px;
+  overflow-wrap: anywhere;
+}
+</style>
+ </head>
+ <body>
+  <header>
+    <div class="topline">
+      <a class="logo" href="#overview" aria-label="GL6 概览">
+       <svg width="27" height="26" viewBox="0 0 30 28" aria-hidden="true">
+        <path d="M6 7l18 1-9 14z" fill="none" stroke="currentColor" stroke-width="2"/>
+        <circle cx="6" cy="7" r="5" fill="#137963"/><circle cx="24" cy="8" r="5" fill="#1e3652"/><circle cx="15" cy="22" r="5" fill="#137963"/>
+       </svg>GL6
+      </a>
+      <strong>性能测试报告</strong>
+      <span class="version" id="version"></span>
+      <nav><a href="#overview">性能对照</a><a href="#pictures">首屏截图</a><a href="#traces">帧追踪</a><a href="#checks">验收指标</a><a href="verification/index.html">功能验收 ↗</a></nav>
+      <a class="export" download="GL6-summary.json" href="./summary.json">下载 JSON ↓</a>
+    </div>
+  </header>
+  <main id="overview">
+    <div class="env" id="env"></div>
+    <div class="workarea">
+      <aside><h2>测试场景</h2><div id="scenes"></div></aside>
+      <article>
+        <section class="comparison">
+         <div class="section-title">
+          <div>
+            <div class="eyebrow" id="kind"></div>
+            <h1 id="title"></h1>
+          </div>
+          <div class="segments" id="trials"></div>
+         </div>
+         <div class="stats" id="stats"></div>
+         <div class="tools"><div id="metrics" class="segments"></div><label><input type="checkbox" id="log" checked> 对数刻度</label></div>
+         <div id="chart" aria-live="polite"></div>
+         <p id="note"></p>
+         <div class="table"><table><thead id="rawhead"></thead><tbody id="rawbody"></tbody></table></div>
+         <p class="small" id="caption"></p>
+        </section>
+        <section id="pictures">
+         <div class="section-title">
+          <div><div class="eyebrow">图像核验</div><h2 id="picture-title">原始截图</h2></div>
+          <span class="small">点击查看原图 ↗</span>
+         </div>
+         <div class="gallery" id="gallery"></div>
+         <p class="small" id="image-caption"></p>
+        </section>
+        <section id="traces">
+         <div class="section-title">
+          <div><div class="eyebrow">Chrome 画面反馈</div><h2>从输入到颜色变化</h2></div>
+          <a href="raw/presentation/results.json">追踪数据 ↗</a>
+         </div>
+         <div class="table"><table>
+           <thead><tr><th>场景</th><th>引擎</th><th>颜色匹配</th><th>截图 P95</th><th>显示事件匹配</th><th>显示 P95</th></tr></thead>
+           <tbody id="tracebody"></tbody>
+         </table></div>
+         <p class="small">逐帧检测探针的颜色，仅在能关联唯一显示事件时计入显示 P95。显示事件匹配数很少时请看截图 P95。时间点来自浏览器合成器。GL6 悬停与连续更新各分五段采集，每段 120 次，连续更新间隔 100 ms。三方间隔更新另等两帧与 80 ms 后再提交下一批。</p>
+        </section>
+        <section id="viewport" hidden>
+          <div class="section-title">
+            <div><div class="eyebrow">GL6 相机对照</div><h2>合并平移与缩放</h2></div>
+            <a id="viewport-source">逐轮数据 ↗</a>
+          </div>
+          <p id="viewport-note" class="small"></p>
+          <div class="table"><table>
+            <thead><tr><th>场景</th><th>调用方式</th><th>每步绘制</th><th>操作数</th><th>帧间隔 P95</th><th>最差轮 P95</th><th>画面</th></tr></thead>
+            <tbody id="viewport-body"></tbody>
+          </table></div>
+          <p class="small">操作数和帧间隔 P95 取各轮中位数。点击截图核对首轮同一视角。三方主表始终分两次调用，未采用合并接口。</p>
+        </section>
+        <section id="checks">
+          <div class="section-title"><div><div class="eyebrow">GL6 专项验证</div><h2 id="check-title">预设验收门槛</h2></div></div>
+          <div class="table"><table><thead><tr><th>场景</th><th>检查项</th><th>实测</th><th>门槛</th><th>判定</th></tr></thead><tbody id="checkbody"></tbody></table></div>
+          <div id="resources"><a href="verification/index.html">功能验收 ↗</a><a href="../examples/gallery/index.html">全部示例 ↗</a><a href="./windows.csv" download="GL6-windows.csv">逐轮 CSV ↓</a></div>
+        </section>
+      </article>
+    </div>
+  </main>
+  <footer>GL6 <span>·</span> 测试数据来自当前构建和固定种子输入。其他设备、浏览器、图样式和布局需单独验证。</footer>
+  <script type="application/json" id="data">{"version":"0.1.0","g6":"5.1.1","gWebgl":"2.1.4","environment":{"date":"2026-12-14T05:55:11.176Z","platform":"darwin 27.2.0","cpu":"Apple M4","ram":17179869184,"browser":"158.0.8127.109","gpu":{"renderer":"ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)","texture":16384,"dpr":1},"hashes":{"dist/gl6.min.js":"822cc052e6fb47c69aaa668943b3e3d0aa7dd1bf42ad9431f1766855253b072d","bench/page.mjs":"a115e7dc9e4a3963590bf606b87af3eb179d5e86d892e73737147c2ab038db5c","bench/data.mjs":"ae0c5852dc35576c0e7d8adf1f11ac538ac6ccb7d174eaba13de48e89c06782e","g6.js":"f5fdee3181298c957b35e81418447f138a63ed162d89247a7ff39455f29dc8ab"}},"missing":[],"cases":[{"id":"A","title":"业务细节","nodes":1000,"edges":3000,"labels":200,"action":"含图标、角标、虚线和曲线的平移缩放","results":[{"id":"A","engine":"gl6","name":"GL6","source":"A","pageCount":5,"windowCount":5,"ms":30000,"adaptive":false,"dpr":1,"raw":"raw/A/results.json","image":"raw/A/A-gl6-0.png","layers":[[1920,1080,"webgl2"]],"constructorMs":{"n":5,"min":2.9000000953674316,"median":3.0999999046325684,"max":3.299999713897705},"renderMs":{"n":5,"min":43,"median":44.5,"max":45.09999990463257},"paintMs":{"n":5,"min":43.59999990463257,"median":45.09999990463257,"max":46},"hitMs":{"n":5,"min":59,"median":69,"max":87},"time":{"median":{"n":5,"min":16.69999999999891,"median":16.69999999999891,"max":16.699999999999818},"p95":{"n":5,"min":16.700000000000728,"median":16.700000000000728,"max":16.799999999999272},"max":{"n":5,"min":16.80000000000291,"median":16.80000000000291,"max":16.80000000000291}},"api":{"median":{"n":5,"min":0.09999990463256836,"median":0.09999990463256836,"max":0.09999990463256836},"p95":{"n":5,"min":0.20000028610229492,"median":0.20000028610229492,"max":0.20000028610229492},"max":{"n":5,"min":0.3000001907348633,"median":0.3000001907348633,"max":0.40000009536743164}},"next":{"median":{"n":5,"min":16.600000381469727,"median":16.699999809265137,"max":16.699999809265137},"p95":{"n":5,"min":18,"median":18.100000381469727,"max":18.200000286102295},"max":{"n":5,"min":18.600000381469727,"median":18.799999713897705,"max":18.800000190734863}},"totalSamples":9005,"samples":{"n":5,"min":1801,"median":1801,"max":1801},"heapMiB":{"n":5,"min":8,"median":8,"max":8},"heapDeltaMiB":{"n":5,"min":5,"median":5,"max":5},"stats":{"renderedEdges":{"n":5,"min":3000,"median":3000,"max":3000},"renderedSegments":{"n":5,"min":12993,"median":12993,"max":12993},"labels":{"n":5,"min":200,"median":200,"max":200},"labelCandidates":{"n":5,"min":200,"median":200,"max":200},"droppedSprites":{"n":5,"min":0,"median":0,"max":0},"drawCalls":{"n":5,"min":3,"median":3,"max":3},"bufferBytes":{"n":5,"min":1117840,"median":1117840,"max":1117840},"textureBytes":{"n":5,"min":4227072,"median":4227072,"max":4227072},"uploadedBytes":{"n":5,"min":0,"median":0,"max":0},"frameMs":{"n":5,"min":0,"median":0,"max":0},"fullBuilds":{"n":5,"min":1,"median":1,"max":1},"partialUpdates":{"n":5,"min":0,"median":0,"max":0}},"windows":[{"frameP95":16.700000000000728,"apiP95":0.20000028610229492,"nextP95":18.200000286102295,"samples":1801},{"frameP95":16.700000000000728,"apiP95":0.20000028610229492,"nextP95":18,"samples":1801},{"frameP95":16.700000000000728,"apiP95":0.20000028610229492,"nextP95":18.100000381469727,"samples":1801},{"frameP95":16.700000000000728,"apiP95":0.20000028610229492,"nextP95":18.199999809265137,"samples":1801},{"frameP95":16.799999999999272,"apiP95":0.20000028610229492,"nextP95":18.09999990463257,"samples":1801}],"starts":[{"paint":45.09999990463257,"hit":59},{"paint":43.59999990463257,"hit":69},{"paint":44.19999980926514,"hit":61},{"paint":45.799999713897705,"hit":87},{"paint":46,"hit":86}],"imageStats":{"nodes":1000,"centers":1000,"unmatchedCenterIds":[],"labelWindows":200,"darkWindows":200,"icons":100,"whiteCenters":100,"redBadges":100,"dimensions":[1920,1080]}},{"id":"A","engine":"canvas","name":"G6 Canvas","source":"A","pageCount":5,"windowCount":5,"ms":30000,"adaptive":false,"dpr":1,"raw":"raw/A/results.json","image":"raw/A/A-canvas-0.png","layers":[[1920,1080,"2d"],[1920,1080,"2d"],[1920,1080,"2d"],[1920,1080,"2d"]],"constructorMs":{"n":5,"min":13.300000190734863,"median":14.099999904632568,"max":14.5},"renderMs":{"n":5,"min":301.09999990463257,"median":317.09999990463257,"max":338.2999997138977},"paintMs":{"n":5,"min":392.5,"median":414.2999997138977,"max":430.7999997138977},"hitMs":{"n":5,"min":437,"median":466,"max":482},"time":{"median":{"n":5,"min":33.29999999999927,"median":33.29999999999927,"max":33.29999999999927},"p95":{"n":5,"min":33.400000000001455,"median":33.400000000001455,"max":33.400000000001455},"max":{"n":5,"min":50,"median":50,"max":50}},"api":{"median":{"n":5,"min":0.19999980926513672,"median":0.19999980926513672,"max":0.19999980926513672},"p95":{"n":5,"min":0.3000001907348633,"median":0.3000001907348633,"max":0.39999961853027344},"max":{"n":5,"min":0.7999997138977051,"median":3.200000286102295,"max":10.699999809265137}},"next":{"median":{"n":5,"min":25.5,"median":25.59999990463257,"max":26.09999990463257},"p95":{"n":5,"min":29,"median":29.59999990463257,"max":30.200000286102295},"max":{"n":5,"min":43.200000286102295,"median":43.700000286102295,"max":46.69999980926514}},"totalSamples":5782,"samples":{"n":5,"min":1136,"median":1160,"max":1169},"heapMiB":{"n":5,"min":73,"median":86,"max":105},"heapDeltaMiB":{"n":5,"min":78,"median":79,"max":80},"windows":[{"frameP95":33.400000000001455,"apiP95":0.3000001907348633,"nextP95":30.200000286102295,"samples":1136},{"frameP95":33.400000000001455,"apiP95":0.3000001907348633,"nextP95":29.700000286102295,"samples":1156},{"frameP95":33.400000000001455,"apiP95":0.3000001907348633,"nextP95":29.200000286102295,"samples":1161},{"frameP95":33.400000000001455,"apiP95":0.39999961853027344,"nextP95":29.59999990463257,"samples":1160},{"frameP95":33.400000000001455,"apiP95":0.3000001907348633,"nextP95":29,"samples":1169}],"starts":[{"paint":430.7999997138977,"hit":482},{"paint":414.2999997138977,"hit":466},{"paint":406.40000009536743,"hit":464},{"paint":392.5,"hit":437},{"paint":414.7999997138977,"hit":468}],"imageStats":{"nodes":1000,"centers":1000,"unmatchedCenterIds":[],"labelWindows":200,"darkWindows":200,"icons":100,"whiteCenters":100,"redBadges":100,"dimensions":[1920,1080]}},{"id":"A","engine":"webgl","name":"G6 WebGL","source":"A","pageCount":5,"windowCount":5,"ms":30000,"adaptive":false,"dpr":1,"raw":"raw/A/results.json","image":"raw/A/A-webgl-0.png","layers":[[1920,1080,"webgl2"],[1920,1080,"webgl2"],[1920,1080,"webgl2"],[1920,1080,"webgl2"]],"constructorMs":{"n":5,"min":12.900000095367432,"median":13,"max":14.5},"renderMs":{"n":5,"min":1694.5,"median":1727.8000001907349,"max":1731.6000003814697},"paintMs":{"n":5,"min":18375.900000095367,"median":18463.099999904633,"max":18649.5},"hitMs":{"n":5,"min":18745,"median":18797,"max":18996},"time":{"median":{"n":5,"min":100,"median":100,"max":100},"p95":{"n":5,"min":100.10000000000582,"median":116.69999999999709,"max":116.70000000000437},"max":{"n":5,"min":116.70000000000437,"median":133.40000000000146,"max":233.3000000000029}},"api":{"median":{"n":5,"min":0.19999980926513672,"median":0.20000028610229492,"max":0.20000028610229492},"p95":{"n":5,"min":0.3000001907348633,"median":0.3000001907348633,"max":0.40000009536743164},"max":{"n":5,"min":1.4000000953674316,"median":1.6999998092651367,"max":1.799999713897705}},"next":{"median":{"n":5,"min":98.69999980926514,"median":101.40000009536743,"max":104.89999961853027},"p95":{"n":5,"min":103.30000019073486,"median":106.5,"max":112.7999997138977},"max":{"n":5,"min":121.2999997138977,"median":130.90000009536743,"max":236.09999990463257}},"totalSamples":1474,"samples":{"n":5,"min":284,"median":295,"max":305},"heapMiB":{"n":5,"min":489,"median":515,"max":536},"heapDeltaMiB":{"n":5,"min":131,"median":133,"max":134},"windows":[{"frameP95":116.69999999999709,"apiP95":0.3000001907348633,"nextP95":106.5,"samples":295},{"frameP95":116.59999999999854,"apiP95":0.3000001907348633,"nextP95":103.7999997138977,"samples":299},{"frameP95":116.70000000000073,"apiP95":0.40000009536743164,"nextP95":109,"samples":291},{"frameP95":100.10000000000582,"apiP95":0.3000001907348633,"nextP95":103.30000019073486,"samples":305},{"frameP95":116.70000000000437,"apiP95":0.40000009536743164,"nextP95":112.7999997138977,"samples":284}],"starts":[{"paint":18649.5,"hit":18996},{"paint":18508.800000190735,"hit":18856},{"paint":18389.599999904633,"hit":18745},{"paint":18463.099999904633,"hit":18797},{"paint":18375.900000095367,"hit":18746}],"imageStats":{"nodes":1000,"centers":1000,"unmatchedCenterIds":[],"labelWindows":200,"darkWindows":200,"icons":100,"whiteCenters":100,"redBadges":100,"dimensions":[1920,1080]}}],"independent":[],"adaptive":{"id":"A","engine":"gl6","name":"GL6","source":"adaptive","pageCount":5,"windowCount":5,"ms":30000,"adaptive":true,"dpr":1,"raw":"raw/adaptive/results.json","image":"raw/adaptive/A-gl6-0.png","moving":"raw/adaptive/A-gl6-moving.png","settled":"raw/adaptive/A-gl6-settled.png","layers":[[1920,1080,"webgl2"]],"constructorMs":{"n":5,"min":2.799999713897705,"median":3.0999999046325684,"max":3.3000001907348633},"renderMs":{"n":5,"min":38.5,"median":42.299999713897705,"max":49.90000009536743},"paintMs":{"n":5,"min":39.09999990463257,"median":43,"max":50.90000009536743},"hitMs":{"n":5,"min":51,"median":65,"max":74},"time":{"median":{"n":5,"min":16.69999999999891,"median":16.69999999999891,"max":16.699999999999818},"p95":{"n":5,"min":16.700000000000728,"median":16.700000000000728,"max":16.799999999999272},"max":{"n":5,"min":16.80000000000291,"median":16.80000000000291,"max":16.80000000000291}},"api":{"median":{"n":5,"min":0.5999999046325684,"median":0.5999999046325684,"max":0.5999999046325684},"p95":{"n":5,"min":0.9000000953674316,"median":0.9000000953674316,"max":0.9000000953674316},"max":{"n":5,"min":1.200000286102295,"median":1.4000000953674316,"max":1.6999998092651367}},"next":{"median":{"n":5,"min":16.699999809265137,"median":16.699999809265137,"max":16.699999809265137},"p95":{"n":5,"min":18.299999713897705,"median":18.300000190734863,"max":18.300000190734863},"max":{"n":5,"min":18.800000190734863,"median":18.899999618530273,"max":19}},"totalSamples":9005,"samples":{"n":5,"min":1801,"median":1801,"max":1801},"heapMiB":{"n":5,"min":14,"median":15,"max":15},"heapDeltaMiB":{"n":5,"min":6,"median":6,"max":6},"stats":{"renderedEdges":{"n":5,"min":0,"median":0,"max":0},"renderedSegments":{"n":5,"min":0,"median":0,"max":0},"labels":{"n":5,"min":0,"median":0,"max":0},"labelCandidates":{"n":5,"min":200,"median":200,"max":200},"droppedSprites":{"n":5,"min":0,"median":0,"max":0},"drawCalls":{"n":5,"min":2,"median":2,"max":2},"bufferBytes":{"n":5,"min":1117840,"median":1117840,"max":1117840},"textureBytes":{"n":5,"min":4227072,"median":4227072,"max":4227072},"uploadedBytes":{"n":5,"min":4800,"median":4800,"max":4800},"frameMs":{"n":5,"min":0.09999990463256836,"median":0.20000028610229492,"max":0.3000001907348633},"fullBuilds":{"n":5,"min":1,"median":1,"max":1},"partialUpdates":{"n":5,"min":0,"median":0,"max":0}},"restored":{"drawCalls":3,"uploadedBytes":14400,"bufferBytes":1117840,"textureBytes":4227072,"renderedEdges":3000,"renderedSegments":12993,"sceneMs":0,"atlasMs":0.2999997138977051,"submitMs":0.20000028610229492,"overlayMs":0.09999990463256836,"droppedSprites":0,"domMounted":0,"domTotal":0,"frameMs":0.5999999046325684,"renderedFrames":3787,"nodes":1000,"edges":3000,"combos":0,"labels":200,"labelCandidates":200,"fullBuilds":1,"partialUpdates":0},"windows":[{"frameP95":16.700000000000728,"apiP95":0.9000000953674316,"nextP95":18.300000190734863,"samples":1801},{"frameP95":16.799999999999272,"apiP95":0.9000000953674316,"nextP95":18.299999713897705,"samples":1801},{"frameP95":16.700000000000728,"apiP95":0.9000000953674316,"nextP95":18.300000190734863,"samples":1801},{"frameP95":16.700000000000728,"apiP95":0.9000000953674316,"nextP95":18.300000190734863,"samples":1801},{"frameP95":16.799999999999272,"apiP95":0.9000000953674316,"nextP95":18.299999713897705,"samples":1801}],"starts":[{"paint":50.90000009536743,"hit":74},{"paint":39.09999990463257,"hit":51},{"paint":43.19999980926514,"hit":66},{"paint":43,"hit":65},{"paint":39.5,"hit":62}]}},{"id":"B","title":"平移缩放","nodes":10000,"edges":30000,"labels":300,"action":"连续缩放和双轴平移","results":[{"id":"B","engine":"gl6","name":"GL6","source":"warm-BC","pageCount":1,"windowCount":5,"ms":30000,"adaptive":false,"dpr":1,"raw":"raw/warm-BC/results.json","image":"raw/warm-BC/B-gl6-0.png","layers":[[1920,1080,"webgl2"]],"constructorMs":{"n":1,"min":26.799999713897705,"median":26.799999713897705,"max":26.799999713897705},"renderMs":{"n":1,"min":109,"median":109,"max":109},"paintMs":{"n":1,"min":109.69999980926514,"median":109.69999980926514,"max":109.69999980926514},"hitMs":{"n":1,"min":137,"median":137,"max":137},"time":{"median":{"n":5,"min":16.699999999982538,"median":16.69999999999709,"max":16.699999999999818},"p95":{"n":5,"min":16.700000000000728,"median":16.70000000001164,"max":16.70000000001164},"max":{"n":5,"min":16.80000000000291,"median":16.80000000000291,"max":16.800000000017462}},"api":{"median":{"n":5,"min":0.09999990463256836,"median":0.09999990463256836,"max":0.09999990463256836},"p95":{"n":5,"min":0.19999980926513672,"median":0.20000028610229492,"max":0.20000028610229492},"max":{"n":5,"min":0.3000001907348633,"median":0.3000001907348633,"max":0.39999961853027344}},"next":{"median":{"n":5,"min":16.699999809265137,"median":16.699999809265137,"max":16.699999809265137},"p95":{"n":5,"min":17.5,"median":18,"max":18.299999713897705},"max":{"n":5,"min":17.90000009536743,"median":18.700000286102295,"max":18.800000190734863}},"totalSamples":9005,"samples":{"n":5,"min":1801,"median":1801,"max":1801},"heapMiB":{"n":5,"min":23,"median":24,"max":24},"heapDeltaMiB":{"n":1,"min":25,"median":25,"max":25},"stats":{"renderedEdges":{"n":5,"min":30000,"median":30000,"max":30000},"renderedSegments":{"n":5,"min":30000,"median":30000,"max":30000},"labels":{"n":5,"min":300,"median":300,"max":300},"labelCandidates":{"n":5,"min":300,"median":300,"max":300},"droppedSprites":{"n":5,"min":0,"median":0,"max":0},"drawCalls":{"n":5,"min":3,"median":3,"max":3},"bufferBytes":{"n":5,"min":3054400,"median":3054400,"max":3054400},"textureBytes":{"n":5,"min":4521984,"median":4521984,"max":4521984},"uploadedBytes":{"n":5,"min":0,"median":0,"max":0},"frameMs":{"n":5,"min":0,"median":0,"max":0.10000038146972656},"fullBuilds":{"n":5,"min":1,"median":1,"max":1},"partialUpdates":{"n":5,"min":0,"median":0,"max":0}},"windows":[{"frameP95":16.700000000000728,"apiP95":0.20000028610229492,"nextP95":18,"samples":1801},{"frameP95":16.700000000004366,"apiP95":0.20000028610229492,"nextP95":18.299999713897705,"samples":1801},{"frameP95":16.70000000001164,"apiP95":0.20000028610229492,"nextP95":18,"samples":1801},{"frameP95":16.70000000001164,"apiP95":0.20000028610229492,"nextP95":18.200000286102295,"samples":1801},{"frameP95":16.70000000001164,"apiP95":0.19999980926513672,"nextP95":17.5,"samples":1801}],"starts":[{"paint":109.69999980926514,"hit":137}],"imageStats":{"nodes":10000,"centers":9979,"unmatchedCenterIds":["n168","n267","n300","n366","n432","n498","n564","n630","n696","n762","n795","n828","n861","n927","n993","n1059","n1125","n1323","n4790","n4988","n5250"],"labelWindows":300,"darkWindows":300,"icons":0,"whiteCenters":0,"redBadges":0,"dimensions":[1920,1080]}},{"id":"B","engine":"canvas","name":"G6 Canvas","source":"warm-BC","pageCount":1,"windowCount":5,"ms":30000,"adaptive":false,"dpr":1,"raw":"raw/warm-BC/results.json","image":"raw/warm-BC/B-canvas-0.png","layers":[[1920,1080,"2d"],[1920,1080,"2d"],[1920,1080,"2d"],[1920,1080,"2d"]],"constructorMs":{"n":1,"min":114.59999990463257,"median":114.59999990463257,"max":114.59999990463257},"renderMs":{"n":1,"min":2587.7999997138977,"median":2587.7999997138977,"max":2587.7999997138977},"paintMs":{"n":1,"min":3240.8999996185303,"median":3240.8999996185303,"max":3240.8999996185303},"hitMs":{"n":1,"min":3680,"median":3680,"max":3680},"time":{"median":{"n":5,"min":233.3000000000029,"median":233.39999999999418,"max":233.40000000000146},"p95":{"n":5,"min":266.6999999999971,"median":266.70000000000437,"max":300},"max":{"n":5,"min":349.8999999999942,"median":366.70000000001164,"max":383.3999999999942}},"api":{"median":{"n":5,"min":0.19999980926513672,"median":0.19999980926513672,"max":0.20000028610229492},"p95":{"n":5,"min":0.3000001907348633,"median":0.40000009536743164,"max":0.40000009536743164},"max":{"n":5,"min":0.5,"median":0.7000002861022949,"max":1.299999713897705}},"next":{"median":{"n":5,"min":235.69999980926514,"median":236.80000019073486,"max":237.90000009536743},"p95":{"n":5,"min":263.40000009536743,"median":277.2999997138977,"max":299.09999990463257},"max":{"n":5,"min":341.90000009536743,"median":372.90000009536743,"max":378.80000019073486}},"totalSamples":625,"samples":{"n":5,"min":124,"median":125,"max":126},"heapMiB":{"n":5,"min":493,"median":544,"max":590},"heapDeltaMiB":{"n":1,"min":554,"median":554,"max":554},"windows":[{"frameP95":266.6999999999989,"apiP95":0.40000009536743164,"nextP95":263.40000009536743,"samples":126},{"frameP95":266.70000000000437,"apiP95":0.40000009536743164,"nextP95":277.2999997138977,"samples":125},{"frameP95":266.6999999999971,"apiP95":0.40000009536743164,"nextP95":292.5,"samples":125},{"frameP95":266.70000000001164,"apiP95":0.39999961853027344,"nextP95":265.90000009536743,"samples":125},{"frameP95":300,"apiP95":0.3000001907348633,"nextP95":299.09999990463257,"samples":124}],"starts":[{"paint":3240.8999996185303,"hit":3680}],"imageStats":{"nodes":10000,"centers":10000,"unmatchedCenterIds":[],"labelWindows":300,"darkWindows":300,"icons":0,"whiteCenters":0,"redBadges":0,"dimensions":[1920,1080]}},{"id":"B","engine":"webgl","name":"G6 WebGL","source":"B-webgl","pageCount":1,"windowCount":5,"ms":30000,"adaptive":false,"dpr":1,"raw":"raw/B-webgl/results.json","image":"raw/B-webgl/B-webgl-0.png","layers":[[1920,1080,"webgl2"],[1920,1080,"webgl2"],[1920,1080,"webgl2"],[1920,1080,"webgl2"]],"constructorMs":{"n":1,"min":92.7999997138977,"median":92.7999997138977,"max":92.7999997138977},"renderMs":{"n":1,"min":186088.19999980927,"median":186088.19999980927,"max":186088.19999980927},"paintMs":{"n":1,"min":2758705.9000000954,"median":2758705.9000000954,"max":2758705.9000000954},"hitMs":{"n":1,"min":2781751,"median":2781751,"max":2781751},"time":{"median":{"n":5,"min":7433.100000000093,"median":7649.700000000186,"max":7899.699999999721},"p95":{"n":5,"min":7599.5999999996275,"median":7783,"max":8249.700000000186},"max":{"n":5,"min":7599.5999999996275,"median":7783,"max":8249.700000000186}},"api":{"median":{"n":5,"min":0.5,"median":0.5,"max":0.7000002861022949},"p95":{"n":5,"min":0.6000003814697266,"median":0.7000002861022949,"max":1.3000001907348633},"max":{"n":5,"min":0.6000003814697266,"median":0.7000002861022949,"max":1.3000001907348633}},"next":{"median":{"n":5,"min":7460.300000190735,"median":7657.39999961853,"max":7903.799999713898},"p95":{"n":5,"min":7595.39999961853,"median":7822,"max":8236.900000095367},"max":{"n":5,"min":7595.39999961853,"median":7822,"max":8236.900000095367}},"totalSamples":25,"samples":{"n":5,"min":5,"median":5,"max":5},"heapMiB":{"n":5,"min":1127,"median":1670,"max":2187},"heapDeltaMiB":{"n":1,"min":1091,"median":1091,"max":1091},"windows":[{"frameP95":7599.5999999996275,"apiP95":0.6000003814697266,"nextP95":7595.39999961853,"samples":5},{"frameP95":7783,"apiP95":1.200000286102295,"nextP95":7778.89999961853,"samples":5},{"frameP95":7783,"apiP95":1.3000001907348633,"nextP95":7822,"samples":5},{"frameP95":8249.700000000186,"apiP95":0.7000002861022949,"nextP95":8236.900000095367,"samples":5},{"frameP95":8082.899999999907,"apiP95":0.6999998092651367,"nextP95":8084,"samples":5}],"starts":[{"paint":2758705.9000000954,"hit":2781751}],"wall":{"scene":"B","engine":"webgl","windows":5,"includesWarmup":true,"includesTrace":false,"image":"B-webgl-0.png","imageSha256":"918cda364bfcc8e8a66ad3b32c1acb9564d172abc27fe17587c63800dd12f66f","beforeWindows":"2026-12-13T10:54:29.943Z","checkpointSha256":"c0f5a3d87a97dff4425bf0fdbe8060490ba8f5ffb3ac992abb4ae685a7034f68","afterWindows":"2026-12-13T10:59:00.425Z","elapsedMs":270482},"imageStats":{"nodes":10000,"centers":10000,"unmatchedCenterIds":[],"labelWindows":300,"darkWindows":300,"icons":0,"whiteCenters":0,"redBadges":0,"dimensions":[1920,1080]}}],"independent":[{"id":"B","engine":"gl6","name":"GL6","source":"GL","pageCount":5,"windowCount":5,"ms":30000,"adaptive":false,"dpr":1,"raw":"raw/GL/results.json","image":"raw/GL/B-gl6-0.png","layers":[[1920,1080,"webgl2"]],"constructorMs":{"n":5,"min":25.5,"median":26.90000009536743,"max":27.699999809265137},"renderMs":{"n":5,"min":112.5,"median":114,"max":117.90000009536743},"paintMs":{"n":5,"min":113.2999997138977,"median":114.90000009536743,"max":118.40000009536743},"hitMs":{"n":5,"min":131,"median":140,"max":148},"time":{"median":{"n":5,"min":16.69999999999891,"median":16.69999999999891,"max":16.699999999999818},"p95":{"n":5,"min":16.700000000000728,"median":16.700000000000728,"max":16.799999999999272},"max":{"n":5,"min":16.80000000000291,"median":16.80000000000291,"max":16.80000000000291}},"api":{"median":{"n":5,"min":0.09999990463256836,"median":0.09999990463256836,"max":0.09999990463256836},"p95":{"n":5,"min":0.20000028610229492,"median":0.20000028610229492,"max":0.20000028610229492},"max":{"n":5,"min":0.3000001907348633,"median":0.3000001907348633,"max":0.39999961853027344}},"next":{"median":{"n":5,"min":16.699999809265137,"median":16.699999809265137,"max":16.699999809265137},"p95":{"n":5,"min":18.09999990463257,"median":18.199999809265137,"max":18.300000190734863},"max":{"n":5,"min":18.699999809265137,"median":18.800000190734863,"max":18.899999618530273}},"totalSamples":9005,"samples":{"n":5,"min":1801,"median":1801,"max":1801},"heapMiB":{"n":5,"min":24,"median":24,"max":24},"heapDeltaMiB":{"n":5,"min":24,"median":24,"max":25},"stats":{"renderedEdges":{"n":5,"min":30000,"median":30000,"max":30000},"renderedSegments":{"n":5,"min":30000,"median":30000,"max":30000},"labels":{"n":5,"min":300,"median":300,"max":300},"labelCandidates":{"n":5,"min":300,"median":300,"max":300},"droppedSprites":{"n":5,"min":0,"median":0,"max":0},"drawCalls":{"n":5,"min":3,"median":3,"max":3},"bufferBytes":{"n":5,"min":3054400,"median":3054400,"max":3054400},"textureBytes":{"n":5,"min":4521984,"median":4521984,"max":4521984},"uploadedBytes":{"n":5,"min":0,"median":0,"max":0},"frameMs":{"n":5,"min":0,"median":0,"max":0.09999990463256836},"fullBuilds":{"n":5,"min":1,"median":1,"max":1},"partialUpdates":{"n":5,"min":0,"median":0,"max":0}},"windows":[{"frameP95":16.700000000000728,"apiP95":0.20000028610229492,"nextP95":18.200000286102295,"samples":1801},{"frameP95":16.700000000000728,"apiP95":0.20000028610229492,"nextP95":18.199999809265137,"samples":1801},{"frameP95":16.700000000000728,"apiP95":0.20000028610229492,"nextP95":18.300000190734863,"samples":1801},{"frameP95":16.700000000000728,"apiP95":0.20000028610229492,"nextP95":18.09999990463257,"samples":1801},{"frameP95":16.799999999999272,"apiP95":0.20000028610229492,"nextP95":18.09999990463257,"samples":1801}],"starts":[{"paint":115.19999980926514,"hit":131},{"paint":114.90000009536743,"hit":133},{"paint":114.80000019073486,"hit":140},{"paint":113.2999997138977,"hit":140},{"paint":118.40000009536743,"hit":148}],"imageStats":{"nodes":10000,"centers":9979,"unmatchedCenterIds":["n168","n267","n300","n366","n432","n498","n564","n630","n696","n762","n795","n828","n861","n927","n993","n1059","n1125","n1323","n4790","n4988","n5250"],"labelWindows":300,"darkWindows":300,"icons":0,"whiteCenters":0,"redBadges":0,"dimensions":[1920,1080]}},{"id":"B","engine":"canvas","name":"G6 Canvas","source":"BC","pageCount":5,"windowCount":5,"ms":30000,"adaptive":false,"dpr":1,"raw":"raw/BC/results.json","image":"raw/BC/B-canvas-0.png","layers":[[1920,1080,"2d"],[1920,1080,"2d"],[1920,1080,"2d"],[1920,1080,"2d"]],"constructorMs":{"n":5,"min":101.5,"median":108.19999980926514,"max":120.69999980926514},"renderMs":{"n":5,"min":2423,"median":2511.5999999046326,"max":2637.0999999046326},"paintMs":{"n":5,"min":3038.0999999046326,"median":3153.0999999046326,"max":3323.199999809265},"hitMs":{"n":5,"min":3473,"median":3584,"max":3784},"time":{"median":{"n":5,"min":233.29999999999927,"median":233.30000000000018,"max":249.89999999999964},"p95":{"n":5,"min":250.10000000000218,"median":266.59999999999854,"max":266.7000000000007},"max":{"n":5,"min":366.60000000000036,"median":383.3999999999978,"max":400}},"api":{"median":{"n":5,"min":0.20000028610229492,"median":0.20000028610229492,"max":0.2999997138977051},"p95":{"n":5,"min":0.40000009536743164,"median":0.40000009536743164,"max":0.5},"max":{"n":5,"min":0.6000003814697266,"median":0.7999997138977051,"max":1}},"next":{"median":{"n":5,"min":229.5,"median":233.09999990463257,"max":243},"p95":{"n":5,"min":249.69999980926514,"median":262.40000009536743,"max":275.19999980926514},"max":{"n":5,"min":365.09999990463257,"median":381.19999980926514,"max":391}},"totalSamples":635,"samples":{"n":5,"min":122,"median":128,"max":129},"heapMiB":{"n":5,"min":542,"median":549,"max":566},"heapDeltaMiB":{"n":5,"min":565,"median":574,"max":580},"windows":[{"frameP95":266.7000000000007,"apiP95":0.40000009536743164,"nextP95":275.19999980926514,"samples":122},{"frameP95":266.60000000000036,"apiP95":0.40000009536743164,"nextP95":270.6000003814697,"samples":127},{"frameP95":250.10000000000218,"apiP95":0.5,"nextP95":249.69999980926514,"samples":129},{"frameP95":266.59999999999854,"apiP95":0.40000009536743164,"nextP95":260.30000019073486,"samples":128},{"frameP95":266.59999999999854,"apiP95":0.40000009536743164,"nextP95":262.40000009536743,"samples":129}],"starts":[{"paint":3323.199999809265,"hit":3784},{"paint":3276.4000000953674,"hit":3714},{"paint":3153.0999999046326,"hit":3584},{"paint":3055.0999999046326,"hit":3481},{"paint":3038.0999999046326,"hit":3473}],"imageStats":{"nodes":10000,"centers":10000,"unmatchedCenterIds":[],"labelWindows":300,"darkWindows":300,"icons":0,"whiteCenters":0,"redBadges":0,"dimensions":[1920,1080]}}],"adaptive":{"id":"B","engine":"gl6","name":"GL6","source":"adaptive","pageCount":5,"windowCount":5,"ms":30000,"adaptive":true,"dpr":1,"raw":"raw/adaptive/results.json","image":"raw/adaptive/B-gl6-0.png","moving":"raw/adaptive/B-gl6-moving.png","settled":"raw/adaptive/B-gl6-settled.png","layers":[[1920,1080,"webgl2"]],"constructorMs":{"n":5,"min":19.90000009536743,"median":21.40000009536743,"max":22.5},"renderMs":{"n":5,"min":87.69999980926514,"median":91.59999990463257,"max":96.5},"paintMs":{"n":5,"min":88.19999980926514,"median":92.2000002861023,"max":97.2000002861023},"hitMs":{"n":5,"min":104,"median":112,"max":122},"time":{"median":{"n":5,"min":16.69999999999891,"median":16.69999999999891,"max":16.699999999999818},"p95":{"n":5,"min":16.700000000000728,"median":16.700000000000728,"max":16.799999999999272},"max":{"n":5,"min":16.80000000000291,"median":16.80000000000291,"max":16.80000000000291}},"api":{"median":{"n":5,"min":0.9000000953674316,"median":0.9000000953674316,"max":0.9000000953674316},"p95":{"n":5,"min":1.299999713897705,"median":1.3000001907348633,"max":1.3000001907348633},"max":{"n":5,"min":1.6000003814697266,"median":1.8999996185302734,"max":1.9000000953674316}},"next":{"median":{"n":5,"min":16.699999809265137,"median":16.699999809265137,"max":16.699999809265137},"p95":{"n":5,"min":18.300000190734863,"median":18.300000190734863,"max":18.300000190734863},"max":{"n":5,"min":18.799999713897705,"median":18.800000190734863,"max":18.90000009536743}},"totalSamples":9005,"samples":{"n":5,"min":1801,"median":1801,"max":1801},"heapMiB":{"n":5,"min":54,"median":55,"max":73},"heapDeltaMiB":{"n":5,"min":25,"median":26,"max":26},"stats":{"renderedEdges":{"n":5,"min":0,"median":0,"max":0},"renderedSegments":{"n":5,"min":0,"median":0,"max":0},"labels":{"n":5,"min":0,"median":0,"max":0},"labelCandidates":{"n":5,"min":300,"median":300,"max":300},"droppedSprites":{"n":5,"min":0,"median":0,"max":0},"drawCalls":{"n":5,"min":1,"median":1,"max":1},"bufferBytes":{"n":5,"min":3040000,"median":3040000,"max":3040000},"textureBytes":{"n":5,"min":4521984,"median":4521984,"max":4521984},"uploadedBytes":{"n":5,"min":0,"median":0,"max":0},"frameMs":{"n":5,"min":0.19999980926513672,"median":0.3000001907348633,"max":0.5},"fullBuilds":{"n":5,"min":1,"median":1,"max":1},"partialUpdates":{"n":5,"min":0,"median":0,"max":0}},"restored":{"drawCalls":3,"uploadedBytes":14400,"bufferBytes":3054400,"textureBytes":4521984,"renderedEdges":30000,"renderedSegments":30000,"sceneMs":0,"atlasMs":0.5,"submitMs":0.20000028610229492,"overlayMs":0,"droppedSprites":0,"domMounted":0,"domTotal":0,"frameMs":0.7000002861022949,"renderedFrames":3784,"nodes":10000,"edges":30000,"combos":0,"labels":300,"labelCandidates":300,"fullBuilds":1,"partialUpdates":0},"windows":[{"frameP95":16.799999999999272,"apiP95":1.3000001907348633,"nextP95":18.300000190734863,"samples":1801},{"frameP95":16.700000000000728,"apiP95":1.3000001907348633,"nextP95":18.300000190734863,"samples":1801},{"frameP95":16.700000000000728,"apiP95":1.299999713897705,"nextP95":18.300000190734863,"samples":1801},{"frameP95":16.700000000000728,"apiP95":1.3000001907348633,"nextP95":18.300000190734863,"samples":1801},{"frameP95":16.799999999999272,"apiP95":1.3000001907348633,"nextP95":18.300000190734863,"samples":1801}],"starts":[{"paint":97.2000002861023,"hit":121},{"paint":88.19999980926514,"hit":104},{"paint":90.10000038146973,"hit":109},{"paint":92.2000002861023,"hit":112},{"paint":95,"hit":122}]}},{"id":"C","title":"中心点拖动","nodes":20000,"edges":60000,"labels":300,"action":"沿固定轨迹移动与一半节点相连的中心点","results":[{"id":"C","engine":"gl6","name":"GL6","source":"warm-BC","pageCount":1,"windowCount":5,"ms":30000,"adaptive":false,"dpr":1,"raw":"raw/warm-BC/results.json","image":"raw/warm-BC/C-gl6-0.png","layers":[[1920,1080,"webgl2"]],"constructorMs":{"n":1,"min":48.30000019073486,"median":48.30000019073486,"max":48.30000019073486},"renderMs":{"n":1,"min":212.80000019073486,"median":212.80000019073486,"max":212.80000019073486},"paintMs":{"n":1,"min":214.40000009536743,"median":214.40000009536743,"max":214.40000009536743},"hitMs":{"n":1,"min":250,"median":250,"max":250},"time":{"median":{"n":5,"min":16.699999999982538,"median":16.69999999999709,"max":16.699999999999818},"p95":{"n":5,"min":16.700000000000728,"median":16.70000000001164,"max":16.79999999998836},"max":{"n":5,"min":16.80000000000291,"median":16.80000000000291,"max":16.800000000017462}},"api":{"median":{"n":5,"min":0.19999980926513672,"median":0.19999980926513672,"max":0.19999980926513672},"p95":{"n":5,"min":0.3000001907348633,"median":0.3000001907348633,"max":0.3000001907348633},"max":{"n":5,"min":0.39999961853027344,"median":0.40000009536743164,"max":0.5}},"next":{"median":{"n":5,"min":16.699999809265137,"median":16.699999809265137,"max":16.699999809265137},"p95":{"n":5,"min":17.40000009536743,"median":17.5,"max":17.5},"max":{"n":5,"min":17.800000190734863,"median":17.90000009536743,"max":28}},"totalSamples":9005,"samples":{"n":5,"min":1801,"median":1801,"max":1801},"heapMiB":{"n":5,"min":42,"median":43,"max":45},"heapDeltaMiB":{"n":1,"min":39,"median":39,"max":39},"stats":{"renderedEdges":{"n":5,"min":60000,"median":60000,"max":60000},"renderedSegments":{"n":5,"min":60000,"median":60000,"max":60000},"labels":{"n":5,"min":300,"median":300,"max":300},"labelCandidates":{"n":5,"min":300,"median":300,"max":300},"droppedSprites":{"n":5,"min":0,"median":0,"max":0},"drawCalls":{"n":5,"min":4,"median":4,"max":4},"bufferBytes":{"n":5,"min":6094400,"median":6094400,"max":6094400},"textureBytes":{"n":5,"min":9043968,"median":9043968,"max":9043968},"uploadedBytes":{"n":5,"min":96,"median":96,"max":96},"frameMs":{"n":5,"min":0,"median":0.09999990463256836,"max":0.10000038146972656},"fullBuilds":{"n":5,"min":1,"median":1,"max":1},"partialUpdates":{"n":5,"min":1892,"median":5676,"max":9459}},"windows":[{"frameP95":16.700000000000728,"apiP95":0.3000001907348633,"nextP95":17.40000009536743,"samples":1801},{"frameP95":16.700000000004366,"apiP95":0.3000001907348633,"nextP95":17.5,"samples":1801},{"frameP95":16.70000000001164,"apiP95":0.3000001907348633,"nextP95":17.5,"samples":1801},{"frameP95":16.70000000001164,"apiP95":0.3000001907348633,"nextP95":17.5,"samples":1801},{"frameP95":16.79999999998836,"apiP95":0.3000001907348633,"nextP95":17.5,"samples":1801}],"starts":[{"paint":214.40000009536743,"hit":250}],"imageStats":{"nodes":20000,"centers":20000,"unmatchedCenterIds":[],"labelWindows":300,"darkWindows":300,"icons":0,"whiteCenters":0,"redBadges":0,"dimensions":[1920,1080]}},{"id":"C","engine":"canvas","name":"G6 Canvas","source":"warm-BC","pageCount":1,"windowCount":5,"ms":30000,"adaptive":false,"dpr":1,"raw":"raw/warm-BC/results.json","image":"raw/warm-BC/C-canvas-0.png","layers":[[1920,1080,"2d"],[1920,1080,"2d"],[1920,1080,"2d"],[1920,1080,"2d"]],"constructorMs":{"n":1,"min":286.59999990463257,"median":286.59999990463257,"max":286.59999990463257},"renderMs":{"n":1,"min":5077.300000190735,"median":5077.300000190735,"max":5077.300000190735},"paintMs":{"n":1,"min":6571.5,"median":6571.5,"max":6571.5},"hitMs":{"n":1,"min":7408,"median":7408,"max":7408},"time":{"median":{"n":5,"min":833.2999999999884,"median":833.3000000000029,"max":849.9000000000087},"p95":{"n":5,"min":950,"median":1049.8999999999942,"max":1233.2000000000044},"max":{"n":5,"min":1150,"median":1350,"max":1399.8999999999942}},"api":{"median":{"n":5,"min":351,"median":354.09999990463257,"max":356.30000019073486},"p95":{"n":5,"min":395.80000019073486,"median":451.8999996185303,"max":518.0999999046326},"max":{"n":5,"min":513.9000000953674,"median":782.1999998092651,"max":925}},"next":{"median":{"n":5,"min":827.4000000953674,"median":836.1999998092651,"max":852},"p95":{"n":5,"min":882.7000002861023,"median":978.2999997138977,"max":1256.6999998092651},"max":{"n":5,"min":1288.0999999046326,"median":1465.9000000953674,"max":1545.5999999046326}},"totalSamples":178,"samples":{"n":5,"min":35,"median":36,"max":36},"heapMiB":{"n":5,"min":1315,"median":1525,"max":1980},"heapDeltaMiB":{"n":1,"min":1114,"median":1114,"max":1114},"windows":[{"frameP95":1066.699999999997,"apiP95":518.0999999046326,"nextP95":963.1999998092651,"samples":36},{"frameP95":1233.2000000000044,"apiP95":432,"nextP95":1125.7999997138977,"samples":35},{"frameP95":1033.300000000003,"apiP95":482.80000019073486,"nextP95":1256.6999998092651,"samples":35},{"frameP95":950,"apiP95":451.8999996185303,"nextP95":978.2999997138977,"samples":36},{"frameP95":1049.8999999999942,"apiP95":395.80000019073486,"nextP95":882.7000002861023,"samples":36}],"starts":[{"paint":6571.5,"hit":7408}],"imageStats":{"nodes":20000,"centers":20000,"unmatchedCenterIds":[],"labelWindows":300,"darkWindows":300,"icons":0,"whiteCenters":0,"redBadges":0,"dimensions":[1920,1080]}},{"id":"C","engine":"webgl","name":"G6 WebGL","source":"C-webgl","pageCount":1,"windowCount":5,"ms":30000,"adaptive":false,"dpr":1,"raw":"raw/C-webgl/results.json","image":"raw/C-webgl/C-webgl-0.png","layers":[[1920,1080,"webgl2"],[1920,1080,"webgl2"],[1920,1080,"webgl2"],[1920,1080,"webgl2"]],"constructorMs":{"n":1,"min":284.09999990463257,"median":284.09999990463257,"max":284.09999990463257},"renderMs":{"n":1,"min":1078511.799999714,"median":1078511.799999714,"max":1078511.799999714},"paintMs":{"n":1,"min":12689235.299999714,"median":12689235.299999714,"max":12689235.299999714},"hitMs":{"n":1,"min":12927379,"median":12927379,"max":12927379},"time":{"median":{"n":5,"min":834016.5999999978,"median":852232.5999999978,"max":863198.8000000007},"p95":{"n":5,"min":834016.5999999978,"median":852232.5999999978,"max":863198.8000000007},"max":{"n":5,"min":834016.5999999978,"median":852232.5999999978,"max":863198.8000000007}},"api":{"median":{"n":5,"min":757658,"median":763905.8000001907,"max":774728.3999996185},"p95":{"n":5,"min":757658,"median":763905.8000001907,"max":774728.3999996185},"max":{"n":5,"min":757658,"median":763905.8000001907,"max":774728.3999996185}},"next":{"median":{"n":5,"min":1630529.9000000954,"median":1633418.6999998093,"max":1646460.5},"p95":{"n":5,"min":1630529.9000000954,"median":1633418.6999998093,"max":1646460.5},"max":{"n":5,"min":1630529.9000000954,"median":1633418.6999998093,"max":1646460.5}},"totalSamples":10,"samples":{"n":5,"min":2,"median":2,"max":2},"heapMiB":{"n":5,"min":1842,"median":2256,"max":2921},"heapDeltaMiB":{"n":1,"min":1633,"median":1633,"max":1633},"windows":[{"frameP95":863198.8000000007,"apiP95":774728.3999996185,"nextP95":1646460.5,"samples":2},{"frameP95":852232.5999999978,"apiP95":769121.2999997139,"nextP95":1633418.6999998093,"samples":2},{"frameP95":850299.3000000007,"apiP95":763905.8000001907,"nextP95":1630529.9000000954,"samples":2},{"frameP95":859765.6000000015,"apiP95":763845,"nextP95":1639728.5,"samples":2},{"frameP95":834016.5999999978,"apiP95":757658,"nextP95":1632392.4000000954,"samples":2}],"starts":[{"paint":12689235.299999714,"hit":12927379}],"wall":{"scene":"C","engine":"webgl","windows":5,"includesWarmup":true,"includesTrace":false,"image":"C-webgl-0.png","imageSha256":"ec73f02fee650d592c1f90bbe17dbeeae16b0efd2716c36dc66e358d3017a41a","beforeWindows":"2026-12-13T17:04:07.358Z","checkpointSha256":"4290bac6b3fb86d519a92ed31c3d38862b0e99a4af8e3beeac2b2d00803ac38b","afterWindows":"2026-12-13T21:47:39.452Z","elapsedMs":17012094},"imageStats":{"nodes":20000,"centers":20000,"unmatchedCenterIds":[],"labelWindows":300,"darkWindows":300,"icons":0,"whiteCenters":0,"redBadges":0,"dimensions":[1920,1080]}}],"independent":[{"id":"C","engine":"gl6","name":"GL6","source":"GL","pageCount":5,"windowCount":5,"ms":30000,"adaptive":false,"dpr":1,"raw":"raw/GL/results.json","image":"raw/GL/C-gl6-0.png","layers":[[1920,1080,"webgl2"]],"constructorMs":{"n":5,"min":46.5,"median":49.40000009536743,"max":51.5},"renderMs":{"n":5,"min":182,"median":191.5,"max":200.40000009536743},"paintMs":{"n":5,"min":182.80000019073486,"median":192.30000019073486,"max":201.19999980926514},"hitMs":{"n":5,"min":217,"median":224,"max":232},"time":{"median":{"n":5,"min":16.69999999999891,"median":16.69999999999891,"max":16.699999999999818},"p95":{"n":5,"min":16.700000000000728,"median":16.700000000000728,"max":16.700000000000728},"max":{"n":5,"min":16.80000000000291,"median":16.80000000000291,"max":16.80000000000291}},"api":{"median":{"n":5,"min":0.19999980926513672,"median":0.19999980926513672,"max":0.19999980926513672},"p95":{"n":5,"min":0.3000001907348633,"median":0.3000001907348633,"max":0.3000001907348633},"max":{"n":5,"min":0.40000009536743164,"median":0.5,"max":0.5999999046325684}},"next":{"median":{"n":5,"min":16.600000381469727,"median":16.699999809265137,"max":16.699999809265137},"p95":{"n":5,"min":18,"median":18.09999990463257,"max":18.300000190734863},"max":{"n":5,"min":18.699999809265137,"median":18.899999618530273,"max":26.600000381469727}},"totalSamples":9005,"samples":{"n":5,"min":1801,"median":1801,"max":1801},"heapMiB":{"n":5,"min":42,"median":42,"max":42},"heapDeltaMiB":{"n":5,"min":38,"median":38,"max":39},"stats":{"renderedEdges":{"n":5,"min":60000,"median":60000,"max":60000},"renderedSegments":{"n":5,"min":60000,"median":60000,"max":60000},"labels":{"n":5,"min":300,"median":300,"max":300},"labelCandidates":{"n":5,"min":300,"median":300,"max":300},"droppedSprites":{"n":5,"min":0,"median":0,"max":0},"drawCalls":{"n":5,"min":4,"median":4,"max":4},"bufferBytes":{"n":5,"min":6094400,"median":6094400,"max":6094400},"textureBytes":{"n":5,"min":9043968,"median":9043968,"max":9043968},"uploadedBytes":{"n":5,"min":96,"median":96,"max":96},"frameMs":{"n":5,"min":0.09999990463256836,"median":0.10000038146972656,"max":0.20000028610229492},"fullBuilds":{"n":5,"min":1,"median":1,"max":1},"partialUpdates":{"n":5,"min":1891,"median":1891,"max":1892}},"windows":[{"frameP95":16.700000000000728,"apiP95":0.3000001907348633,"nextP95":18.09999990463257,"samples":1801},{"frameP95":16.700000000000728,"apiP95":0.3000001907348633,"nextP95":18.300000190734863,"samples":1801},{"frameP95":16.700000000000728,"apiP95":0.3000001907348633,"nextP95":18.09999990463257,"samples":1801},{"frameP95":16.700000000000728,"apiP95":0.3000001907348633,"nextP95":18.09999990463257,"samples":1801},{"frameP95":16.700000000000728,"apiP95":0.3000001907348633,"nextP95":18,"samples":1801}],"starts":[{"paint":201.19999980926514,"hit":232},{"paint":192.59999990463257,"hit":230},{"paint":185.69999980926514,"hit":224},{"paint":192.30000019073486,"hit":217},{"paint":182.80000019073486,"hit":218}],"imageStats":{"nodes":20000,"centers":20000,"unmatchedCenterIds":[],"labelWindows":300,"darkWindows":300,"icons":0,"whiteCenters":0,"redBadges":0,"dimensions":[1920,1080]}},{"id":"C","engine":"canvas","name":"G6 Canvas","source":"BC","pageCount":5,"windowCount":5,"ms":30000,"adaptive":false,"dpr":1,"raw":"raw/BC/results.json","image":"raw/BC/C-canvas-0.png","layers":[[1920,1080,"2d"],[1920,1080,"2d"],[1920,1080,"2d"],[1920,1080,"2d"]],"constructorMs":{"n":5,"min":248.90000009536743,"median":270.30000019073486,"max":277},"renderMs":{"n":5,"min":4852.800000190735,"median":4925.599999904633,"max":4939.200000286102},"paintMs":{"n":5,"min":6278.400000095367,"median":6347.699999809265,"max":6445.400000095367},"hitMs":{"n":5,"min":7072,"median":7173,"max":7271},"time":{"median":{"n":5,"min":800,"median":800,"max":833.2999999999956},"p95":{"n":5,"min":933.3999999999942,"median":999.8999999999978,"max":1050},"max":{"n":5,"min":1050,"median":1249.8999999999978,"max":1466.6000000000022}},"api":{"median":{"n":5,"min":344.5,"median":349.40000009536743,"max":357.5},"p95":{"n":5,"min":368.59999990463257,"median":378.09999990463257,"max":418.2999997138977},"max":{"n":5,"min":411.7000002861023,"median":459.3999996185303,"max":511.2000002861023}},"next":{"median":{"n":5,"min":801,"median":809.3999996185303,"max":829.3000001907349},"p95":{"n":5,"min":895.2999997138977,"median":1035.8999996185303,"max":1077.3000001907349},"max":{"n":5,"min":1087.2000002861023,"median":1169.6000003814697,"max":1324.2999997138977}},"totalSamples":185,"samples":{"n":5,"min":36,"median":37,"max":38},"heapMiB":{"n":5,"min":1351,"median":1378,"max":1449},"heapDeltaMiB":{"n":5,"min":1128,"median":1133,"max":1140},"windows":[{"frameP95":933.3999999999942,"apiP95":371.80000019073486,"nextP95":1077.3000001907349,"samples":37},{"frameP95":1016.6999999999971,"apiP95":378.09999990463257,"nextP95":1074.1999998092651,"samples":37},{"frameP95":999.8999999999978,"apiP95":368.59999990463257,"nextP95":895.2999997138977,"samples":38},{"frameP95":1050,"apiP95":418.2999997138977,"nextP95":1024.5999999046326,"samples":37},{"frameP95":983.2999999999993,"apiP95":388.09999990463257,"nextP95":1035.8999996185303,"samples":36}],"starts":[{"paint":6445.400000095367,"hit":7271},{"paint":6278.400000095367,"hit":7072},{"paint":6347.699999809265,"hit":7173},{"paint":6321,"hit":7131},{"paint":6412,"hit":7219}],"imageStats":{"nodes":20000,"centers":20000,"unmatchedCenterIds":[],"labelWindows":300,"darkWindows":300,"icons":0,"whiteCenters":0,"redBadges":0,"dimensions":[1920,1080]}}],"adaptive":{"id":"C","engine":"gl6","name":"GL6","source":"adaptive","pageCount":5,"windowCount":5,"ms":30000,"adaptive":true,"dpr":1,"raw":"raw/adaptive/results.json","image":"raw/adaptive/C-gl6-0.png","moving":"raw/adaptive/C-gl6-moving.png","settled":"raw/adaptive/C-gl6-settled.png","layers":[[1920,1080,"webgl2"]],"constructorMs":{"n":5,"min":35.19999980926514,"median":36.59999990463257,"max":37.39999961853027},"renderMs":{"n":5,"min":144.09999990463257,"median":147.39999961853027,"max":149.5},"paintMs":{"n":5,"min":144.80000019073486,"median":148,"max":150.09999990463257},"hitMs":{"n":5,"min":164,"median":165,"max":179},"time":{"median":{"n":5,"min":16.69999999999891,"median":16.69999999999891,"max":16.699999999999818},"p95":{"n":5,"min":16.700000000000728,"median":16.700000000000728,"max":16.799999999999272},"max":{"n":5,"min":16.80000000000291,"median":16.80000000000291,"max":16.80000000000291}},"api":{"median":{"n":5,"min":0.9000000953674316,"median":0.9000000953674316,"max":1},"p95":{"n":5,"min":1.200000286102295,"median":1.299999713897705,"max":1.299999713897705},"max":{"n":5,"min":1.5999999046325684,"median":1.700000286102295,"max":1.8000001907348633}},"next":{"median":{"n":5,"min":16.699999809265137,"median":16.699999809265137,"max":16.699999809265137},"p95":{"n":5,"min":18.300000190734863,"median":18.399999618530273,"max":18.40000009536743},"max":{"n":5,"min":18.800000190734863,"median":18.90000009536743,"max":18.90000009536743}},"totalSamples":9005,"samples":{"n":5,"min":1801,"median":1801,"max":1801},"heapMiB":{"n":5,"min":56,"median":93,"max":111},"heapDeltaMiB":{"n":5,"min":39,"median":39,"max":39},"stats":{"renderedEdges":{"n":5,"min":60000,"median":60000,"max":60000},"renderedSegments":{"n":5,"min":60000,"median":60000,"max":60000},"labels":{"n":5,"min":298,"median":298,"max":298},"labelCandidates":{"n":5,"min":300,"median":300,"max":300},"droppedSprites":{"n":5,"min":0,"median":0,"max":0},"drawCalls":{"n":5,"min":4,"median":4,"max":4},"bufferBytes":{"n":5,"min":6094400,"median":6094400,"max":6094400},"textureBytes":{"n":5,"min":9043968,"median":9043968,"max":9043968},"uploadedBytes":{"n":5,"min":14400,"median":14400,"max":14400},"frameMs":{"n":5,"min":0.6999998092651367,"median":0.9000000953674316,"max":1.0999999046325684},"fullBuilds":{"n":5,"min":1,"median":1,"max":1},"partialUpdates":{"n":5,"min":1891,"median":1891,"max":1892}},"restored":{"drawCalls":4,"uploadedBytes":14400,"bufferBytes":6094400,"textureBytes":9043968,"renderedEdges":60000,"renderedSegments":60000,"sceneMs":0,"atlasMs":0.7999997138977051,"submitMs":0,"overlayMs":0,"droppedSprites":0,"domMounted":0,"domTotal":0,"frameMs":0.7999997138977051,"renderedFrames":1892,"nodes":20000,"edges":60000,"combos":0,"labels":298,"labelCandidates":300,"fullBuilds":1,"partialUpdates":1891},"windows":[{"frameP95":16.700000000000728,"apiP95":1.299999713897705,"nextP95":18.40000009536743,"samples":1801},{"frameP95":16.700000000000728,"apiP95":1.299999713897705,"nextP95":18.40000009536743,"samples":1801},{"frameP95":16.700000000000728,"apiP95":1.299999713897705,"nextP95":18.300000190734863,"samples":1801},{"frameP95":16.799999999999272,"apiP95":1.200000286102295,"nextP95":18.300000190734863,"samples":1801},{"frameP95":16.799999999999272,"apiP95":1.200000286102295,"nextP95":18.399999618530273,"samples":1801}],"starts":[{"paint":146.39999961853027,"hit":164},{"paint":144.80000019073486,"hit":165},{"paint":148,"hit":167},{"paint":148,"hit":164},{"paint":150.09999990463257,"hit":179}]}},{"id":"D","title":"连续更新","nodes":10000,"edges":30000,"labels":300,"action":"计划每 100 毫秒更新 100 个节点的填色","results":[{"id":"D","engine":"gl6","name":"GL6","source":"warm-D","pageCount":1,"windowCount":5,"ms":60000,"adaptive":false,"dpr":1,"raw":"raw/warm-D/results.json","image":"raw/warm-D/D-gl6-0.png","layers":[[1920,1080,"webgl2"]],"constructorMs":{"n":1,"min":24,"median":24,"max":24},"renderMs":{"n":1,"min":106.7999997138977,"median":106.7999997138977,"max":106.7999997138977},"paintMs":{"n":1,"min":107.40000009536743,"median":107.40000009536743,"max":107.40000009536743},"hitMs":{"n":1,"min":133,"median":133,"max":133},"time":{"median":{"n":5,"min":16.699999999982538,"median":16.699999999982538,"max":16.69999999999709},"p95":{"n":5,"min":16.70000000001164,"median":16.79999999998836,"max":16.799999999995634},"max":{"n":5,"min":16.80000000000291,"median":16.800000000017462,"max":16.800000000046566}},"api":{"median":{"n":5,"min":0.39999961853027344,"median":0.40000009536743164,"max":0.40000009536743164},"p95":{"n":5,"min":0.5999999046325684,"median":0.5999999046325684,"max":0.7000002861022949},"max":{"n":5,"min":0.8000001907348633,"median":0.9000000953674316,"max":1}},"next":{"median":{"n":5,"min":16.600000381469727,"median":16.700000286102295,"max":16.799999713897705},"p95":{"n":5,"min":17.40000009536743,"median":17.5,"max":17.59999990463257},"max":{"n":5,"min":17.799999713897705,"median":17.800000190734863,"max":18.40000009536743}},"totalSamples":3000,"samples":{"n":5,"min":600,"median":600,"max":600},"probe":{"mode":"isolated","requested":60,"dataLoss":false,"inputs":60,"display":{"samples":60,"median":8.71,"p95":26.401,"max":33.329},"capture":{"samples":60,"median":18.392,"p95":35.889,"max":38.427}},"heapMiB":{"n":5,"min":23,"median":26,"max":29},"heapDeltaMiB":{"n":1,"min":25,"median":25,"max":25},"stats":{"renderedEdges":{"n":5,"min":30000,"median":30000,"max":30000},"renderedSegments":{"n":5,"min":30000,"median":30000,"max":30000},"labels":{"n":5,"min":300,"median":300,"max":300},"labelCandidates":{"n":5,"min":300,"median":300,"max":300},"droppedSprites":{"n":5,"min":0,"median":0,"max":0},"drawCalls":{"n":5,"min":3,"median":3,"max":3},"bufferBytes":{"n":5,"min":3054400,"median":3054400,"max":3054400},"textureBytes":{"n":5,"min":4521984,"median":4521984,"max":4521984},"uploadedBytes":{"n":5,"min":6400,"median":6400,"max":6400},"frameMs":{"n":5,"min":0.09999990463256836,"median":0.19999980926513672,"max":0.2999997138977051},"fullBuilds":{"n":5,"min":1,"median":1,"max":1},"partialUpdates":{"n":5,"min":615,"median":1845,"max":3075}},"windows":[{"frameP95":16.799999999995634,"apiP95":0.7000002861022949,"nextP95":17.59999990463257,"samples":600},{"frameP95":16.70000000001164,"apiP95":0.5999999046325684,"nextP95":17.5,"samples":600},{"frameP95":16.79999999998836,"apiP95":0.5999999046325684,"nextP95":17.5,"samples":600},{"frameP95":16.70000000001164,"apiP95":0.6000003814697266,"nextP95":17.5,"samples":600},{"frameP95":16.79999999998836,"apiP95":0.5999999046325684,"nextP95":17.40000009536743,"samples":600}],"starts":[{"paint":107.40000009536743,"hit":133}],"imageStats":{"nodes":10000,"centers":9979,"unmatchedCenterIds":["n168","n267","n300","n366","n432","n498","n564","n630","n696","n762","n795","n828","n861","n927","n993","n1059","n1125","n1323","n4790","n4988","n5250"],"labelWindows":300,"darkWindows":300,"icons":0,"whiteCenters":0,"redBadges":0,"dimensions":[1920,1080]}},{"id":"D","engine":"canvas","name":"G6 Canvas","source":"warm-D","pageCount":1,"windowCount":5,"ms":60000,"adaptive":false,"dpr":1,"raw":"raw/warm-D/results.json","image":"raw/warm-D/D-canvas-0.png","layers":[[1920,1080,"2d"],[1920,1080,"2d"],[1920,1080,"2d"],[1920,1080,"2d"]],"constructorMs":{"n":1,"min":114.30000019073486,"median":114.30000019073486,"max":114.30000019073486},"renderMs":{"n":1,"min":2556.7000002861023,"median":2556.7000002861023,"max":2556.7000002861023},"paintMs":{"n":1,"min":3225.9000000953674,"median":3225.9000000953674,"max":3225.9000000953674},"hitMs":{"n":1,"min":3656,"median":3656,"max":3656},"time":{"median":{"n":5,"min":283.2999999999993,"median":283.30000000004657,"max":283.3999999999942},"p95":{"n":5,"min":316.5999999999767,"median":316.70000000001164,"max":366.59999999999127},"max":{"n":5,"min":383.40000000000146,"median":433.4000000000233,"max":483.29999999998836}},"api":{"median":{"n":5,"min":33.90000009536743,"median":34,"max":34.10000038146973},"p95":{"n":5,"min":38.700000286102295,"median":39.5,"max":43.5},"max":{"n":5,"min":49.700000286102295,"median":61.700000286102295,"max":92.89999961853027}},"next":{"median":{"n":5,"min":280.30000019073486,"median":285.2999997138977,"max":286},"p95":{"n":5,"min":309.90000009536743,"median":312.69999980926514,"max":364.80000019073486},"max":{"n":5,"min":387.90000009536743,"median":444.80000019073486,"max":498.3999996185303}},"totalSamples":1040,"samples":{"n":5,"min":205,"median":207,"max":214},"probe":{"mode":"isolated","requested":60,"dataLoss":false,"inputs":60,"display":{"samples":0},"capture":{"samples":60,"median":346.093,"p95":370.863,"max":397.705}},"heapMiB":{"n":5,"min":520,"median":572,"max":756},"heapDeltaMiB":{"n":1,"min":554,"median":554,"max":554},"windows":[{"frameP95":316.59999999999854,"apiP95":38.700000286102295,"nextP95":309.90000009536743,"samples":214},{"frameP95":366.59999999999127,"apiP95":39.89999961853027,"nextP95":364.80000019073486,"samples":205},{"frameP95":316.70000000001164,"apiP95":43.5,"nextP95":321.30000019073486,"samples":207},{"frameP95":316.70000000001164,"apiP95":39.5,"nextP95":311.59999990463257,"samples":207},{"frameP95":316.5999999999767,"apiP95":39.5,"nextP95":312.69999980926514,"samples":207}],"starts":[{"paint":3225.9000000953674,"hit":3656}],"imageStats":{"nodes":10000,"centers":10000,"unmatchedCenterIds":[],"labelWindows":300,"darkWindows":300,"icons":0,"whiteCenters":0,"redBadges":0,"dimensions":[1920,1080]}},{"id":"D","engine":"webgl","name":"G6 WebGL","source":"D-webgl","pageCount":1,"windowCount":5,"ms":60000,"adaptive":false,"dpr":1,"raw":"raw/D-webgl/results.json","image":"raw/D-webgl/D-webgl-0.png","layers":[[1920,1080,"webgl2"],[1920,1080,"webgl2"],[1920,1080,"webgl2"],[1920,1080,"webgl2"]],"constructorMs":{"n":1,"min":87.80000019073486,"median":87.80000019073486,"max":87.80000019073486},"renderMs":{"n":1,"min":197587.90000009537,"median":197587.90000009537,"max":197587.90000009537},"paintMs":{"n":1,"min":3762221.0999999046,"median":3762221.0999999046,"max":3762221.0999999046},"hitMs":{"n":1,"min":3789748,"median":3789748,"max":3789748},"time":{"median":{"n":5,"min":9116.299999999814,"median":9399.700000000186,"max":33432.09999999963},"p95":{"n":5,"min":31032.099999999627,"median":34248.59999999963,"max":59797.700000000186},"max":{"n":5,"min":31032.099999999627,"median":34248.59999999963,"max":59797.700000000186}},"api":{"median":{"n":5,"min":37.799999713897705,"median":49.89999961853027,"max":21323.599999904633},"p95":{"n":5,"min":350.7000002861023,"median":21959.199999809265,"max":24292},"max":{"n":5,"min":350.7000002861023,"median":21959.199999809265,"max":24292}},"next":{"median":{"n":5,"min":9102.900000095367,"median":9670.10000038147,"max":56838.09999990463},"p95":{"n":5,"min":33081.40000009537,"median":59934.7999997139,"max":64184.7000002861},"max":{"n":5,"min":33081.40000009537,"median":59934.7999997139,"max":64184.7000002861}},"totalSamples":28,"samples":{"n":5,"min":3,"median":6,"max":7},"probe":{"mode":"isolated","requested":60,"dataLoss":false,"inputs":60,"display":{"samples":60,"median":87769.621,"p95":95462.158,"max":96627.903},"capture":{"samples":60,"median":87793.866,"p95":95463.57,"max":96634.432}},"heapMiB":{"n":5,"min":1086,"median":1288,"max":1971},"heapDeltaMiB":{"n":1,"min":804,"median":804,"max":804},"windows":[{"frameP95":57581,"apiP95":24292,"nextP95":60542.59999990463,"samples":3},{"frameP95":59797.700000000186,"apiP95":21959.199999809265,"nextP95":59934.7999997139,"samples":5},{"frameP95":31032.099999999627,"apiP95":21934.5,"nextP95":59290.59999990463,"samples":6},{"frameP95":34248.59999999963,"apiP95":24233.400000095367,"nextP95":64184.7000002861,"samples":7},{"frameP95":32782,"apiP95":350.7000002861023,"nextP95":33081.40000009537,"samples":7}],"starts":[{"paint":3762221.0999999046,"hit":3789748}],"wall":{"scene":"D","engine":"webgl","windows":5,"includesWarmup":true,"includesTrace":false,"image":"D-webgl-0.png","imageSha256":"918cda364bfcc8e8a66ad3b32c1acb9564d172abc27fe17587c63800dd12f66f","beforeWindows":"2026-12-14T03:01:20.443Z","checkpointSha256":"ecad8cf6d7c2862dd1702f6cdb9bbeffc90352b90a6c6a3fe80bbb080f1fe0a3","afterWindows":"2026-12-14T03:13:55.258Z","elapsedMs":754815},"imageStats":{"nodes":10000,"centers":10000,"unmatchedCenterIds":[],"labelWindows":300,"darkWindows":300,"icons":0,"whiteCenters":0,"redBadges":0,"dimensions":[1920,1080]}}],"independent":[{"id":"D","engine":"gl6","name":"GL6","source":"GL-D","pageCount":5,"windowCount":5,"ms":60000,"adaptive":false,"dpr":1,"raw":"raw/GL-D/results.json","image":"raw/GL-D/D-gl6-0.png","layers":[[1920,1080,"webgl2"]],"constructorMs":{"n":5,"min":23.5,"median":25.800000190734863,"max":27},"renderMs":{"n":5,"min":104.2000002861023,"median":109,"max":116.89999961853027},"paintMs":{"n":5,"min":104.80000019073486,"median":109.7000002861023,"max":117.69999980926514},"hitMs":{"n":5,"min":126,"median":139,"max":164},"time":{"median":{"n":5,"min":16.69999999999709,"median":16.69999999999709,"max":16.69999999999709},"p95":{"n":5,"min":16.700000000004366,"median":16.700000000004366,"max":16.799999999995634},"max":{"n":5,"min":16.80000000000291,"median":16.80000000000291,"max":16.80000000000291}},"api":{"median":{"n":5,"min":0.40000009536743164,"median":0.40000009536743164,"max":0.40000009536743164},"p95":{"n":5,"min":0.5,"median":0.7000002861022949,"max":0.7000002861022949},"max":{"n":5,"min":0.7000002861022949,"median":0.9000000953674316,"max":1}},"next":{"median":{"n":5,"min":16.5,"median":16.699999809265137,"max":16.799999713897705},"p95":{"n":5,"min":17.5,"median":17.5,"max":17.90000009536743},"max":{"n":5,"min":17.800000190734863,"median":18.700000286102295,"max":22.299999713897705}},"totalSamples":3000,"samples":{"n":5,"min":600,"median":600,"max":600},"probe":{"mode":"isolated","requested":60,"dataLoss":false,"inputs":60,"display":{"samples":60,"median":10.68,"p95":28.21,"max":32.293},"capture":{"samples":60,"median":17.458,"p95":33.979,"max":45.501}},"heapMiB":{"n":5,"min":29,"median":29,"max":32},"heapDeltaMiB":{"n":5,"min":24,"median":25,"max":26},"stats":{"renderedEdges":{"n":5,"min":30000,"median":30000,"max":30000},"renderedSegments":{"n":5,"min":30000,"median":30000,"max":30000},"labels":{"n":5,"min":300,"median":300,"max":300},"labelCandidates":{"n":5,"min":300,"median":300,"max":300},"droppedSprites":{"n":5,"min":0,"median":0,"max":0},"drawCalls":{"n":5,"min":3,"median":3,"max":3},"bufferBytes":{"n":5,"min":3054400,"median":3054400,"max":3054400},"textureBytes":{"n":5,"min":4521984,"median":4521984,"max":4521984},"uploadedBytes":{"n":5,"min":6400,"median":6400,"max":6400},"frameMs":{"n":5,"min":0.09999990463256836,"median":0.09999990463256836,"max":0.3000001907348633},"fullBuilds":{"n":5,"min":1,"median":1,"max":1},"partialUpdates":{"n":5,"min":615,"median":615,"max":615}},"windows":[{"frameP95":16.700000000004366,"apiP95":0.5,"nextP95":17.90000009536743,"samples":600},{"frameP95":16.700000000004366,"apiP95":0.7000002861022949,"nextP95":17.5,"samples":600},{"frameP95":16.799999999995634,"apiP95":0.7000002861022949,"nextP95":17.5,"samples":600},{"frameP95":16.700000000004366,"apiP95":0.7000002861022949,"nextP95":17.59999990463257,"samples":600},{"frameP95":16.700000000004366,"apiP95":0.6999998092651367,"nextP95":17.5,"samples":600}],"starts":[{"paint":117.69999980926514,"hit":164},{"paint":104.80000019073486,"hit":133},{"paint":107.90000009536743,"hit":126},{"paint":110.80000019073486,"hit":140},{"paint":109.7000002861023,"hit":139}],"imageStats":{"nodes":10000,"centers":9979,"unmatchedCenterIds":["n168","n267","n300","n366","n432","n498","n564","n630","n696","n762","n795","n828","n861","n927","n993","n1059","n1125","n1323","n4790","n4988","n5250"],"labelWindows":300,"darkWindows":300,"icons":0,"whiteCenters":0,"redBadges":0,"dimensions":[1920,1080]}},{"id":"D","engine":"canvas","name":"G6 Canvas","source":"D","pageCount":5,"windowCount":5,"ms":60000,"adaptive":false,"dpr":1,"raw":"raw/D/results.json","image":"raw/D/D-canvas-0.png","layers":[[1920,1080,"2d"],[1920,1080,"2d"],[1920,1080,"2d"],[1920,1080,"2d"]],"constructorMs":{"n":5,"min":106.09999990463257,"median":107.09999990463257,"max":131.09999990463257},"renderMs":{"n":5,"min":2422.0999999046326,"median":2512.8999996185303,"max":2533.7999997138977},"paintMs":{"n":5,"min":3065.199999809265,"median":3136,"max":3261.7999997138977},"hitMs":{"n":5,"min":3500,"median":3568,"max":3752},"time":{"median":{"n":5,"min":283.2999999999993,"median":283.2999999999993,"max":300},"p95":{"n":5,"min":300.1000000000058,"median":316.7000000000007,"max":333.40000000000146},"max":{"n":5,"min":416.59999999999854,"median":433.3999999999942,"max":483.40000000000146}},"api":{"median":{"n":5,"min":34.39999961853027,"median":34.5,"max":35.59999990463257},"p95":{"n":5,"min":39.40000009536743,"median":40.5,"max":44.40000009536743},"max":{"n":5,"min":61.19999980926514,"median":121.80000019073486,"max":163.7999997138977}},"next":{"median":{"n":5,"min":279.19999980926514,"median":280.6000003814697,"max":294.6000003814697},"p95":{"n":5,"min":307.40000009536743,"median":313.59999990463257,"max":330.19999980926514},"max":{"n":5,"min":426.59999990463257,"median":443.69999980926514,"max":495.19999980926514}},"totalSamples":1050,"samples":{"n":5,"min":201,"median":212,"max":214},"probe":{"mode":"isolated","requested":60,"dataLoss":false,"inputs":60,"display":{"samples":0},"capture":{"samples":60,"median":352.443,"p95":384.835,"max":490.391}},"heapMiB":{"n":5,"min":498,"median":589,"max":613},"heapDeltaMiB":{"n":5,"min":550,"median":555,"max":564},"windows":[{"frameP95":333.40000000000146,"apiP95":42.10000038146973,"nextP95":330.19999980926514,"samples":201},{"frameP95":316.70000000000437,"apiP95":40.5,"nextP95":310.40000009536743,"samples":213},{"frameP95":316.7000000000007,"apiP95":44.40000009536743,"nextP95":319.69999980926514,"samples":212},{"frameP95":300.1000000000058,"apiP95":40.19999980926514,"nextP95":307.40000009536743,"samples":214},{"frameP95":316.7000000000007,"apiP95":39.40000009536743,"nextP95":313.59999990463257,"samples":210}],"starts":[{"paint":3261.7999997138977,"hit":3752},{"paint":3065.199999809265,"hit":3500},{"paint":3136,"hit":3568},{"paint":3135.300000190735,"hit":3567},{"paint":3153.7999997138977,"hit":3581}],"imageStats":{"nodes":10000,"centers":10000,"unmatchedCenterIds":[],"labelWindows":300,"darkWindows":300,"icons":0,"whiteCenters":0,"redBadges":0,"dimensions":[1920,1080]}}],"adaptive":{"id":"D","engine":"gl6","name":"GL6","source":"adaptive-D","pageCount":5,"windowCount":5,"ms":60000,"adaptive":true,"dpr":1,"raw":"raw/adaptive-D/results.json","image":"raw/adaptive-D/D-gl6-0.png","moving":"raw/adaptive-D/D-gl6-moving.png","settled":"raw/adaptive-D/D-gl6-settled.png","layers":[[1920,1080,"webgl2"]],"constructorMs":{"n":5,"min":19.40000009536743,"median":20.799999713897705,"max":21.799999713897705},"renderMs":{"n":5,"min":89,"median":90.5,"max":96.19999980926514},"paintMs":{"n":5,"min":89.59999990463257,"median":91,"max":96.69999980926514},"hitMs":{"n":5,"min":105,"median":118,"max":128},"time":{"median":{"n":5,"min":16.69999999999709,"median":16.69999999999709,"max":16.69999999999709},"p95":{"n":5,"min":16.700000000004366,"median":16.700000000004366,"max":16.700000000004366},"max":{"n":5,"min":16.80000000000291,"median":16.80000000000291,"max":16.80000000000291}},"api":{"median":{"n":5,"min":1.1999998092651367,"median":1.1999998092651367,"max":1.200000286102295},"p95":{"n":5,"min":1.5,"median":1.5,"max":1.5999999046325684},"max":{"n":5,"min":1.700000286102295,"median":2,"max":2.4000000953674316}},"next":{"median":{"n":5,"min":16.59999990463257,"median":16.700000286102295,"max":16.799999713897705},"p95":{"n":5,"min":18.300000190734863,"median":18.40000009536743,"max":18.40000009536743},"max":{"n":5,"min":18.700000286102295,"median":18.800000190734863,"max":19.799999713897705}},"totalSamples":3000,"samples":{"n":5,"min":600,"median":600,"max":600},"heapMiB":{"n":5,"min":25,"median":28,"max":34},"heapDeltaMiB":{"n":5,"min":19,"median":26,"max":27},"stats":{"renderedEdges":{"n":5,"min":30000,"median":30000,"max":30000},"renderedSegments":{"n":5,"min":30000,"median":30000,"max":30000},"labels":{"n":5,"min":300,"median":300,"max":300},"labelCandidates":{"n":5,"min":300,"median":300,"max":300},"droppedSprites":{"n":5,"min":0,"median":0,"max":0},"drawCalls":{"n":5,"min":3,"median":3,"max":3},"bufferBytes":{"n":5,"min":3054400,"median":3054400,"max":3054400},"textureBytes":{"n":5,"min":4521984,"median":4521984,"max":4521984},"uploadedBytes":{"n":5,"min":20800,"median":20800,"max":20800},"frameMs":{"n":5,"min":0.8999996185302734,"median":0.8999996185302734,"max":1.1999998092651367},"fullBuilds":{"n":5,"min":1,"median":1,"max":1},"partialUpdates":{"n":5,"min":615,"median":615,"max":615}},"restored":{"drawCalls":3,"uploadedBytes":20800,"bufferBytes":3054400,"textureBytes":4521984,"renderedEdges":30000,"renderedSegments":30000,"sceneMs":0,"atlasMs":0.7999997138977051,"submitMs":0.09999990463256836,"overlayMs":0,"droppedSprites":0,"domMounted":0,"domTotal":0,"frameMs":0.8999996185302734,"renderedFrames":616,"nodes":10000,"edges":30000,"combos":0,"labels":300,"labelCandidates":300,"fullBuilds":1,"partialUpdates":615},"windows":[{"frameP95":16.700000000004366,"apiP95":1.5,"nextP95":18.40000009536743,"samples":600},{"frameP95":16.700000000004366,"apiP95":1.5,"nextP95":18.300000190734863,"samples":600},{"frameP95":16.700000000004366,"apiP95":1.5,"nextP95":18.40000009536743,"samples":600},{"frameP95":16.700000000004366,"apiP95":1.5,"nextP95":18.40000009536743,"samples":600},{"frameP95":16.700000000004366,"apiP95":1.5999999046325684,"nextP95":18.300000190734863,"samples":600}],"starts":[{"paint":89.59999990463257,"hit":112},{"paint":91,"hit":118},{"paint":93.09999990463257,"hit":123},{"paint":96.69999980926514,"hit":128},{"paint":90.19999980926514,"hit":105}]}},{"id":"E","title":"十万节点","nodes":100000,"edges":300000,"labels":30,"action":"简单线点、预置坐标、30 个焦点标签","results":[{"id":"E","engine":"gl6","name":"GL6","source":"GL","pageCount":5,"windowCount":5,"ms":30000,"adaptive":false,"dpr":1,"raw":"raw/GL/results.json","image":"raw/GL/E-gl6-0.png","layers":[[1920,1080,"webgl2"]],"constructorMs":{"n":5,"min":433.59999990463257,"median":440.40000009536743,"max":472.5},"renderMs":{"n":5,"min":1002.2000002861023,"median":1031.6999998092651,"max":1056.6000003814697},"paintMs":{"n":5,"min":1004.5999999046326,"median":1033.6999998092651,"max":1059},"hitMs":{"n":5,"min":1074,"median":1131,"max":1132},"time":{"median":{"n":5,"min":116.59999999999945,"median":116.60000000000036,"max":116.60000000000218},"p95":{"n":5,"min":133.40000000000146,"median":150,"max":150.09999999999854},"max":{"n":5,"min":183.19999999999982,"median":183.40000000000146,"max":216.70000000000073}},"api":{"median":{"n":5,"min":0.10000038146972656,"median":0.10000038146972656,"max":0.19999980926513672},"p95":{"n":5,"min":0.2999997138977051,"median":0.2999997138977051,"max":0.3000001907348633},"max":{"n":5,"min":0.3000001907348633,"median":0.40000009536743164,"max":0.5}},"next":{"median":{"n":5,"min":111.69999980926514,"median":113.80000019073486,"max":114.90000009536743},"p95":{"n":5,"min":139,"median":145.19999980926514,"max":154.7000002861023},"max":{"n":5,"min":174.7999997138977,"median":190,"max":223.80000019073486}},"totalSamples":1337,"samples":{"n":5,"min":264,"median":267,"max":272},"heapMiB":{"n":5,"min":199,"median":199,"max":199},"heapDeltaMiB":{"n":5,"min":213,"median":213,"max":214},"stats":{"renderedEdges":{"n":5,"min":300000,"median":300000,"max":300000},"renderedSegments":{"n":5,"min":300000,"median":300000,"max":300000},"labels":{"n":5,"min":30,"median":30,"max":30},"labelCandidates":{"n":5,"min":30,"median":30,"max":30},"droppedSprites":{"n":5,"min":0,"median":0,"max":0},"drawCalls":{"n":5,"min":3,"median":3,"max":3},"bufferBytes":{"n":5,"min":30401440,"median":30401440,"max":30401440},"textureBytes":{"n":5,"min":7405568,"median":7405568,"max":7405568},"uploadedBytes":{"n":5,"min":0,"median":0,"max":0},"frameMs":{"n":5,"min":0,"median":0,"max":0},"fullBuilds":{"n":5,"min":1,"median":1,"max":1},"partialUpdates":{"n":5,"min":0,"median":0,"max":0}},"windows":[{"frameP95":150.09999999999854,"apiP95":0.2999997138977051,"nextP95":154.7000002861023,"samples":264},{"frameP95":150,"apiP95":0.3000001907348633,"nextP95":145.19999980926514,"samples":267},{"frameP95":150,"apiP95":0.3000001907348633,"nextP95":141.2999997138977,"samples":267},{"frameP95":150,"apiP95":0.2999997138977051,"nextP95":151.69999980926514,"samples":267},{"frameP95":133.40000000000146,"apiP95":0.2999997138977051,"nextP95":139,"samples":272}],"starts":[{"paint":1033.6999998092651,"hit":1132},{"paint":1049.3000001907349,"hit":1131},{"paint":1059,"hit":1132},{"paint":1004.5999999046326,"hit":1074},{"paint":1007.8999996185303,"hit":1086}],"imageStats":{"nodes":100000,"centers":99914,"unmatchedCenterIds":["n2145","n4616","n4622","n4625","n7949","n7953","n7956","n11282","n11286","n11287","n14614","n14615","n17947","n17953","n17956","n18385","n21280","n24184","n24613","n24614","n25045","n27517","n27946","n27951","n28374","n31279","n31280","n31284","n31709","n34612","n37945","n37950","n40849","n41278","n41279","n41286","n41288","n41708","n41710","n44616","n47944","n51277","n51715","n54610","n54611","n55038","n57514","n57943","n57944","n57948","n57951","n58373","n58375","n61276","n61284","n64609","n67942","n67943","n67947","n67948","n67951","n68372","n71275","n71703","n74179","n74608","n74609","n74616","n75038","n77941","n81274","n81282","n84179","n84607","n84608","n84612","n84615","n85045","n87945","n90844","n91273","n94606","n97939","n97940","n97945","n97947"],"labelWindows":30,"darkWindows":30,"icons":0,"whiteCenters":0,"redBadges":0,"dimensions":[1920,1080]}}],"independent":[],"adaptive":{"id":"E","engine":"gl6","name":"GL6","source":"adaptive","pageCount":5,"windowCount":5,"ms":30000,"adaptive":true,"dpr":1,"raw":"raw/adaptive/results.json","image":"raw/adaptive/E-gl6-0.png","moving":"raw/adaptive/E-gl6-moving.png","settled":"raw/adaptive/E-gl6-settled.png","layers":[[1920,1080,"webgl2"]],"constructorMs":{"n":5,"min":294.30000019073486,"median":301,"max":338},"renderMs":{"n":5,"min":718.1000003814697,"median":739.2000002861023,"max":763.1999998092651},"paintMs":{"n":5,"min":719.1000003814697,"median":740.2000002861023,"max":764.1999998092651},"hitMs":{"n":5,"min":767,"median":790,"max":823},"time":{"median":{"n":5,"min":16.69999999999891,"median":16.69999999999891,"max":16.69999999999891},"p95":{"n":5,"min":16.700000000000728,"median":16.700000000000728,"max":16.799999999999272},"max":{"n":5,"min":33.400000000001455,"median":33.400000000001455,"max":83.20000000000073}},"api":{"median":{"n":5,"min":0.19999980926513672,"median":0.20000028610229492,"max":0.20000028610229492},"p95":{"n":5,"min":0.40000009536743164,"median":0.40000009536743164,"max":0.40000009536743164},"max":{"n":5,"min":0.5999999046325684,"median":0.6000003814697266,"max":1.5}},"next":{"median":{"n":5,"min":16.699999809265137,"median":16.699999809265137,"max":16.699999809265137},"p95":{"n":5,"min":18.299999713897705,"median":18.40000009536743,"max":18.40000009536743},"max":{"n":5,"min":57.200000286102295,"median":59.40000009536743,"max":106.5}},"totalSamples":8991,"samples":{"n":5,"min":1796,"median":1799,"max":1800},"heapMiB":{"n":5,"min":200,"median":201,"max":201},"heapDeltaMiB":{"n":5,"min":213,"median":213,"max":216},"stats":{"renderedEdges":{"n":5,"min":0,"median":0,"max":0},"renderedSegments":{"n":5,"min":0,"median":0,"max":0},"labels":{"n":5,"min":0,"median":0,"max":0},"labelCandidates":{"n":5,"min":30,"median":30,"max":30},"droppedSprites":{"n":5,"min":0,"median":0,"max":0},"drawCalls":{"n":5,"min":1,"median":1,"max":1},"bufferBytes":{"n":5,"min":30400000,"median":30400000,"max":30400000},"textureBytes":{"n":5,"min":7405568,"median":7405568,"max":7405568},"uploadedBytes":{"n":5,"min":0,"median":0,"max":0},"frameMs":{"n":5,"min":0,"median":0,"max":0.19999980926513672},"fullBuilds":{"n":5,"min":1,"median":1,"max":1},"partialUpdates":{"n":5,"min":0,"median":0,"max":0}},"restored":{"drawCalls":3,"uploadedBytes":1440,"bufferBytes":30401440,"textureBytes":7405568,"renderedEdges":300000,"renderedSegments":300000,"sceneMs":0,"atlasMs":0.09999990463256836,"submitMs":0.20000028610229492,"overlayMs":0,"droppedSprites":0,"domMounted":0,"domTotal":0,"frameMs":0.3000001907348633,"renderedFrames":3778,"nodes":100000,"edges":300000,"combos":0,"labels":30,"labelCandidates":30,"fullBuilds":1,"partialUpdates":0},"windows":[{"frameP95":16.799999999999272,"apiP95":0.40000009536743164,"nextP95":18.40000009536743,"samples":1797},{"frameP95":16.700000000000728,"apiP95":0.40000009536743164,"nextP95":18.399999618530273,"samples":1799},{"frameP95":16.700000000000728,"apiP95":0.40000009536743164,"nextP95":18.299999713897705,"samples":1800},{"frameP95":16.700000000000728,"apiP95":0.40000009536743164,"nextP95":18.40000009536743,"samples":1799},{"frameP95":16.799999999999272,"apiP95":0.40000009536743164,"nextP95":18.40000009536743,"samples":1796}],"starts":[{"paint":764.1999998092651,"hit":820},{"paint":762,"hit":823},{"paint":719.1000003814697,"hit":767},{"paint":740.2000002861023,"hit":790},{"paint":725.8000001907349,"hit":782}]}},{"id":"B1","title":"平移缩放 · 小图","nodes":1000,"edges":3000,"labels":300,"action":"连续缩放和双轴平移","results":[{"id":"B1","engine":"gl6","name":"GL6","source":"small-BC","pageCount":5,"windowCount":5,"ms":30000,"adaptive":false,"dpr":1,"raw":"raw/small-BC/results.json","image":"raw/small-BC/B1-gl6-0.png","layers":[[1920,1080,"webgl2"]],"constructorMs":{"n":5,"min":2.8000001907348633,"median":2.8000001907348633,"max":3.1000003814697266},"renderMs":{"n":5,"min":38.10000038146973,"median":39.5,"max":43.90000009536743},"paintMs":{"n":5,"min":38.80000019073486,"median":40.40000009536743,"max":45},"hitMs":{"n":5,"min":58,"median":65,"max":69},"time":{"median":{"n":5,"min":16.69999999999891,"median":16.699999999999818,"max":16.699999999999818},"p95":{"n":5,"min":16.700000000000728,"median":16.700000000000728,"max":16.799999999999272},"max":{"n":5,"min":16.80000000000291,"median":16.80000000000291,"max":16.80000000000291}},"api":{"median":{"n":5,"min":0.09999990463256836,"median":0.09999990463256836,"max":0.09999990463256836},"p95":{"n":5,"min":0.19999980926513672,"median":0.20000028610229492,"max":0.20000028610229492},"max":{"n":5,"min":0.3000001907348633,"median":0.3000001907348633,"max":0.40000009536743164}},"next":{"median":{"n":5,"min":16.699999809265137,"median":16.699999809265137,"max":16.700000286102295},"p95":{"n":5,"min":18,"median":18.09999990463257,"max":18.300000190734863},"max":{"n":5,"min":18.59999990463257,"median":18.800000190734863,"max":19}},"totalSamples":9005,"samples":{"n":5,"min":1801,"median":1801,"max":1801},"heapMiB":{"n":5,"min":7,"median":7,"max":7},"heapDeltaMiB":{"n":5,"min":5,"median":5,"max":5},"stats":{"renderedEdges":{"n":5,"min":3000,"median":3000,"max":3000},"renderedSegments":{"n":5,"min":3000,"median":3000,"max":3000},"labels":{"n":5,"min":300,"median":300,"max":300},"labelCandidates":{"n":5,"min":300,"median":300,"max":300},"droppedSprites":{"n":5,"min":0,"median":0,"max":0},"drawCalls":{"n":5,"min":3,"median":3,"max":3},"bufferBytes":{"n":5,"min":318400,"median":318400,"max":318400},"textureBytes":{"n":5,"min":4227072,"median":4227072,"max":4227072},"uploadedBytes":{"n":5,"min":0,"median":0,"max":0},"frameMs":{"n":5,"min":0,"median":0,"max":0.10000038146972656},"fullBuilds":{"n":5,"min":1,"median":1,"max":1},"partialUpdates":{"n":5,"min":0,"median":0,"max":0}},"windows":[{"frameP95":16.700000000000728,"apiP95":0.19999980926513672,"nextP95":18.300000190734863,"samples":1801},{"frameP95":16.700000000000728,"apiP95":0.20000028610229492,"nextP95":18.200000286102295,"samples":1801},{"frameP95":16.700000000000728,"apiP95":0.20000028610229492,"nextP95":18.09999990463257,"samples":1801},{"frameP95":16.799999999999272,"apiP95":0.20000028610229492,"nextP95":18,"samples":1801},{"frameP95":16.700000000000728,"apiP95":0.20000028610229492,"nextP95":18.09999990463257,"samples":1801}],"starts":[{"paint":45,"hit":65},{"paint":40.60000038146973,"hit":65},{"paint":40.40000009536743,"hit":60},{"paint":40.10000038146973,"hit":69},{"paint":38.80000019073486,"hit":58}],"imageStats":{"nodes":1000,"centers":1000,"unmatchedCenterIds":[],"labelWindows":300,"darkWindows":300,"icons":0,"whiteCenters":0,"redBadges":0,"dimensions":[1920,1080]}},{"id":"B1","engine":"canvas","name":"G6 Canvas","source":"small-BC","pageCount":5,"windowCount":5,"ms":30000,"adaptive":false,"dpr":1,"raw":"raw/small-BC/results.json","image":"raw/small-BC/B1-canvas-0.png","layers":[[1920,1080,"2d"],[1920,1080,"2d"],[1920,1080,"2d"],[1920,1080,"2d"]],"constructorMs":{"n":5,"min":12.5,"median":13.899999618530273,"max":15.099999904632568},"renderMs":{"n":5,"min":281.7999997138977,"median":290.19999980926514,"max":293.09999990463257},"paintMs":{"n":5,"min":352,"median":361.09999990463257,"max":365.59999990463257},"hitMs":{"n":5,"min":403,"median":406,"max":421},"time":{"median":{"n":5,"min":16.700000000000728,"median":16.700000000000728,"max":16.700000000000728},"p95":{"n":5,"min":33.400000000000546,"median":33.400000000000546,"max":33.400000000001455},"max":{"n":5,"min":33.5,"median":50,"max":50.09999999999991}},"api":{"median":{"n":5,"min":0.19999980926513672,"median":0.19999980926513672,"max":0.19999980926513672},"p95":{"n":5,"min":0.3000001907348633,"median":0.3000001907348633,"max":0.3000001907348633},"max":{"n":5,"min":0.5999999046325684,"median":0.8000001907348633,"max":11.700000286102295}},"next":{"median":{"n":5,"min":22.200000286102295,"median":22.59999990463257,"max":22.90000009536743},"p95":{"n":5,"min":26.899999618530273,"median":27,"max":27.09999990463257},"max":{"n":5,"min":36.09999990463257,"median":39.5,"max":41.90000009536743}},"totalSamples":6550,"samples":{"n":5,"min":1292,"median":1309,"max":1328},"heapMiB":{"n":5,"min":74,"median":85,"max":94},"heapDeltaMiB":{"n":5,"min":51,"median":59,"max":69},"windows":[{"frameP95":33.400000000000546,"apiP95":0.3000001907348633,"nextP95":27,"samples":1292},{"frameP95":33.400000000001455,"apiP95":0.3000001907348633,"nextP95":27.09999990463257,"samples":1328},{"frameP95":33.400000000000546,"apiP95":0.3000001907348633,"nextP95":27.09999990463257,"samples":1309},{"frameP95":33.400000000000546,"apiP95":0.3000001907348633,"nextP95":27,"samples":1317},{"frameP95":33.400000000001455,"apiP95":0.3000001907348633,"nextP95":26.899999618530273,"samples":1304}],"starts":[{"paint":361.09999990463257,"hit":415},{"paint":358.69999980926514,"hit":406},{"paint":365.59999990463257,"hit":406},{"paint":352,"hit":403},{"paint":362.69999980926514,"hit":421}],"imageStats":{"nodes":1000,"centers":1000,"unmatchedCenterIds":[],"labelWindows":300,"darkWindows":300,"icons":0,"whiteCenters":0,"redBadges":0,"dimensions":[1920,1080]}},{"id":"B1","engine":"webgl","name":"G6 WebGL","source":"small-BC","pageCount":5,"windowCount":5,"ms":30000,"adaptive":false,"dpr":1,"raw":"raw/small-BC/results.json","image":"raw/small-BC/B1-webgl-0.png","layers":[[1920,1080,"webgl2"],[1920,1080,"webgl2"],[1920,1080,"webgl2"],[1920,1080,"webgl2"]],"constructorMs":{"n":5,"min":13.200000286102295,"median":13.599999904632568,"max":13.700000286102295},"renderMs":{"n":5,"min":1457.5999999046326,"median":1485.3000001907349,"max":1507.4000000953674},"paintMs":{"n":5,"min":15055,"median":15470.299999713898,"max":15699.900000095367},"hitMs":{"n":5,"min":15386,"median":15825,"max":16029},"time":{"median":{"n":5,"min":99.90000000000146,"median":100,"max":100},"p95":{"n":5,"min":100.09999999999854,"median":100.10000000000218,"max":116.59999999999854},"max":{"n":5,"min":116.60000000000582,"median":116.80000000000291,"max":200}},"api":{"median":{"n":5,"min":0.20000028610229492,"median":0.20000028610229492,"max":0.20000028610229492},"p95":{"n":5,"min":0.3000001907348633,"median":0.3000001907348633,"max":0.40000009536743164},"max":{"n":5,"min":1.1999998092651367,"median":1.5,"max":1.799999713897705}},"next":{"median":{"n":5,"min":93,"median":97.59999990463257,"max":99.5},"p95":{"n":5,"min":95.59999990463257,"median":102.90000009536743,"max":105.5},"max":{"n":5,"min":108.5,"median":117.09999990463257,"max":195.39999961853027}},"totalSamples":1544,"samples":{"n":5,"min":300,"median":308,"max":323},"heapMiB":{"n":5,"min":507,"median":518,"max":525},"heapDeltaMiB":{"n":5,"min":115,"median":116,"max":116},"windows":[{"frameP95":100.10000000000218,"apiP95":0.3000001907348633,"nextP95":102.39999961853027,"samples":308},{"frameP95":100.09999999999854,"apiP95":0.3000001907348633,"nextP95":95.59999990463257,"samples":323},{"frameP95":100.10000000000582,"apiP95":0.3000001907348633,"nextP95":102.90000009536743,"samples":305},{"frameP95":116.59999999999854,"apiP95":0.40000009536743164,"nextP95":105.5,"samples":300},{"frameP95":100.10000000000218,"apiP95":0.3000001907348633,"nextP95":103.19999980926514,"samples":308}],"starts":[{"paint":15647.599999904633,"hit":15995},{"paint":15055,"hit":15386},{"paint":15470.299999713898,"hit":15825},{"paint":15699.900000095367,"hit":16029},{"paint":15302.699999809265,"hit":15647}],"imageStats":{"nodes":1000,"centers":1000,"unmatchedCenterIds":[],"labelWindows":300,"darkWindows":300,"icons":0,"whiteCenters":0,"redBadges":0,"dimensions":[1920,1080]}}],"independent":[]},{"id":"C1","title":"中心点拖动 · 小图","nodes":1000,"edges":3000,"labels":200,"action":"沿固定轨迹移动与一半节点相连的中心点","results":[{"id":"C1","engine":"gl6","name":"GL6","source":"small-BC","pageCount":5,"windowCount":5,"ms":30000,"adaptive":false,"dpr":1,"raw":"raw/small-BC/results.json","image":"raw/small-BC/C1-gl6-0.png","layers":[[1920,1080,"webgl2"]],"constructorMs":{"n":5,"min":2.5999999046325684,"median":2.799999713897705,"max":3.1000003814697266},"renderMs":{"n":5,"min":38.5,"median":39.5,"max":41.5},"paintMs":{"n":5,"min":39.09999990463257,"median":40.09999990463257,"max":42.10000038146973},"hitMs":{"n":5,"min":49,"median":52,"max":68},"time":{"median":{"n":5,"min":16.69999999999891,"median":16.69999999999891,"max":16.699999999999818},"p95":{"n":5,"min":16.700000000000728,"median":16.700000000000728,"max":16.799999999999272},"max":{"n":5,"min":16.80000000000291,"median":16.80000000000291,"max":16.80000000000291}},"api":{"median":{"n":5,"min":0.19999980926513672,"median":0.19999980926513672,"max":0.19999980926513672},"p95":{"n":5,"min":0.3000001907348633,"median":0.3000001907348633,"max":0.3000001907348633},"max":{"n":5,"min":0.5,"median":0.5,"max":0.6000003814697266}},"next":{"median":{"n":5,"min":16.59999990463257,"median":16.699999809265137,"max":16.699999809265137},"p95":{"n":5,"min":17.90000009536743,"median":18,"max":18.199999809265137},"max":{"n":5,"min":18.699999809265137,"median":18.800000190734863,"max":18.800000190734863}},"totalSamples":9005,"samples":{"n":5,"min":1801,"median":1801,"max":1801},"heapMiB":{"n":5,"min":6,"median":6,"max":7},"heapDeltaMiB":{"n":5,"min":4,"median":4,"max":4},"stats":{"renderedEdges":{"n":5,"min":3000,"median":3000,"max":3000},"renderedSegments":{"n":5,"min":3000,"median":3000,"max":3000},"labels":{"n":5,"min":200,"median":200,"max":200},"labelCandidates":{"n":5,"min":200,"median":200,"max":200},"droppedSprites":{"n":5,"min":0,"median":0,"max":0},"drawCalls":{"n":5,"min":3,"median":3,"max":3},"bufferBytes":{"n":5,"min":313600,"median":313600,"max":313600},"textureBytes":{"n":5,"min":4227072,"median":4227072,"max":4227072},"uploadedBytes":{"n":5,"min":96,"median":96,"max":96},"frameMs":{"n":5,"min":0,"median":0.09999990463256836,"max":0.10000038146972656},"fullBuilds":{"n":5,"min":1,"median":1,"max":1},"partialUpdates":{"n":5,"min":1891,"median":1892,"max":1892}},"windows":[{"frameP95":16.799999999999272,"apiP95":0.3000001907348633,"nextP95":18.199999809265137,"samples":1801},{"frameP95":16.700000000000728,"apiP95":0.3000001907348633,"nextP95":17.90000009536743,"samples":1801},{"frameP95":16.700000000000728,"apiP95":0.3000001907348633,"nextP95":18,"samples":1801},{"frameP95":16.799999999999272,"apiP95":0.3000001907348633,"nextP95":18,"samples":1801},{"frameP95":16.700000000000728,"apiP95":0.3000001907348633,"nextP95":18.100000381469727,"samples":1801}],"starts":[{"paint":40.09999990463257,"hit":49},{"paint":40.19999980926514,"hit":68},{"paint":42.10000038146973,"hit":52},{"paint":39.09999990463257,"hit":63},{"paint":39.5,"hit":52}],"imageStats":{"nodes":1000,"centers":1000,"unmatchedCenterIds":[],"labelWindows":200,"darkWindows":200,"icons":0,"whiteCenters":0,"redBadges":0,"dimensions":[1920,1080]}},{"id":"C1","engine":"canvas","name":"G6 Canvas","source":"small-BC","pageCount":5,"windowCount":5,"ms":30000,"adaptive":false,"dpr":1,"raw":"raw/small-BC/results.json","image":"raw/small-BC/C1-canvas-0.png","layers":[[1920,1080,"2d"],[1920,1080,"2d"],[1920,1080,"2d"],[1920,1080,"2d"]],"constructorMs":{"n":5,"min":12.800000190734863,"median":13.700000286102295,"max":14.200000286102295},"renderMs":{"n":5,"min":278.40000009536743,"median":278.90000009536743,"max":284.09999990463257},"paintMs":{"n":5,"min":354.40000009536743,"median":355.09999990463257,"max":359.5},"hitMs":{"n":5,"min":400,"median":403,"max":415},"time":{"median":{"n":5,"min":33.399999999999636,"median":33.399999999999636,"max":33.399999999999636},"p95":{"n":5,"min":50,"median":50,"max":50.099999999998545},"max":{"n":5,"min":50.10000000000218,"median":50.10000000000218,"max":66.70000000000027}},"api":{"median":{"n":5,"min":16.700000286102295,"median":16.800000190734863,"max":17.40000009536743},"p95":{"n":5,"min":18,"median":18.5,"max":19.200000286102295},"max":{"n":5,"min":24.600000381469727,"median":28.40000009536743,"max":33.30000019073486}},"next":{"median":{"n":5,"min":38.09999990463257,"median":38.30000019073486,"max":39.19999980926514},"p95":{"n":5,"min":42.299999713897705,"median":43,"max":43.90000009536743},"max":{"n":5,"min":54.90000009536743,"median":58.200000286102295,"max":59.89999961853027}},"totalSamples":3868,"samples":{"n":5,"min":760,"median":775,"max":781},"heapMiB":{"n":5,"min":76,"median":108,"max":118},"heapDeltaMiB":{"n":5,"min":44,"median":44,"max":44},"windows":[{"frameP95":50,"apiP95":19.200000286102295,"nextP95":43.90000009536743,"samples":760},{"frameP95":50,"apiP95":18.300000190734863,"nextP95":42.59999990463257,"samples":780},{"frameP95":50.099999999998545,"apiP95":18.800000190734863,"nextP95":43.80000019073486,"samples":772},{"frameP95":50,"apiP95":18.5,"nextP95":43,"samples":775},{"frameP95":50,"apiP95":18,"nextP95":42.299999713897705,"samples":781}],"starts":[{"paint":355.5,"hit":403},{"paint":354.5,"hit":406},{"paint":359.5,"hit":415},{"paint":354.40000009536743,"hit":400},{"paint":355.09999990463257,"hit":401}],"imageStats":{"nodes":1000,"centers":1000,"unmatchedCenterIds":[],"labelWindows":200,"darkWindows":200,"icons":0,"whiteCenters":0,"redBadges":0,"dimensions":[1920,1080]}},{"id":"C1","engine":"webgl","name":"G6 WebGL","source":"small-BC","pageCount":5,"windowCount":5,"ms":30000,"adaptive":false,"dpr":1,"raw":"raw/small-BC/results.json","image":"raw/small-BC/C1-webgl-0.png","layers":[[1920,1080,"webgl2"],[1920,1080,"webgl2"],[1920,1080,"webgl2"],[1920,1080,"webgl2"]],"constructorMs":{"n":5,"min":12.5,"median":13.199999809265137,"max":14.599999904632568},"renderMs":{"n":5,"min":1431.9000000953674,"median":1443.5999999046326,"max":1512.5},"paintMs":{"n":5,"min":15221.699999809265,"median":15285.699999809265,"max":15761.5},"hitMs":{"n":5,"min":15558,"median":15615,"max":16118},"time":{"median":{"n":5,"min":1966.5,"median":1983.199999999997,"max":2016.5},"p95":{"n":5,"min":2016.5999999999985,"median":2066.5,"max":2083.2000000000044},"max":{"n":5,"min":2016.5999999999985,"median":2066.5,"max":2083.2000000000044}},"api":{"median":{"n":5,"min":851.3000001907349,"median":867,"max":883.5},"p95":{"n":5,"min":874.6000003814697,"median":922.5,"max":967.9000000953674},"max":{"n":5,"min":874.6000003814697,"median":922.5,"max":967.9000000953674}},"next":{"median":{"n":5,"min":1970.1000003814697,"median":1984.6999998092651,"max":2015.6000003814697},"p95":{"n":5,"min":2020.2999997138977,"median":2062.9000000953674,"max":2086.3999996185303},"max":{"n":5,"min":2020.2999997138977,"median":2062.9000000953674,"max":2086.3999996185303}},"totalSamples":80,"samples":{"n":5,"min":16,"median":16,"max":16},"heapMiB":{"n":5,"min":306,"median":324,"max":327},"heapDeltaMiB":{"n":5,"min":113,"median":115,"max":118},"windows":[{"frameP95":2083.2000000000044,"apiP95":922.5,"nextP95":2086.3999996185303,"samples":16},{"frameP95":2016.5999999999985,"apiP95":874.6000003814697,"nextP95":2020.2999997138977,"samples":16},{"frameP95":2066.5,"apiP95":936.6999998092651,"nextP95":2071.0999999046326,"samples":16},{"frameP95":2049.9000000000015,"apiP95":887.3000001907349,"nextP95":2048.6000003814697,"samples":16},{"frameP95":2066.600000000002,"apiP95":967.9000000953674,"nextP95":2062.9000000953674,"samples":16}],"starts":[{"paint":15642.699999809265,"hit":15967},{"paint":15221.699999809265,"hit":15558},{"paint":15761.5,"hit":16118},{"paint":15268.900000095367,"hit":15600},{"paint":15285.699999809265,"hit":15615}],"imageStats":{"nodes":1000,"centers":1000,"unmatchedCenterIds":[],"labelWindows":200,"darkWindows":200,"icons":0,"whiteCenters":0,"redBadges":0,"dimensions":[1920,1080]}}],"independent":[]},{"id":"D1","title":"连续更新 · 小图","nodes":1000,"edges":3000,"labels":300,"action":"计划每 100 毫秒更新 100 个节点的填色","results":[{"id":"D1","engine":"gl6","name":"GL6","source":"small-D","pageCount":5,"windowCount":5,"ms":60000,"adaptive":false,"dpr":1,"raw":"raw/small-D/results.json","image":"raw/small-D/D1-gl6-0.png","layers":[[1920,1080,"webgl2"]],"constructorMs":{"n":5,"min":2.6000003814697266,"median":2.9000000953674316,"max":3.200000286102295},"renderMs":{"n":5,"min":39.5,"median":41,"max":59.5},"paintMs":{"n":5,"min":40,"median":41.5,"max":60.700000286102295},"hitMs":{"n":5,"min":50,"median":64,"max":81},"time":{"median":{"n":5,"min":16.69999999999709,"median":16.69999999999709,"max":16.69999999999709},"p95":{"n":5,"min":16.700000000004366,"median":16.700000000004366,"max":16.799999999999272},"max":{"n":5,"min":16.80000000000291,"median":16.80000000000291,"max":16.80000000000291}},"api":{"median":{"n":5,"min":0.40000009536743164,"median":0.40000009536743164,"max":0.5},"p95":{"n":5,"min":0.5999999046325684,"median":0.7000002861022949,"max":0.7000002861022949},"max":{"n":5,"min":0.9000000953674316,"median":1,"max":1.0999999046325684}},"next":{"median":{"n":5,"min":16.699999809265137,"median":16.699999809265137,"max":16.800000190734863},"p95":{"n":5,"min":18.09999990463257,"median":18.199999809265137,"max":18.300000190734863},"max":{"n":5,"min":18.600000381469727,"median":18.700000286102295,"max":18.800000190734863}},"totalSamples":3000,"samples":{"n":5,"min":600,"median":600,"max":600},"heapMiB":{"n":5,"min":10,"median":10,"max":11},"heapDeltaMiB":{"n":5,"min":5,"median":5,"max":5},"stats":{"renderedEdges":{"n":5,"min":3000,"median":3000,"max":3000},"renderedSegments":{"n":5,"min":3000,"median":3000,"max":3000},"labels":{"n":5,"min":300,"median":300,"max":300},"labelCandidates":{"n":5,"min":300,"median":300,"max":300},"droppedSprites":{"n":5,"min":0,"median":0,"max":0},"drawCalls":{"n":5,"min":3,"median":3,"max":3},"bufferBytes":{"n":5,"min":318400,"median":318400,"max":318400},"textureBytes":{"n":5,"min":4227072,"median":4227072,"max":4227072},"uploadedBytes":{"n":5,"min":6400,"median":6400,"max":6400},"frameMs":{"n":5,"min":0.09999990463256836,"median":0.19999980926513672,"max":0.40000009536743164},"fullBuilds":{"n":5,"min":1,"median":1,"max":1},"partialUpdates":{"n":5,"min":615,"median":615,"max":615}},"windows":[{"frameP95":16.799999999999272,"apiP95":0.7000002861022949,"nextP95":18.09999990463257,"samples":600},{"frameP95":16.700000000004366,"apiP95":0.6999998092651367,"nextP95":18.200000286102295,"samples":600},{"frameP95":16.700000000004366,"apiP95":0.5999999046325684,"nextP95":18.199999809265137,"samples":600},{"frameP95":16.700000000004366,"apiP95":0.7000002861022949,"nextP95":18.09999990463257,"samples":600},{"frameP95":16.700000000004366,"apiP95":0.7000002861022949,"nextP95":18.300000190734863,"samples":600}],"starts":[{"paint":48.80000019073486,"hit":66},{"paint":40.09999990463257,"hit":53},{"paint":40,"hit":64},{"paint":41.5,"hit":50},{"paint":60.700000286102295,"hit":81}],"imageStats":{"nodes":1000,"centers":1000,"unmatchedCenterIds":[],"labelWindows":300,"darkWindows":300,"icons":0,"whiteCenters":0,"redBadges":0,"dimensions":[1920,1080]}},{"id":"D1","engine":"canvas","name":"G6 Canvas","source":"small-D","pageCount":5,"windowCount":5,"ms":60000,"adaptive":false,"dpr":1,"raw":"raw/small-D/results.json","image":"raw/small-D/D1-canvas-0.png","layers":[[1920,1080,"2d"],[1920,1080,"2d"],[1920,1080,"2d"],[1920,1080,"2d"]],"constructorMs":{"n":5,"min":12.300000190734863,"median":13,"max":15.800000190734863},"renderMs":{"n":5,"min":266,"median":286,"max":291.40000009536743},"paintMs":{"n":5,"min":331,"median":358.59999990463257,"max":374.30000019073486},"hitMs":{"n":5,"min":373,"median":417,"max":435},"time":{"median":{"n":5,"min":16.69999999999709,"median":16.69999999999709,"max":16.69999999999709},"p95":{"n":5,"min":16.700000000004366,"median":16.799999999995634,"max":16.799999999995634},"max":{"n":5,"min":16.80000000000291,"median":33.400000000001455,"max":33.400000000001455}},"api":{"median":{"n":5,"min":19.199999809265137,"median":20.399999618530273,"max":20.5},"p95":{"n":5,"min":20.300000190734863,"median":22,"max":22.299999713897705},"max":{"n":5,"min":24.700000286102295,"median":28.399999618530273,"max":30.699999809265137}},"next":{"median":{"n":5,"min":36.40000009536743,"median":42.19999980926514,"max":42.299999713897705},"p95":{"n":5,"min":38.30000019073486,"median":45.59999990463257,"max":46.19999980926514},"max":{"n":5,"min":47.700000286102295,"median":56.5,"max":62}},"totalSamples":3000,"samples":{"n":5,"min":600,"median":600,"max":600},"heapMiB":{"n":5,"min":78,"median":85,"max":129},"heapDeltaMiB":{"n":5,"min":51,"median":59,"max":69},"windows":[{"frameP95":16.799999999995634,"apiP95":22.299999713897705,"nextP95":46.19999980926514,"samples":600},{"frameP95":16.700000000004366,"apiP95":22,"nextP95":45.40000009536743,"samples":600},{"frameP95":16.799999999995634,"apiP95":21.90000009536743,"nextP95":45.59999990463257,"samples":600},{"frameP95":16.799999999995634,"apiP95":22.09999990463257,"nextP95":45.80000019073486,"samples":600},{"frameP95":16.799999999995634,"apiP95":20.300000190734863,"nextP95":38.30000019073486,"samples":600}],"starts":[{"paint":358.59999990463257,"hit":431},{"paint":360.5,"hit":417},{"paint":374.30000019073486,"hit":435},{"paint":358.5,"hit":402},{"paint":331,"hit":373}],"imageStats":{"nodes":1000,"centers":1000,"unmatchedCenterIds":[],"labelWindows":300,"darkWindows":300,"icons":0,"whiteCenters":0,"redBadges":0,"dimensions":[1920,1080]}},{"id":"D1","engine":"webgl","name":"G6 WebGL","source":"small-D","pageCount":5,"windowCount":5,"ms":60000,"adaptive":false,"dpr":1,"raw":"raw/small-D/results.json","image":"raw/small-D/D1-webgl-0.png","layers":[[1920,1080,"webgl2"],[1920,1080,"webgl2"],[1920,1080,"webgl2"],[1920,1080,"webgl2"]],"constructorMs":{"n":5,"min":13.699999809265137,"median":14,"max":14.400000095367432},"renderMs":{"n":5,"min":1450.8999996185303,"median":1456.6999998092651,"max":1473.9000000953674},"paintMs":{"n":5,"min":15200.900000095367,"median":15500,"max":16551.700000286102},"hitMs":{"n":5,"min":15539,"median":15849,"max":16914},"time":{"median":{"n":5,"min":133.3000000000029,"median":149.90000000000873,"max":150},"p95":{"n":5,"min":150,"median":150.10000000000582,"max":166.6999999999971},"max":{"n":5,"min":1933.2000000000007,"median":2383.2000000000007,"max":2533.100000000002}},"api":{"median":{"n":5,"min":22.09999990463257,"median":23.700000286102295,"max":23.90000009536743},"p95":{"n":5,"min":25.299999713897705,"median":26.700000286102295,"max":27.199999809265137},"max":{"n":5,"min":810.9000000953674,"median":971.2000002861023,"max":1028.3000001907349}},"next":{"median":{"n":5,"min":131.80000019073486,"median":143.09999990463257,"max":144},"p95":{"n":5,"min":145.30000019073486,"median":158.69999980926514,"max":164.30000019073486},"max":{"n":5,"min":1938.1000003814697,"median":2390.5,"max":2475.5}},"totalSamples":1563,"samples":{"n":5,"min":298,"median":304,"max":349},"heapMiB":{"n":5,"min":1012,"median":1100,"max":1428},"heapDeltaMiB":{"n":5,"min":113,"median":114,"max":126},"windows":[{"frameP95":150.10000000000582,"apiP95":26.399999618530273,"nextP95":149.30000019073486,"samples":310},{"frameP95":150.10000000000582,"apiP95":27.09999990463257,"nextP95":158.69999980926514,"samples":304},{"frameP95":166.6999999999971,"apiP95":27.199999809265137,"nextP95":164.30000019073486,"samples":298},{"frameP95":166.6999999999971,"apiP95":26.700000286102295,"nextP95":159.09999990463257,"samples":302},{"frameP95":150,"apiP95":25.299999713897705,"nextP95":145.30000019073486,"samples":349}],"starts":[{"paint":15547.10000038147,"hit":15873},{"paint":15200.900000095367,"hit":15539},{"paint":15379.099999904633,"hit":15715},{"paint":15500,"hit":15849},{"paint":16551.700000286102,"hit":16914}],"imageStats":{"nodes":1000,"centers":1000,"unmatchedCenterIds":[],"labelWindows":300,"darkWindows":300,"icons":0,"whiteCenters":0,"redBadges":0,"dimensions":[1920,1080]}}],"independent":[]}],"capacity":[{"id":"E25","title":"2.5 万节点","nodes":25000,"edges":75000,"labels":30,"action":"简单线点、预置坐标、30 个焦点标签","engine":"gl6","name":"GL6","source":"capacity","pageCount":3,"windowCount":3,"ms":10000,"adaptive":false,"dpr":1,"raw":"raw/capacity/results.json","image":"raw/capacity/E25-gl6-0.png","layers":[[1920,1080,"webgl2"]],"constructorMs":{"n":3,"min":50.30000019073486,"median":52.200000286102295,"max":53.19999980926514},"renderMs":{"n":3,"min":177.59999990463257,"median":178.5,"max":182.2000002861023},"paintMs":{"n":3,"min":178.2999997138977,"median":179.10000038146973,"max":182.90000009536743},"hitMs":{"n":3,"min":200,"median":203,"max":205},"time":{"median":{"n":3,"min":16.699999999999818,"median":16.699999999999818,"max":16.699999999999818},"p95":{"n":3,"min":16.700000000000728,"median":16.799999999999272,"max":16.799999999999272},"max":{"n":3,"min":16.80000000000109,"median":16.80000000000109,"max":16.80000000000109}},"api":{"median":{"n":3,"min":0.09999990463256836,"median":0.09999990463256836,"max":0.09999990463256836},"p95":{"n":3,"min":0.20000028610229492,"median":0.20000028610229492,"max":0.20000028610229492},"max":{"n":3,"min":0.3000001907348633,"median":0.3000001907348633,"max":0.40000009536743164}},"next":{"median":{"n":3,"min":16.699999809265137,"median":16.699999809265137,"max":16.699999809265137},"p95":{"n":3,"min":18.199999809265137,"median":18.200000286102295,"max":18.40000009536743},"max":{"n":3,"min":18.700000286102295,"median":18.799999713897705,"max":18.800000190734863}},"totalSamples":1803,"samples":{"n":3,"min":601,"median":601,"max":601},"heapMiB":{"n":3,"min":58,"median":58,"max":58},"heapDeltaMiB":{"n":3,"min":57,"median":57,"max":58},"stats":{"renderedEdges":{"n":3,"min":75000,"median":75000,"max":75000},"renderedSegments":{"n":3,"min":75000,"median":75000,"max":75000},"labels":{"n":3,"min":30,"median":30,"max":30},"labelCandidates":{"n":3,"min":30,"median":30,"max":30},"droppedSprites":{"n":3,"min":0,"median":0,"max":0},"drawCalls":{"n":3,"min":3,"median":3,"max":3},"bufferBytes":{"n":3,"min":7601440,"median":7601440,"max":7601440},"textureBytes":{"n":3,"min":4997120,"median":4997120,"max":4997120},"uploadedBytes":{"n":3,"min":0,"median":0,"max":0},"frameMs":{"n":3,"min":0,"median":0,"max":0.09999990463256836},"fullBuilds":{"n":3,"min":1,"median":1,"max":1},"partialUpdates":{"n":3,"min":0,"median":0,"max":0}},"windows":[{"frameP95":16.700000000000728,"apiP95":0.20000028610229492,"nextP95":18.199999809265137,"samples":601},{"frameP95":16.799999999999272,"apiP95":0.20000028610229492,"nextP95":18.200000286102295,"samples":601},{"frameP95":16.799999999999272,"apiP95":0.20000028610229492,"nextP95":18.40000009536743,"samples":601}],"starts":[{"paint":182.90000009536743,"hit":205},{"paint":179.10000038146973,"hit":200},{"paint":178.2999997138977,"hit":203}],"imageStats":{"nodes":25000,"centers":24987,"unmatchedCenterIds":["n1879","n2095","n8761","n11257","n12708","n13756","n13757","n14590","n17092","n19586","n20424","n21252","n22085"],"labelWindows":30,"darkWindows":30,"icons":0,"whiteCenters":0,"redBadges":0,"dimensions":[1920,1080]}},{"id":"E50","title":"5 万节点","nodes":50000,"edges":150000,"labels":30,"action":"简单线点、预置坐标、30 个焦点标签","engine":"gl6","name":"GL6","source":"capacity","pageCount":3,"windowCount":3,"ms":10000,"adaptive":false,"dpr":1,"raw":"raw/capacity/results.json","image":"raw/capacity/E50-gl6-0.png","layers":[[1920,1080,"webgl2"]],"constructorMs":{"n":3,"min":111.09999990463257,"median":115.30000019073486,"max":116},"renderMs":{"n":3,"min":347.80000019073486,"median":355.09999990463257,"max":356.80000019073486},"paintMs":{"n":3,"min":348.90000009536743,"median":356.09999990463257,"max":357.90000009536743},"hitMs":{"n":3,"min":388,"median":389,"max":398},"time":{"median":{"n":3,"min":33.29999999999927,"median":33.29999999999927,"max":33.29999999999927},"p95":{"n":3,"min":66.60000000000036,"median":66.60000000000036,"max":66.69999999999891},"max":{"n":3,"min":66.70000000000073,"median":66.79999999999927,"max":66.80000000000018}},"api":{"median":{"n":3,"min":0.09999990463256836,"median":0.10000038146972656,"max":0.10000038146972656},"p95":{"n":3,"min":0.20000028610229492,"median":0.20000028610229492,"max":0.2999997138977051},"max":{"n":3,"min":0.40000009536743164,"median":0.40000009536743164,"max":1.3999996185302734}},"next":{"median":{"n":3,"min":30.40000009536743,"median":30.59999990463257,"max":30.700000286102295},"p95":{"n":3,"min":62.19999980926514,"median":63.299999713897705,"max":64.7999997138977},"max":{"n":3,"min":70.5,"median":74,"max":76.30000019073486}},"totalSamples":924,"samples":{"n":3,"min":306,"median":309,"max":309},"heapMiB":{"n":3,"min":129,"median":130,"max":130},"heapDeltaMiB":{"n":3,"min":111,"median":111,"max":112},"stats":{"renderedEdges":{"n":3,"min":150000,"median":150000,"max":150000},"renderedSegments":{"n":3,"min":150000,"median":150000,"max":150000},"labels":{"n":3,"min":30,"median":30,"max":30},"labelCandidates":{"n":3,"min":30,"median":30,"max":30},"droppedSprites":{"n":3,"min":0,"median":0,"max":0},"drawCalls":{"n":3,"min":3,"median":3,"max":3},"bufferBytes":{"n":3,"min":15201440,"median":15201440,"max":15201440},"textureBytes":{"n":3,"min":5799936,"median":5799936,"max":5799936},"uploadedBytes":{"n":3,"min":0,"median":0,"max":0},"frameMs":{"n":3,"min":0,"median":0,"max":0.09999990463256836},"fullBuilds":{"n":3,"min":1,"median":1,"max":1},"partialUpdates":{"n":3,"min":0,"median":0,"max":0}},"windows":[{"frameP95":66.60000000000036,"apiP95":0.20000028610229492,"nextP95":63.299999713897705,"samples":309},{"frameP95":66.69999999999891,"apiP95":0.2999997138977051,"nextP95":64.7999997138977,"samples":306},{"frameP95":66.60000000000036,"apiP95":0.20000028610229492,"nextP95":62.19999980926514,"samples":309}],"starts":[{"paint":357.90000009536743,"hit":398},{"paint":356.09999990463257,"hit":388},{"paint":348.90000009536743,"hit":389}],"imageStats":{"nodes":50000,"centers":49937,"unmatchedCenterIds":["n1217","n2271","n3937","n5603","n7269","n7272","n7273","n8935","n10601","n10607","n12270","n12273","n13932","n13937","n15599","n15603","n17264","n18931","n18936","n20596","n20597","n22263","n23928","n23929","n23933","n23934","n25595","n25599","n27261","n27268","n28927","n30592","n30593","n30599","n30600","n32259","n32262","n32266","n33925","n33928","n33929","n33930","n35594","n35595","n37257","n37261","n38922","n38926","n39227","n40588","n40589","n40595","n42260","n43924","n43926","n43927","n45586","n47253","n47256","n47257","n47258","n47260","n48918"],"labelWindows":30,"darkWindows":30,"icons":0,"whiteCenters":0,"redBadges":0,"dimensions":[1920,1080]}},{"id":"E75","title":"7.5 万节点","nodes":75000,"edges":225000,"labels":30,"action":"简单线点、预置坐标、30 个焦点标签","engine":"gl6","name":"GL6","source":"capacity","pageCount":3,"windowCount":3,"ms":10000,"adaptive":false,"dpr":1,"raw":"raw/capacity/results.json","image":"raw/capacity/E75-gl6-0.png","layers":[[1920,1080,"webgl2"]],"constructorMs":{"n":3,"min":218.19999980926514,"median":222.7999997138977,"max":242.80000019073486},"renderMs":{"n":3,"min":549.5999999046326,"median":566,"max":575.1999998092651},"paintMs":{"n":3,"min":550.5999999046326,"median":566.8999996185303,"max":576.1999998092651},"hitMs":{"n":3,"min":603,"median":608,"max":619},"time":{"median":{"n":3,"min":50,"median":50,"max":50},"p95":{"n":3,"min":83.40000000000146,"median":100,"max":100},"max":{"n":3,"min":116.69999999999982,"median":116.69999999999982,"max":116.70000000000027}},"api":{"median":{"n":3,"min":0.10000038146972656,"median":0.10000038146972656,"max":0.10000038146972656},"p95":{"n":3,"min":0.20000028610229492,"median":0.20000028610229492,"max":0.20000028610229492},"max":{"n":3,"min":0.3000001907348633,"median":0.3000001907348633,"max":0.39999961853027344}},"next":{"median":{"n":3,"min":48.60000038146973,"median":48.799999713897705,"max":50.09999990463257},"p95":{"n":3,"min":90.69999980926514,"median":96.40000009536743,"max":98.69999980926514},"max":{"n":3,"min":118.7000002861023,"median":122.2999997138977,"max":124.69999980926514}},"totalSamples":599,"samples":{"n":3,"min":194,"median":200,"max":205},"heapMiB":{"n":3,"min":193,"median":194,"max":194},"heapDeltaMiB":{"n":3,"min":149,"median":149,"max":150},"stats":{"renderedEdges":{"n":3,"min":225000,"median":225000,"max":225000},"renderedSegments":{"n":3,"min":225000,"median":225000,"max":225000},"labels":{"n":3,"min":30,"median":30,"max":30},"labelCandidates":{"n":3,"min":30,"median":30,"max":30},"droppedSprites":{"n":3,"min":0,"median":0,"max":0},"drawCalls":{"n":3,"min":3,"median":3,"max":3},"bufferBytes":{"n":3,"min":22801440,"median":22801440,"max":22801440},"textureBytes":{"n":3,"min":6602752,"median":6602752,"max":6602752},"uploadedBytes":{"n":3,"min":0,"median":0,"max":0},"frameMs":{"n":3,"min":0,"median":0,"max":0.09999990463256836},"fullBuilds":{"n":3,"min":1,"median":1,"max":1},"partialUpdates":{"n":3,"min":0,"median":0,"max":0}},"windows":[{"frameP95":83.40000000000146,"apiP95":0.20000028610229492,"nextP95":90.69999980926514,"samples":205},{"frameP95":100,"apiP95":0.20000028610229492,"nextP95":98.69999980926514,"samples":194},{"frameP95":100,"apiP95":0.20000028610229492,"nextP95":96.40000009536743,"samples":200}],"starts":[{"paint":576.1999998092651,"hit":619},{"paint":550.5999999046326,"hit":603},{"paint":566.8999996185303,"hit":608}],"imageStats":{"nodes":75000,"centers":74910,"unmatchedCenterIds":["n3240","n3241","n3243","n3612","n3613","n3618","n5740","n6114","n6118","n8240","n10740","n10742","n11112","n11114","n13246","n15740","n15742","n16112","n16120","n18240","n18242","n18245","n18619","n20740","n23240","n23246","n25740","n25744","n26111","n26112","n28240","n28242","n30740","n30749","n33240","n33244","n33612","n38240","n38245","n38612","n38619","n38620","n40740","n40742","n41112","n41116","n43240","n43242","n43616","n45740","n45745","n48240","n48242","n48244","n48249","n48611","n48614","n48616","n50740","n50742","n53240","n53249","n55740","n56112","n56114","n58240","n58246","n60740","n60742","n61112","n61119","n61120","n63240","n63244","n63619","n65740","n65749","n68240","n68245","n68246","n70740","n70744","n70749","n71111","n71112","n71119","n73240","n73242","n73244","n73619"],"labelWindows":30,"darkWindows":30,"icons":0,"whiteCenters":0,"redBadges":0,"dimensions":[1920,1080]}},{"id":"E","title":"十万节点","nodes":100000,"edges":300000,"labels":30,"action":"简单线点、预置坐标、30 个焦点标签","engine":"gl6","name":"GL6","source":"GL","pageCount":5,"windowCount":5,"ms":30000,"adaptive":false,"dpr":1,"raw":"raw/GL/results.json","image":"raw/GL/E-gl6-0.png","layers":[[1920,1080,"webgl2"]],"constructorMs":{"n":5,"min":433.59999990463257,"median":440.40000009536743,"max":472.5},"renderMs":{"n":5,"min":1002.2000002861023,"median":1031.6999998092651,"max":1056.6000003814697},"paintMs":{"n":5,"min":1004.5999999046326,"median":1033.6999998092651,"max":1059},"hitMs":{"n":5,"min":1074,"median":1131,"max":1132},"time":{"median":{"n":5,"min":116.59999999999945,"median":116.60000000000036,"max":116.60000000000218},"p95":{"n":5,"min":133.40000000000146,"median":150,"max":150.09999999999854},"max":{"n":5,"min":183.19999999999982,"median":183.40000000000146,"max":216.70000000000073}},"api":{"median":{"n":5,"min":0.10000038146972656,"median":0.10000038146972656,"max":0.19999980926513672},"p95":{"n":5,"min":0.2999997138977051,"median":0.2999997138977051,"max":0.3000001907348633},"max":{"n":5,"min":0.3000001907348633,"median":0.40000009536743164,"max":0.5}},"next":{"median":{"n":5,"min":111.69999980926514,"median":113.80000019073486,"max":114.90000009536743},"p95":{"n":5,"min":139,"median":145.19999980926514,"max":154.7000002861023},"max":{"n":5,"min":174.7999997138977,"median":190,"max":223.80000019073486}},"totalSamples":1337,"samples":{"n":5,"min":264,"median":267,"max":272},"heapMiB":{"n":5,"min":199,"median":199,"max":199},"heapDeltaMiB":{"n":5,"min":213,"median":213,"max":214},"stats":{"renderedEdges":{"n":5,"min":300000,"median":300000,"max":300000},"renderedSegments":{"n":5,"min":300000,"median":300000,"max":300000},"labels":{"n":5,"min":30,"median":30,"max":30},"labelCandidates":{"n":5,"min":30,"median":30,"max":30},"droppedSprites":{"n":5,"min":0,"median":0,"max":0},"drawCalls":{"n":5,"min":3,"median":3,"max":3},"bufferBytes":{"n":5,"min":30401440,"median":30401440,"max":30401440},"textureBytes":{"n":5,"min":7405568,"median":7405568,"max":7405568},"uploadedBytes":{"n":5,"min":0,"median":0,"max":0},"frameMs":{"n":5,"min":0,"median":0,"max":0},"fullBuilds":{"n":5,"min":1,"median":1,"max":1},"partialUpdates":{"n":5,"min":0,"median":0,"max":0}},"windows":[{"frameP95":150.09999999999854,"apiP95":0.2999997138977051,"nextP95":154.7000002861023,"samples":264},{"frameP95":150,"apiP95":0.3000001907348633,"nextP95":145.19999980926514,"samples":267},{"frameP95":150,"apiP95":0.3000001907348633,"nextP95":141.2999997138977,"samples":267},{"frameP95":150,"apiP95":0.2999997138977051,"nextP95":151.69999980926514,"samples":267},{"frameP95":133.40000000000146,"apiP95":0.2999997138977051,"nextP95":139,"samples":272}],"starts":[{"paint":1033.6999998092651,"hit":1132},{"paint":1049.3000001907349,"hit":1131},{"paint":1059,"hit":1132},{"paint":1004.5999999046326,"hit":1074},{"paint":1007.8999996185303,"hit":1086}],"imageStats":{"nodes":100000,"centers":99914,"unmatchedCenterIds":["n2145","n4616","n4622","n4625","n7949","n7953","n7956","n11282","n11286","n11287","n14614","n14615","n17947","n17953","n17956","n18385","n21280","n24184","n24613","n24614","n25045","n27517","n27946","n27951","n28374","n31279","n31280","n31284","n31709","n34612","n37945","n37950","n40849","n41278","n41279","n41286","n41288","n41708","n41710","n44616","n47944","n51277","n51715","n54610","n54611","n55038","n57514","n57943","n57944","n57948","n57951","n58373","n58375","n61276","n61284","n64609","n67942","n67943","n67947","n67948","n67951","n68372","n71275","n71703","n74179","n74608","n74609","n74616","n75038","n77941","n81274","n81282","n84179","n84607","n84608","n84612","n84615","n85045","n87945","n90844","n91273","n94606","n97939","n97940","n97945","n97947"],"labelWindows":30,"darkWindows":30,"icons":0,"whiteCenters":0,"redBadges":0,"dimensions":[1920,1080]}}],"secondary":[{"source":"chrome-2","browser":"158.0.8127.109","gpu":{"renderer":"ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)","texture":16384,"dpr":2},"results":[{"id":"A","engine":"gl6","name":"GL6","source":"chrome-2","pageCount":1,"windowCount":1,"ms":5000,"adaptive":false,"dpr":2,"raw":"raw/chrome-2/results.json","image":"raw/chrome-2/A-gl6-0.png","layers":[[3840,2160,"webgl2"]],"constructorMs":{"n":1,"min":2.9000000953674316,"median":2.9000000953674316,"max":2.9000000953674316},"renderMs":{"n":1,"min":41.700000286102295,"median":41.700000286102295,"max":41.700000286102295},"paintMs":{"n":1,"min":42.10000038146973,"median":42.10000038146973,"max":42.10000038146973},"hitMs":{"n":1,"min":68,"median":68,"max":68},"time":{"median":{"n":1,"min":16.699999999999818,"median":16.699999999999818,"max":16.699999999999818},"p95":{"n":1,"min":16.700000000000728,"median":16.700000000000728,"max":16.700000000000728},"max":{"n":1,"min":16.800000000000182,"median":16.800000000000182,"max":16.800000000000182}},"api":{"median":{"n":1,"min":0.09999990463256836,"median":0.09999990463256836,"max":0.09999990463256836},"p95":{"n":1,"min":0.2999997138977051,"median":0.2999997138977051,"max":0.2999997138977051},"max":{"n":1,"min":0.40000009536743164,"median":0.40000009536743164,"max":0.40000009536743164}},"next":{"median":{"n":1,"min":16.699999809265137,"median":16.699999809265137,"max":16.699999809265137},"p95":{"n":1,"min":18.199999809265137,"median":18.199999809265137,"max":18.199999809265137},"max":{"n":1,"min":18.799999713897705,"median":18.799999713897705,"max":18.799999713897705}},"totalSamples":301,"samples":{"n":1,"min":301,"median":301,"max":301},"heapMiB":{"n":1,"min":11,"median":11,"max":11},"heapDeltaMiB":{"n":1,"min":5,"median":5,"max":5},"stats":{"renderedEdges":{"n":1,"min":3000,"median":3000,"max":3000},"renderedSegments":{"n":1,"min":12993,"median":12993,"max":12993},"labels":{"n":1,"min":200,"median":200,"max":200},"labelCandidates":{"n":1,"min":200,"median":200,"max":200},"droppedSprites":{"n":1,"min":0,"median":0,"max":0},"drawCalls":{"n":1,"min":3,"median":3,"max":3},"bufferBytes":{"n":1,"min":1117840,"median":1117840,"max":1117840},"textureBytes":{"n":1,"min":4227072,"median":4227072,"max":4227072},"uploadedBytes":{"n":1,"min":0,"median":0,"max":0},"frameMs":{"n":1,"min":0,"median":0,"max":0},"fullBuilds":{"n":1,"min":1,"median":1,"max":1},"partialUpdates":{"n":1,"min":0,"median":0,"max":0}},"windows":[{"frameP95":16.700000000000728,"apiP95":0.2999997138977051,"nextP95":18.199999809265137,"samples":301}],"starts":[{"paint":42.10000038146973,"hit":68}]},{"id":"B","engine":"gl6","name":"GL6","source":"chrome-2","pageCount":1,"windowCount":1,"ms":5000,"adaptive":false,"dpr":2,"raw":"raw/chrome-2/results.json","image":"raw/chrome-2/B-gl6-0.png","layers":[[3840,2160,"webgl2"]],"constructorMs":{"n":1,"min":20.5,"median":20.5,"max":20.5},"renderMs":{"n":1,"min":88.80000019073486,"median":88.80000019073486,"max":88.80000019073486},"paintMs":{"n":1,"min":89.30000019073486,"median":89.30000019073486,"max":89.30000019073486},"hitMs":{"n":1,"min":107,"median":107,"max":107},"time":{"median":{"n":1,"min":16.699999999999818,"median":16.699999999999818,"max":16.699999999999818},"p95":{"n":1,"min":33.399999999999636,"median":33.399999999999636,"max":33.399999999999636},"max":{"n":1,"min":50,"median":50,"max":50}},"api":{"median":{"n":1,"min":0.10000038146972656,"median":0.10000038146972656,"max":0.10000038146972656},"p95":{"n":1,"min":0.20000028610229492,"median":0.20000028610229492,"max":0.20000028610229492},"max":{"n":1,"min":0.3000001907348633,"median":0.3000001907348633,"max":0.3000001907348633}},"next":{"median":{"n":1,"min":19.199999809265137,"median":19.199999809265137,"max":19.199999809265137},"p95":{"n":1,"min":37.299999713897705,"median":37.299999713897705,"max":37.299999713897705},"max":{"n":1,"min":50.200000286102295,"median":50.200000286102295,"max":50.200000286102295}},"totalSamples":245,"samples":{"n":1,"min":245,"median":245,"max":245},"heapMiB":{"n":1,"min":25,"median":25,"max":25},"heapDeltaMiB":{"n":1,"min":24,"median":24,"max":24},"stats":{"renderedEdges":{"n":1,"min":30000,"median":30000,"max":30000},"renderedSegments":{"n":1,"min":30000,"median":30000,"max":30000},"labels":{"n":1,"min":300,"median":300,"max":300},"labelCandidates":{"n":1,"min":300,"median":300,"max":300},"droppedSprites":{"n":1,"min":0,"median":0,"max":0},"drawCalls":{"n":1,"min":3,"median":3,"max":3},"bufferBytes":{"n":1,"min":3054400,"median":3054400,"max":3054400},"textureBytes":{"n":1,"min":4521984,"median":4521984,"max":4521984},"uploadedBytes":{"n":1,"min":0,"median":0,"max":0},"frameMs":{"n":1,"min":0,"median":0,"max":0},"fullBuilds":{"n":1,"min":1,"median":1,"max":1},"partialUpdates":{"n":1,"min":0,"median":0,"max":0}},"windows":[{"frameP95":33.399999999999636,"apiP95":0.20000028610229492,"nextP95":37.299999713897705,"samples":245}],"starts":[{"paint":89.30000019073486,"hit":107}]},{"id":"C","engine":"gl6","name":"GL6","source":"chrome-2","pageCount":1,"windowCount":1,"ms":5000,"adaptive":false,"dpr":2,"raw":"raw/chrome-2/results.json","image":"raw/chrome-2/C-gl6-0.png","layers":[[3840,2160,"webgl2"]],"constructorMs":{"n":1,"min":39.19999980926514,"median":39.19999980926514,"max":39.19999980926514},"renderMs":{"n":1,"min":151.90000009536743,"median":151.90000009536743,"max":151.90000009536743},"paintMs":{"n":1,"min":152.5,"median":152.5,"max":152.5},"hitMs":{"n":1,"min":177,"median":177,"max":177},"time":{"median":{"n":1,"min":16.699999999999818,"median":16.699999999999818,"max":16.699999999999818},"p95":{"n":1,"min":49.900000000000546,"median":49.900000000000546,"max":49.900000000000546},"max":{"n":1,"min":50.100000000000364,"median":50.100000000000364,"max":50.100000000000364}},"api":{"median":{"n":1,"min":0.20000028610229492,"median":0.20000028610229492,"max":0.20000028610229492},"p95":{"n":1,"min":0.3000001907348633,"median":0.3000001907348633,"max":0.3000001907348633},"max":{"n":1,"min":0.40000009536743164,"median":0.40000009536743164,"max":0.40000009536743164}},"next":{"median":{"n":1,"min":21.399999618530273,"median":21.399999618530273,"max":21.399999618530273},"p95":{"n":1,"min":43.10000038146973,"median":43.10000038146973,"max":43.10000038146973},"max":{"n":1,"min":51.19999980926514,"median":51.19999980926514,"max":51.19999980926514}},"totalSamples":220,"samples":{"n":1,"min":220,"median":220,"max":220},"heapMiB":{"n":1,"min":45,"median":45,"max":45},"heapDeltaMiB":{"n":1,"min":39,"median":39,"max":39},"stats":{"renderedEdges":{"n":1,"min":60000,"median":60000,"max":60000},"renderedSegments":{"n":1,"min":60000,"median":60000,"max":60000},"labels":{"n":1,"min":300,"median":300,"max":300},"labelCandidates":{"n":1,"min":300,"median":300,"max":300},"droppedSprites":{"n":1,"min":0,"median":0,"max":0},"drawCalls":{"n":1,"min":4,"median":4,"max":4},"bufferBytes":{"n":1,"min":6094400,"median":6094400,"max":6094400},"textureBytes":{"n":1,"min":9043968,"median":9043968,"max":9043968},"uploadedBytes":{"n":1,"min":96,"median":96,"max":96},"frameMs":{"n":1,"min":0,"median":0,"max":0},"fullBuilds":{"n":1,"min":1,"median":1,"max":1},"partialUpdates":{"n":1,"min":288,"median":288,"max":288}},"windows":[{"frameP95":49.900000000000546,"apiP95":0.3000001907348633,"nextP95":43.10000038146973,"samples":220}],"starts":[{"paint":152.5,"hit":177}]},{"id":"D","engine":"gl6","name":"GL6","source":"chrome-2","pageCount":1,"windowCount":1,"ms":5000,"adaptive":false,"dpr":2,"raw":"raw/chrome-2/results.json","image":"raw/chrome-2/D-gl6-0.png","layers":[[3840,2160,"webgl2"]],"constructorMs":{"n":1,"min":20.600000381469727,"median":20.600000381469727,"max":20.600000381469727},"renderMs":{"n":1,"min":96.90000009536743,"median":96.90000009536743,"max":96.90000009536743},"paintMs":{"n":1,"min":97.5,"median":97.5,"max":97.5},"hitMs":{"n":1,"min":121,"median":121,"max":121},"time":{"median":{"n":1,"min":16.699999999999818,"median":16.699999999999818,"max":16.699999999999818},"p95":{"n":1,"min":16.700000000000273,"median":16.700000000000273,"max":16.700000000000273},"max":{"n":1,"min":16.799999999999272,"median":16.799999999999272,"max":16.799999999999272}},"api":{"median":{"n":1,"min":0.5,"median":0.5,"max":0.5},"p95":{"n":1,"min":0.6000003814697266,"median":0.6000003814697266,"max":0.6000003814697266},"max":{"n":1,"min":0.6999998092651367,"median":0.6999998092651367,"max":0.6999998092651367}},"next":{"median":{"n":1,"min":16.699999809265137,"median":16.699999809265137,"max":16.699999809265137},"p95":{"n":1,"min":18,"median":18,"max":18},"max":{"n":1,"min":18.199999809265137,"median":18.199999809265137,"max":18.199999809265137}},"totalSamples":50,"samples":{"n":1,"min":50,"median":50,"max":50},"heapMiB":{"n":1,"min":30,"median":30,"max":30},"heapDeltaMiB":{"n":1,"min":24,"median":24,"max":24},"stats":{"renderedEdges":{"n":1,"min":30000,"median":30000,"max":30000},"renderedSegments":{"n":1,"min":30000,"median":30000,"max":30000},"labels":{"n":1,"min":300,"median":300,"max":300},"labelCandidates":{"n":1,"min":300,"median":300,"max":300},"droppedSprites":{"n":1,"min":0,"median":0,"max":0},"drawCalls":{"n":1,"min":3,"median":3,"max":3},"bufferBytes":{"n":1,"min":3054400,"median":3054400,"max":3054400},"textureBytes":{"n":1,"min":4521984,"median":4521984,"max":4521984},"uploadedBytes":{"n":1,"min":6400,"median":6400,"max":6400},"frameMs":{"n":1,"min":0.3000001907348633,"median":0.3000001907348633,"max":0.3000001907348633},"fullBuilds":{"n":1,"min":1,"median":1,"max":1},"partialUpdates":{"n":1,"min":65,"median":65,"max":65}},"windows":[{"frameP95":16.700000000000273,"apiP95":0.6000003814697266,"nextP95":18,"samples":50}],"starts":[{"paint":97.5,"hit":121}]}]},{"source":"firefox-1","browser":"162.0","gpu":{"renderer":"ANGLE (Apple, ANGLE Metal Renderer: Apple M1), or similar","texture":8192,"dpr":1},"results":[{"id":"A","engine":"gl6","name":"GL6","source":"firefox-1","pageCount":1,"windowCount":1,"ms":5000,"adaptive":false,"dpr":1,"raw":"raw/firefox-1/results.json","image":"raw/firefox-1/A-gl6-0.png","layers":[[1920,1080,"webgl2"]],"constructorMs":{"n":1,"min":5,"median":5,"max":5},"renderMs":{"n":1,"min":81,"median":81,"max":81},"paintMs":{"n":1,"min":96,"median":96,"max":96},"hitMs":{"n":1,"min":133,"median":133,"max":133},"time":{"median":{"n":1,"min":16.659999999999854,"median":16.659999999999854,"max":16.659999999999854},"p95":{"n":1,"min":16.68000000000029,"median":16.68000000000029,"max":16.68000000000029},"max":{"n":1,"min":17.520000000000437,"median":17.520000000000437,"max":17.520000000000437}},"api":{"median":{"n":1,"min":0,"median":0,"max":0},"p95":{"n":1,"min":1,"median":1,"max":1},"max":{"n":1,"min":2,"median":2,"max":2}},"next":{"median":{"n":1,"min":17,"median":17,"max":17},"p95":{"n":1,"min":22,"median":22,"max":22},"max":{"n":1,"min":25,"median":25,"max":25}},"totalSamples":300,"samples":{"n":1,"min":300,"median":300,"max":300},"heapMiB":null,"heapDeltaMiB":null,"stats":{"renderedEdges":{"n":1,"min":3000,"median":3000,"max":3000},"renderedSegments":{"n":1,"min":12993,"median":12993,"max":12993},"labels":{"n":1,"min":200,"median":200,"max":200},"labelCandidates":{"n":1,"min":200,"median":200,"max":200},"droppedSprites":{"n":1,"min":0,"median":0,"max":0},"drawCalls":{"n":1,"min":3,"median":3,"max":3},"bufferBytes":{"n":1,"min":1117840,"median":1117840,"max":1117840},"textureBytes":{"n":1,"min":4227072,"median":4227072,"max":4227072},"uploadedBytes":{"n":1,"min":0,"median":0,"max":0},"frameMs":{"n":1,"min":0,"median":0,"max":0},"fullBuilds":{"n":1,"min":1,"median":1,"max":1},"partialUpdates":{"n":1,"min":0,"median":0,"max":0}},"windows":[{"frameP95":16.68000000000029,"apiP95":1,"nextP95":22,"samples":300}],"starts":[{"paint":96,"hit":133}]},{"id":"B","engine":"gl6","name":"GL6","source":"firefox-1","pageCount":1,"windowCount":1,"ms":5000,"adaptive":false,"dpr":1,"raw":"raw/firefox-1/results.json","image":"raw/firefox-1/B-gl6-0.png","layers":[[1920,1080,"webgl2"]],"constructorMs":{"n":1,"min":31,"median":31,"max":31},"renderMs":{"n":1,"min":100,"median":100,"max":100},"paintMs":{"n":1,"min":104,"median":104,"max":104},"hitMs":{"n":1,"min":131,"median":131,"max":131},"time":{"median":{"n":1,"min":16.659999999999854,"median":16.659999999999854,"max":16.659999999999854},"p95":{"n":1,"min":16.699999999999818,"median":16.699999999999818,"max":16.699999999999818},"max":{"n":1,"min":17.31999999999971,"median":17.31999999999971,"max":17.31999999999971}},"api":{"median":{"n":1,"min":0,"median":0,"max":0},"p95":{"n":1,"min":1,"median":1,"max":1},"max":{"n":1,"min":1,"median":1,"max":1}},"next":{"median":{"n":1,"min":17,"median":17,"max":17},"p95":{"n":1,"min":24,"median":24,"max":24},"max":{"n":1,"min":26,"median":26,"max":26}},"totalSamples":300,"samples":{"n":1,"min":300,"median":300,"max":300},"heapMiB":null,"heapDeltaMiB":null,"stats":{"renderedEdges":{"n":1,"min":30000,"median":30000,"max":30000},"renderedSegments":{"n":1,"min":30000,"median":30000,"max":30000},"labels":{"n":1,"min":300,"median":300,"max":300},"labelCandidates":{"n":1,"min":300,"median":300,"max":300},"droppedSprites":{"n":1,"min":0,"median":0,"max":0},"drawCalls":{"n":1,"min":3,"median":3,"max":3},"bufferBytes":{"n":1,"min":3054400,"median":3054400,"max":3054400},"textureBytes":{"n":1,"min":4521984,"median":4521984,"max":4521984},"uploadedBytes":{"n":1,"min":0,"median":0,"max":0},"frameMs":{"n":1,"min":0,"median":0,"max":0},"fullBuilds":{"n":1,"min":1,"median":1,"max":1},"partialUpdates":{"n":1,"min":0,"median":0,"max":0}},"windows":[{"frameP95":16.699999999999818,"apiP95":1,"nextP95":24,"samples":300}],"starts":[{"paint":104,"hit":131}]},{"id":"C","engine":"gl6","name":"GL6","source":"firefox-1","pageCount":1,"windowCount":1,"ms":5000,"adaptive":false,"dpr":1,"raw":"raw/firefox-1/results.json","image":"raw/firefox-1/C-gl6-0.png","layers":[[1920,1080,"webgl2"]],"constructorMs":{"n":1,"min":62,"median":62,"max":62},"renderMs":{"n":1,"min":165,"median":165,"max":165},"paintMs":{"n":1,"min":170,"median":170,"max":170},"hitMs":{"n":1,"min":191,"median":191,"max":191},"time":{"median":{"n":1,"min":16.659999999999854,"median":16.659999999999854,"max":16.659999999999854},"p95":{"n":1,"min":16.68000000000029,"median":16.68000000000029,"max":16.68000000000029},"max":{"n":1,"min":17.460000000000036,"median":17.460000000000036,"max":17.460000000000036}},"api":{"median":{"n":1,"min":0,"median":0,"max":0},"p95":{"n":1,"min":1,"median":1,"max":1},"max":{"n":1,"min":3,"median":3,"max":3}},"next":{"median":{"n":1,"min":17,"median":17,"max":17},"p95":{"n":1,"min":23,"median":23,"max":23},"max":{"n":1,"min":26,"median":26,"max":26}},"totalSamples":300,"samples":{"n":1,"min":300,"median":300,"max":300},"heapMiB":null,"heapDeltaMiB":null,"stats":{"renderedEdges":{"n":1,"min":60000,"median":60000,"max":60000},"renderedSegments":{"n":1,"min":60000,"median":60000,"max":60000},"labels":{"n":1,"min":300,"median":300,"max":300},"labelCandidates":{"n":1,"min":300,"median":300,"max":300},"droppedSprites":{"n":1,"min":0,"median":0,"max":0},"drawCalls":{"n":1,"min":4,"median":4,"max":4},"bufferBytes":{"n":1,"min":6094400,"median":6094400,"max":6094400},"textureBytes":{"n":1,"min":9043968,"median":9043968,"max":9043968},"uploadedBytes":{"n":1,"min":96,"median":96,"max":96},"frameMs":{"n":1,"min":1,"median":1,"max":1},"fullBuilds":{"n":1,"min":1,"median":1,"max":1},"partialUpdates":{"n":1,"min":391,"median":391,"max":391}},"windows":[{"frameP95":16.68000000000029,"apiP95":1,"nextP95":23,"samples":300}],"starts":[{"paint":170,"hit":191}]},{"id":"D","engine":"gl6","name":"GL6","source":"firefox-1","pageCount":1,"windowCount":1,"ms":5000,"adaptive":false,"dpr":1,"raw":"raw/firefox-1/results.json","image":"raw/firefox-1/D-gl6-0.png","layers":[[1920,1080,"webgl2"]],"constructorMs":{"n":1,"min":30,"median":30,"max":30},"renderMs":{"n":1,"min":97,"median":97,"max":97},"paintMs":{"n":1,"min":101,"median":101,"max":101},"hitMs":{"n":1,"min":126,"median":126,"max":126},"time":{"median":{"n":1,"min":16.659999999999854,"median":16.659999999999854,"max":16.659999999999854},"p95":{"n":1,"min":16.659999999999854,"median":16.659999999999854,"max":16.659999999999854},"max":{"n":1,"min":16.659999999999854,"median":16.659999999999854,"max":16.659999999999854}},"api":{"median":{"n":1,"min":1,"median":1,"max":1},"p95":{"n":1,"min":2,"median":2,"max":2},"max":{"n":1,"min":2,"median":2,"max":2}},"next":{"median":{"n":1,"min":17,"median":17,"max":17},"p95":{"n":1,"min":22,"median":22,"max":22},"max":{"n":1,"min":23,"median":23,"max":23}},"totalSamples":50,"samples":{"n":1,"min":50,"median":50,"max":50},"heapMiB":null,"heapDeltaMiB":null,"stats":{"renderedEdges":{"n":1,"min":30000,"median":30000,"max":30000},"renderedSegments":{"n":1,"min":30000,"median":30000,"max":30000},"labels":{"n":1,"min":300,"median":300,"max":300},"labelCandidates":{"n":1,"min":300,"median":300,"max":300},"droppedSprites":{"n":1,"min":0,"median":0,"max":0},"drawCalls":{"n":1,"min":3,"median":3,"max":3},"bufferBytes":{"n":1,"min":3054400,"median":3054400,"max":3054400},"textureBytes":{"n":1,"min":4521984,"median":4521984,"max":4521984},"uploadedBytes":{"n":1,"min":6400,"median":6400,"max":6400},"frameMs":{"n":1,"min":1,"median":1,"max":1},"fullBuilds":{"n":1,"min":1,"median":1,"max":1},"partialUpdates":{"n":1,"min":65,"median":65,"max":65}},"windows":[{"frameP95":16.659999999999854,"apiP95":2,"nextP95":22,"samples":50}],"starts":[{"paint":101,"hit":126}]}]},{"source":"webkit-2","browser":"27.2","gpu":{"renderer":"Apple GPU","texture":16384,"dpr":2},"results":[{"id":"A","engine":"gl6","name":"GL6","source":"webkit-2","pageCount":1,"windowCount":1,"ms":5000,"adaptive":false,"dpr":2,"raw":"raw/webkit-2/results.json","image":"raw/webkit-2/A-gl6-0.png","layers":[[3840,2160,"webgl2"]],"constructorMs":{"n":1,"min":2,"median":2,"max":2},"renderMs":{"n":1,"min":59,"median":59,"max":59},"paintMs":{"n":1,"min":83,"median":83,"max":83},"hitMs":{"n":1,"min":328,"median":328,"max":328},"time":{"median":{"n":1,"min":13,"median":13,"max":13},"p95":{"n":1,"min":15,"median":15,"max":15},"max":{"n":1,"min":19,"median":19,"max":19}},"api":{"median":{"n":1,"min":0,"median":0,"max":0},"p95":{"n":1,"min":1,"median":1,"max":1},"max":{"n":1,"min":1,"median":1,"max":1}},"next":{"median":{"n":1,"min":13,"median":13,"max":13},"p95":{"n":1,"min":15,"median":15,"max":15},"max":{"n":1,"min":19,"median":19,"max":19}},"totalSamples":375,"samples":{"n":1,"min":375,"median":375,"max":375},"heapMiB":null,"heapDeltaMiB":null,"stats":{"renderedEdges":{"n":1,"min":3000,"median":3000,"max":3000},"renderedSegments":{"n":1,"min":12993,"median":12993,"max":12993},"labels":{"n":1,"min":200,"median":200,"max":200},"labelCandidates":{"n":1,"min":200,"median":200,"max":200},"droppedSprites":{"n":1,"min":0,"median":0,"max":0},"drawCalls":{"n":1,"min":3,"median":3,"max":3},"bufferBytes":{"n":1,"min":1117840,"median":1117840,"max":1117840},"textureBytes":{"n":1,"min":4227072,"median":4227072,"max":4227072},"uploadedBytes":{"n":1,"min":0,"median":0,"max":0},"frameMs":{"n":1,"min":0,"median":0,"max":0},"fullBuilds":{"n":1,"min":1,"median":1,"max":1},"partialUpdates":{"n":1,"min":0,"median":0,"max":0}},"windows":[{"frameP95":15,"apiP95":1,"nextP95":15,"samples":375}],"starts":[{"paint":83,"hit":328}]},{"id":"B","engine":"gl6","name":"GL6","source":"webkit-2","pageCount":1,"windowCount":1,"ms":5000,"adaptive":false,"dpr":2,"raw":"raw/webkit-2/results.json","image":"raw/webkit-2/B-gl6-0.png","layers":[[3840,2160,"webgl2"]],"constructorMs":{"n":1,"min":13,"median":13,"max":13},"renderMs":{"n":1,"min":82,"median":82,"max":82},"paintMs":{"n":1,"min":107,"median":107,"max":107},"hitMs":{"n":1,"min":122,"median":122,"max":122},"time":{"median":{"n":1,"min":20,"median":20,"max":20},"p95":{"n":1,"min":36,"median":36,"max":36},"max":{"n":1,"min":47,"median":47,"max":47}},"api":{"median":{"n":1,"min":0,"median":0,"max":0},"p95":{"n":1,"min":1,"median":1,"max":1},"max":{"n":1,"min":1,"median":1,"max":1}},"next":{"median":{"n":1,"min":20,"median":20,"max":20},"p95":{"n":1,"min":36,"median":36,"max":36},"max":{"n":1,"min":47,"median":47,"max":47}},"totalSamples":247,"samples":{"n":1,"min":247,"median":247,"max":247},"heapMiB":null,"heapDeltaMiB":null,"stats":{"renderedEdges":{"n":1,"min":30000,"median":30000,"max":30000},"renderedSegments":{"n":1,"min":30000,"median":30000,"max":30000},"labels":{"n":1,"min":300,"median":300,"max":300},"labelCandidates":{"n":1,"min":300,"median":300,"max":300},"droppedSprites":{"n":1,"min":0,"median":0,"max":0},"drawCalls":{"n":1,"min":3,"median":3,"max":3},"bufferBytes":{"n":1,"min":3054400,"median":3054400,"max":3054400},"textureBytes":{"n":1,"min":4521984,"median":4521984,"max":4521984},"uploadedBytes":{"n":1,"min":0,"median":0,"max":0},"frameMs":{"n":1,"min":0,"median":0,"max":0},"fullBuilds":{"n":1,"min":1,"median":1,"max":1},"partialUpdates":{"n":1,"min":0,"median":0,"max":0}},"windows":[{"frameP95":36,"apiP95":1,"nextP95":36,"samples":247}],"starts":[{"paint":107,"hit":122}]},{"id":"C","engine":"gl6","name":"GL6","source":"webkit-2","pageCount":1,"windowCount":1,"ms":5000,"adaptive":false,"dpr":2,"raw":"raw/webkit-2/results.json","image":"raw/webkit-2/C-gl6-0.png","layers":[[3840,2160,"webgl2"]],"constructorMs":{"n":1,"min":31,"median":31,"max":31},"renderMs":{"n":1,"min":137,"median":137,"max":137},"paintMs":{"n":1,"min":175,"median":175,"max":175},"hitMs":{"n":1,"min":396,"median":396,"max":396},"time":{"median":{"n":1,"min":22,"median":22,"max":22},"p95":{"n":1,"min":40,"median":40,"max":40},"max":{"n":1,"min":48,"median":48,"max":48}},"api":{"median":{"n":1,"min":0,"median":0,"max":0},"p95":{"n":1,"min":1,"median":1,"max":1},"max":{"n":1,"min":1,"median":1,"max":1}},"next":{"median":{"n":1,"min":22,"median":22,"max":22},"p95":{"n":1,"min":40,"median":40,"max":40},"max":{"n":1,"min":48,"median":48,"max":48}},"totalSamples":226,"samples":{"n":1,"min":226,"median":226,"max":226},"heapMiB":null,"heapDeltaMiB":null,"stats":{"renderedEdges":{"n":1,"min":60000,"median":60000,"max":60000},"renderedSegments":{"n":1,"min":60000,"median":60000,"max":60000},"labels":{"n":1,"min":300,"median":300,"max":300},"labelCandidates":{"n":1,"min":300,"median":300,"max":300},"droppedSprites":{"n":1,"min":0,"median":0,"max":0},"drawCalls":{"n":1,"min":4,"median":4,"max":4},"bufferBytes":{"n":1,"min":6094400,"median":6094400,"max":6094400},"textureBytes":{"n":1,"min":9043968,"median":9043968,"max":9043968},"uploadedBytes":{"n":1,"min":96,"median":96,"max":96},"frameMs":{"n":1,"min":0,"median":0,"max":0},"fullBuilds":{"n":1,"min":1,"median":1,"max":1},"partialUpdates":{"n":1,"min":289,"median":289,"max":289}},"windows":[{"frameP95":40,"apiP95":1,"nextP95":40,"samples":226}],"starts":[{"paint":175,"hit":396}]},{"id":"D","engine":"gl6","name":"GL6","source":"webkit-2","pageCount":1,"windowCount":1,"ms":5000,"adaptive":false,"dpr":2,"raw":"raw/webkit-2/results.json","image":"raw/webkit-2/D-gl6-0.png","layers":[[3840,2160,"webgl2"]],"constructorMs":{"n":1,"min":11,"median":11,"max":11},"renderMs":{"n":1,"min":78,"median":78,"max":78},"paintMs":{"n":1,"min":102,"median":102,"max":102},"hitMs":{"n":1,"min":152,"median":152,"max":152},"time":{"median":{"n":1,"min":20,"median":20,"max":20},"p95":{"n":1,"min":23,"median":23,"max":23},"max":{"n":1,"min":24,"median":24,"max":24}},"api":{"median":{"n":1,"min":1,"median":1,"max":1},"p95":{"n":1,"min":1,"median":1,"max":1},"max":{"n":1,"min":1,"median":1,"max":1}},"next":{"median":{"n":1,"min":20,"median":20,"max":20},"p95":{"n":1,"min":23,"median":23,"max":23},"max":{"n":1,"min":24,"median":24,"max":24}},"totalSamples":50,"samples":{"n":1,"min":50,"median":50,"max":50},"heapMiB":null,"heapDeltaMiB":null,"stats":{"renderedEdges":{"n":1,"min":30000,"median":30000,"max":30000},"renderedSegments":{"n":1,"min":30000,"median":30000,"max":30000},"labels":{"n":1,"min":300,"median":300,"max":300},"labelCandidates":{"n":1,"min":300,"median":300,"max":300},"droppedSprites":{"n":1,"min":0,"median":0,"max":0},"drawCalls":{"n":1,"min":3,"median":3,"max":3},"bufferBytes":{"n":1,"min":3054400,"median":3054400,"max":3054400},"textureBytes":{"n":1,"min":4521984,"median":4521984,"max":4521984},"uploadedBytes":{"n":1,"min":6400,"median":6400,"max":6400},"frameMs":{"n":1,"min":0,"median":0,"max":0},"fullBuilds":{"n":1,"min":1,"median":1,"max":1},"partialUpdates":{"n":1,"min":65,"median":65,"max":65}},"windows":[{"frameP95":23,"apiP95":1,"nextP95":23,"samples":50}],"starts":[{"paint":102,"hit":152}]}]}],"feedback":[{"type":"hover","moves":500,"bad":0,"first":{"n":5,"min":19.300000190734863,"median":19.800000190734863,"max":20.09999990463257},"second":{"n":5,"min":32.80000019073486,"median":33.60000038146973,"max":34},"cpu":{"n":5,"min":3.5999999046325684,"median":3.799999713897705,"max":3.9000000953674316}},{"type":"dim","moves":500,"bad":0,"first":{"n":5,"min":20.100000381469727,"median":20.300000190734863,"max":21.40000009536743},"second":{"n":5,"min":32.80000019073486,"median":33.799999713897705,"max":34.299999713897705},"cpu":{"n":5,"min":4,"median":4.399999618530273,"max":4.400000095367432}},{"type":"drag","x":20,"y":530.9999983651297,"wrong":0,"links":10000,"clicked":["n0"],"stats":{"drawCalls":4,"uploadedBytes":96,"bufferBytes":6094400,"textureBytes":9043968,"renderedEdges":60000,"renderedSegments":60000,"sceneMs":0,"atlasMs":0,"submitMs":0.09999990463256836,"overlayMs":0,"droppedSprites":0,"domMounted":0,"domTotal":0,"frameMs":0.09999990463256836,"renderedFrames":56,"nodes":20000,"edges":60000,"combos":0,"labels":300,"labelCandidates":300,"fullBuilds":2,"partialUpdates":54},"rgb":[229,55,71],"valid":true}],"lifecycle":{"cycles":20,"delta":524028,"externalDelta":5517,"remaining":0},"layouts":{"size":127,"cancellation":{"ms":0.6999998092651367,"position":[-7,81]},"runs":5,"total":95,"worker":95,"finite":95,"comboOverlap":{"n":5,"min":0,"median":0,"max":0},"outside":{"n":5,"min":0,"median":0,"max":0},"results":[{"type":"grid","first":{"n":5,"min":22.40000009536743,"median":23,"max":26.200000286102295},"total":{"n":5,"min":22.40000009536743,"median":23,"max":26.200000286102295},"movement":{"n":5,"min":601.1707328205524,"median":601.1707328205524,"max":601.1707328205524},"distinct":127,"overlap":0,"ticks":{"n":5,"min":0,"median":0,"max":0},"longTasks":0},{"type":"circular","first":{"n":5,"min":21.90000009536743,"median":22.300000190734863,"max":24.5},"total":{"n":5,"min":21.90000009536743,"median":22.300000190734863,"max":24.5},"movement":{"n":5,"min":885.0262660763505,"median":885.0262660763505,"max":885.0262660763505},"distinct":127,"overlap":0,"ticks":{"n":5,"min":0,"median":0,"max":0},"longTasks":0},{"type":"concentric","first":{"n":5,"min":22.200000286102295,"median":23.399999618530273,"max":23.800000190734863},"total":{"n":5,"min":22.200000286102295,"median":23.399999618530273,"max":23.800000190734863},"movement":{"n":5,"min":619.5718907845916,"median":619.5718907845916,"max":619.5718907845916},"distinct":127,"overlap":0,"ticks":{"n":5,"min":0,"median":0,"max":0},"longTasks":0},{"type":"force","first":{"n":5,"min":23.40000009536743,"median":24.09999990463257,"max":25},"total":{"n":5,"min":52.30000019073486,"median":52.80000019073486,"max":53.60000038146973},"movement":{"n":5,"min":312.47379136177364,"median":312.47379136177364,"max":312.47379136177364},"distinct":127,"overlap":0,"ticks":{"n":5,"min":1,"median":1,"max":1},"longTasks":0},{"type":"dagre","first":{"n":5,"min":41.59999990463257,"median":42.10000038146973,"max":43.30000019073486},"total":{"n":5,"min":41.59999990463257,"median":42.10000038146973,"max":43.30000019073486},"movement":{"n":5,"min":846.9143994525068,"median":846.9143994525068,"max":846.9143994525068},"distinct":127,"overlap":0,"ticks":{"n":5,"min":0,"median":0,"max":0},"longTasks":0},{"type":"compact-box","first":{"n":5,"min":22.199999809265137,"median":23.199999809265137,"max":25.40000009536743},"total":{"n":5,"min":22.199999809265137,"median":23.199999809265137,"max":25.40000009536743},"movement":{"n":5,"min":895.5579266580136,"median":895.5579266580136,"max":895.5579266580136},"distinct":127,"overlap":0,"ticks":{"n":5,"min":0,"median":0,"max":0},"longTasks":0},{"type":"random","first":{"n":5,"min":20.800000190734863,"median":21.199999809265137,"max":22.40000009536743},"total":{"n":5,"min":20.800000190734863,"median":21.199999809265137,"max":22.40000009536743},"movement":{"n":5,"min":714.191354092169,"median":714.191354092169,"max":714.191354092169},"distinct":127,"overlap":0,"ticks":{"n":5,"min":0,"median":0,"max":0},"longTasks":0},{"type":"radial","first":{"n":5,"min":124.80000019073486,"median":131.09999990463257,"max":140.80000019073486},"total":{"n":5,"min":124.80000019073486,"median":131.09999990463257,"max":140.80000019073486},"movement":{"n":5,"min":694.0087711027894,"median":694.0087711027894,"max":694.0087711027894},"distinct":127,"overlap":0,"ticks":{"n":5,"min":0,"median":0,"max":0},"longTasks":0},{"type":"antv-dagre","first":{"n":5,"min":32.90000009536743,"median":33.19999980926514,"max":35},"total":{"n":5,"min":32.90000009536743,"median":33.19999980926514,"max":35},"movement":{"n":5,"min":1802.790059879408,"median":1802.790059879408,"max":1802.790059879408},"distinct":127,"overlap":0,"ticks":{"n":5,"min":0,"median":0,"max":0},"longTasks":0},{"type":"d3-force","first":{"n":5,"min":28.09999990463257,"median":28.5,"max":29.40000009536743},"total":{"n":5,"min":50.80000019073486,"median":51.89999961853027,"max":52.30000019073486},"movement":{"n":5,"min":429.3991353032027,"median":429.3991353032027,"max":429.3991353032027},"distinct":127,"overlap":0,"ticks":{"n":5,"min":1,"median":1,"max":1},"longTasks":0},{"type":"force-atlas2","first":{"n":5,"min":22.300000190734863,"median":23,"max":25.699999809265137},"total":{"n":5,"min":52.5,"median":53,"max":56.5},"movement":{"n":5,"min":276.97575294725317,"median":276.97575294725317,"max":276.97575294725317},"distinct":127,"overlap":0,"ticks":{"n":5,"min":1,"median":1,"max":1},"longTasks":0},{"type":"combo-combined","first":{"n":5,"min":22.800000190734863,"median":23,"max":23.40000009536743},"total":{"n":5,"min":22.800000190734863,"median":23,"max":23.40000009536743},"movement":{"n":5,"min":616.1128884424145,"median":616.1128884424145,"max":616.1128884424145},"distinct":127,"overlap":0,"ticks":{"n":5,"min":0,"median":0,"max":0},"longTasks":0},{"type":"dendrogram","first":{"n":5,"min":21.799999713897705,"median":22.699999809265137,"max":23.40000009536743},"total":{"n":5,"min":21.799999713897705,"median":22.699999809265137,"max":23.40000009536743},"movement":{"n":5,"min":732.4267881501877,"median":732.4267881501877,"max":732.4267881501877},"distinct":127,"overlap":0,"ticks":{"n":5,"min":0,"median":0,"max":0},"longTasks":0},{"type":"indented","first":{"n":5,"min":21.5,"median":22.100000381469727,"max":22.799999713897705},"total":{"n":5,"min":21.5,"median":22.100000381469727,"max":22.799999713897705},"movement":{"n":5,"min":1556.181223379848,"median":1556.181223379848,"max":1556.181223379848},"distinct":127,"overlap":0,"ticks":{"n":5,"min":0,"median":0,"max":0},"longTasks":0},{"type":"mindmap","first":{"n":5,"min":21.699999809265137,"median":22.40000009536743,"max":23.100000381469727},"total":{"n":5,"min":21.699999809265137,"median":22.40000009536743,"max":23.100000381469727},"movement":{"n":5,"min":895.5579266580136,"median":895.5579266580136,"max":895.5579266580136},"distinct":127,"overlap":0,"ticks":{"n":5,"min":0,"median":0,"max":0},"longTasks":0},{"type":"fruchterman","first":{"n":5,"min":20.699999809265137,"median":21.699999809265137,"max":22},"total":{"n":5,"min":31.90000009536743,"median":32.59999990463257,"max":33.80000019073486},"movement":{"n":5,"min":89.99247306281569,"median":89.99247306281569,"max":89.99247306281569},"distinct":127,"overlap":0,"ticks":{"n":5,"min":1,"median":1,"max":1},"longTasks":0},{"type":"mds","first":{"n":5,"min":63.30000019073486,"median":74.09999990463257,"max":81.09999990463257},"total":{"n":5,"min":63.30000019073486,"median":74.09999990463257,"max":81.09999990463257},"movement":{"n":5,"min":593.4198458514963,"median":593.4198458514963,"max":593.4198458514963},"distinct":127,"overlap":0,"ticks":{"n":5,"min":0,"median":0,"max":0},"longTasks":0},{"type":"fishbone","first":{"n":5,"min":20.59999990463257,"median":21.199999809265137,"max":21.700000286102295},"total":{"n":5,"min":20.59999990463257,"median":21.199999809265137,"max":21.700000286102295},"movement":{"n":5,"min":1046.0158807188584,"median":1046.0158807188584,"max":1046.0158807188584},"distinct":127,"overlap":0,"ticks":{"n":5,"min":0,"median":0,"max":0},"longTasks":0},{"type":"snake","first":{"n":5,"min":21.59999990463257,"median":21.699999809265137,"max":22},"total":{"n":5,"min":21.59999990463257,"median":21.699999809265137,"max":22},"movement":{"n":5,"min":493.8218302181466,"median":493.8218302181466,"max":493.8218302181466},"distinct":127,"overlap":0,"ticks":{"n":5,"min":0,"median":0,"max":0},"longTasks":0}]},"presentation":[{"mode":"changes","requested":600,"dataLoss":false,"inputs":600,"display":{"samples":600,"median":9.606,"p95":15.686,"max":32.926},"capture":{"samples":600,"median":17.588,"p95":27.463,"max":38.859}},{"mode":"pointer","requested":600,"dataLoss":false,"inputs":600,"display":{"samples":600,"median":11.338,"p95":19.209,"max":30.16899951171875},"capture":{"samples":600,"median":18.255,"p95":28.923,"max":38.725}}],"phases":[{"name":"A","initial":{"drawCalls":3,"uploadedBytes":5344912,"bufferBytes":1117840,"textureBytes":4227072,"renderedEdges":3000,"renderedSegments":12993,"sceneMs":11,"atlasMs":15.400000095367432,"submitMs":5.199999809265137,"overlayMs":0.09999990463256836,"droppedSprites":0,"domMounted":0,"domTotal":0,"frameMs":31.699999809265137,"renderedFrames":1,"nodes":1000,"edges":3000,"combos":0,"labels":200,"labelCandidates":200,"fullBuilds":1,"partialUpdates":0},"passes":962,"operations":481,"layouts":0,"summary":{"sceneMs":{"min":0,"median":0,"p95":0,"max":0.10000038146972656},"atlasMs":{"min":0,"median":0,"p95":0.09999990463256836,"max":0.10000038146972656},"submitMs":{"min":0,"median":0,"p95":0.10000038146972656,"max":0.20000028610229492},"overlayMs":{"min":0,"median":0,"p95":0,"max":0.10000038146972656},"frameMs":{"min":0,"median":0,"p95":0.10000038146972656,"max":0.20000028610229492},"drawCalls":{"min":3,"median":3,"p95":3,"max":3},"uploadedBytes":{"min":0,"median":0,"p95":0,"max":0},"bufferBytes":{"min":1117840,"median":1117840,"p95":1117840,"max":1117840},"textureBytes":{"min":4227072,"median":4227072,"p95":4227072,"max":4227072},"nodes":{"min":1000,"median":1000,"p95":1000,"max":1000},"renderedEdges":{"min":3000,"median":3000,"p95":3000,"max":3000},"renderedSegments":{"min":12993,"median":12993,"p95":12993,"max":12993},"labelCandidates":{"min":200,"median":200,"p95":200,"max":200},"labels":{"min":200,"median":200,"p95":200,"max":200},"droppedSprites":{"min":0,"median":0,"p95":0,"max":0},"fullBuilds":{"min":1,"median":1,"p95":1,"max":1}}},{"name":"B","initial":{"drawCalls":3,"uploadedBytes":7576384,"bufferBytes":3054400,"textureBytes":4521984,"renderedEdges":30000,"renderedSegments":30000,"sceneMs":48.69999980926514,"atlasMs":17,"submitMs":5.600000381469727,"overlayMs":0.2999997138977051,"droppedSprites":0,"domMounted":0,"domTotal":0,"frameMs":71.59999990463257,"renderedFrames":1,"nodes":10000,"edges":30000,"combos":0,"labels":300,"labelCandidates":300,"fullBuilds":1,"partialUpdates":0},"passes":962,"operations":481,"layouts":0,"summary":{"sceneMs":{"min":0,"median":0,"p95":0,"max":0.10000038146972656},"atlasMs":{"min":0,"median":0,"p95":0.09999990463256836,"max":0.19999980926513672},"submitMs":{"min":0,"median":0,"p95":0.10000038146972656,"max":0.20000028610229492},"overlayMs":{"min":0,"median":0,"p95":0,"max":0.10000038146972656},"frameMs":{"min":0,"median":0,"p95":0.10000038146972656,"max":0.20000028610229492},"drawCalls":{"min":3,"median":3,"p95":3,"max":3},"uploadedBytes":{"min":0,"median":0,"p95":0,"max":0},"bufferBytes":{"min":3054400,"median":3054400,"p95":3054400,"max":3054400},"textureBytes":{"min":4521984,"median":4521984,"p95":4521984,"max":4521984},"nodes":{"min":10000,"median":10000,"p95":10000,"max":10000},"renderedEdges":{"min":30000,"median":30000,"p95":30000,"max":30000},"renderedSegments":{"min":30000,"median":30000,"p95":30000,"max":30000},"labelCandidates":{"min":300,"median":300,"p95":300,"max":300},"labels":{"min":300,"median":300,"p95":300,"max":300},"droppedSprites":{"min":0,"median":0,"p95":0,"max":0},"fullBuilds":{"min":1,"median":1,"p95":1,"max":1}}},{"name":"C","initial":{"drawCalls":4,"uploadedBytes":15138368,"bufferBytes":6094400,"textureBytes":9043968,"renderedEdges":60000,"renderedSegments":60000,"sceneMs":99.40000009536743,"atlasMs":20.40000009536743,"submitMs":7.300000190734863,"overlayMs":0.19999980926513672,"droppedSprites":0,"domMounted":0,"domTotal":0,"frameMs":127.30000019073486,"renderedFrames":1,"nodes":20000,"edges":60000,"combos":0,"labels":300,"labelCandidates":300,"fullBuilds":1,"partialUpdates":0},"passes":481,"operations":481,"layouts":0,"summary":{"sceneMs":{"min":0,"median":0,"p95":0.10000038146972656,"max":0.20000028610229492},"atlasMs":{"min":0,"median":0,"p95":0.09999990463256836,"max":0.10000038146972656},"submitMs":{"min":0,"median":0.09999990463256836,"p95":0.19999980926513672,"max":0.2999997138977051},"overlayMs":{"min":0,"median":0,"p95":0.09999990463256836,"max":0.10000038146972656},"frameMs":{"min":0,"median":0.09999990463256836,"p95":0.2999997138977051,"max":0.40000009536743164},"drawCalls":{"min":4,"median":4,"p95":4,"max":4},"uploadedBytes":{"min":96,"median":96,"p95":96,"max":96},"bufferBytes":{"min":6094400,"median":6094400,"p95":6094400,"max":6094400},"textureBytes":{"min":9043968,"median":9043968,"p95":9043968,"max":9043968},"nodes":{"min":20000,"median":20000,"p95":20000,"max":20000},"renderedEdges":{"min":60000,"median":60000,"p95":60000,"max":60000},"renderedSegments":{"min":60000,"median":60000,"p95":60000,"max":60000},"labelCandidates":{"min":300,"median":300,"p95":300,"max":300},"labels":{"min":300,"median":300,"p95":300,"max":300},"droppedSprites":{"min":0,"median":0,"p95":0,"max":0},"fullBuilds":{"min":1,"median":1,"p95":1,"max":1}}},{"name":"D","initial":{"drawCalls":3,"uploadedBytes":7576384,"bufferBytes":3054400,"textureBytes":4521984,"renderedEdges":30000,"renderedSegments":30000,"sceneMs":57.200000286102295,"atlasMs":17.299999713897705,"submitMs":6,"overlayMs":0,"droppedSprites":0,"domMounted":0,"domTotal":0,"frameMs":80.5,"renderedFrames":1,"nodes":10000,"edges":30000,"combos":0,"labels":300,"labelCandidates":300,"fullBuilds":1,"partialUpdates":0},"passes":80,"operations":80,"layouts":0,"summary":{"sceneMs":{"min":0,"median":0.19999980926513672,"p95":0.3000001907348633,"max":0.3000001907348633},"atlasMs":{"min":0,"median":0,"p95":0.10000038146972656,"max":0.10000038146972656},"submitMs":{"min":0,"median":0.09999990463256836,"p95":0.19999980926513672,"max":0.20000028610229492},"overlayMs":{"min":0,"median":0,"p95":0.09999990463256836,"max":0.10000038146972656},"frameMs":{"min":0,"median":0.2999997138977051,"p95":0.40000009536743164,"max":0.5},"drawCalls":{"min":3,"median":3,"p95":3,"max":3},"uploadedBytes":{"min":6400,"median":6400,"p95":6400,"max":6400},"bufferBytes":{"min":3054400,"median":3054400,"p95":3054400,"max":3054400},"textureBytes":{"min":4521984,"median":4521984,"p95":4521984,"max":4521984},"nodes":{"min":10000,"median":10000,"p95":10000,"max":10000},"renderedEdges":{"min":30000,"median":30000,"p95":30000,"max":30000},"renderedSegments":{"min":30000,"median":30000,"p95":30000,"max":30000},"labelCandidates":{"min":300,"median":300,"p95":300,"max":300},"labels":{"min":300,"median":300,"p95":300,"max":300},"droppedSprites":{"min":0,"median":0,"p95":0,"max":0},"fullBuilds":{"min":1,"median":1,"p95":1,"max":1}}},{"name":"E","initial":{"drawCalls":3,"uploadedBytes":37807008,"bufferBytes":30401440,"textureBytes":7405568,"renderedEdges":300000,"renderedSegments":300000,"sceneMs":528.5,"atlasMs":17.800000190734863,"submitMs":21.59999990463257,"overlayMs":0.09999990463256836,"droppedSprites":0,"domMounted":0,"domTotal":0,"frameMs":568,"renderedFrames":1,"nodes":100000,"edges":300000,"combos":0,"labels":30,"labelCandidates":30,"fullBuilds":1,"partialUpdates":0},"passes":130,"operations":65,"layouts":0,"summary":{"sceneMs":{"min":0,"median":0,"p95":0,"max":0.09999990463256836},"atlasMs":{"min":0,"median":0,"p95":0.09999990463256836,"max":0.10000038146972656},"submitMs":{"min":0,"median":0,"p95":0.10000038146972656,"max":0.20000028610229492},"overlayMs":{"min":0,"median":0,"p95":0.09999990463256836,"max":0.10000038146972656},"frameMs":{"min":0,"median":0,"p95":0.10000038146972656,"max":0.20000028610229492},"drawCalls":{"min":3,"median":3,"p95":3,"max":3},"uploadedBytes":{"min":0,"median":0,"p95":0,"max":0},"bufferBytes":{"min":30401440,"median":30401440,"p95":30401440,"max":30401440},"textureBytes":{"min":7405568,"median":7405568,"p95":7405568,"max":7405568},"nodes":{"min":100000,"median":100000,"p95":100000,"max":100000},"renderedEdges":{"min":300000,"median":300000,"p95":300000,"max":300000},"renderedSegments":{"min":300000,"median":300000,"p95":300000,"max":300000},"labelCandidates":{"min":30,"median":30,"p95":30,"max":30},"labels":{"min":30,"median":30,"p95":30,"max":30},"droppedSprites":{"min":0,"median":0,"p95":0,"max":0},"fullBuilds":{"min":1,"median":1,"p95":1,"max":1}}}],"viewport":{"runs":5,"ms":30000,"matched":10,"samples":[{"name":"B","mode":"paired","method":"zoomTo + translateTo","renders":2,"operations":1801,"p95":[16.700000000000728,16.700000000004366,16.799999999999272,16.700000000004366,16.700000000000728],"median":16.700000000004366,"worst":16.799999999999272,"image":"raw/viewport/B-paired-0.png"},{"name":"B","mode":"combined","method":"setViewport","renders":1,"operations":1801,"p95":[16.700000000004366,16.700000000000728,16.799999999995634,16.799999999999272,16.700000000004366],"median":16.700000000004366,"worst":16.799999999999272,"image":"raw/viewport/B-combined-0.png"},{"name":"E","mode":"paired","method":"zoomTo + translateTo","renders":2,"operations":412,"p95":[149.90000000000146,133.40000000000146,150,150,150],"median":150,"worst":150,"image":"raw/viewport/E-paired-0.png"},{"name":"E","mode":"combined","method":"setViewport","renders":1,"operations":928,"p95":[66.60000000000582,66.59999999999945,66.69999999999709,66.60000000000218,66.60000000000582],"median":66.60000000000582,"worst":66.69999999999709,"image":"raw/viewport/E-combined-0.png"}]},"checks":[{"id":"A","description":"首次命中最慢一轮","value":87,"limit":1000,"unit":"ms","passed":true},{"id":"A","description":"多页帧间隔 P95 最差一轮","value":16.799999999999272,"limit":20,"unit":"ms","passed":true},{"id":"B","description":"首次命中最慢一轮","value":148,"limit":2000,"unit":"ms","passed":true},{"id":"B","description":"单页帧间隔 P95 最差一轮","value":16.70000000001164,"limit":25,"unit":"ms","passed":true},{"id":"B","description":"多页帧间隔 P95 最差一轮","value":16.799999999999272,"limit":25,"unit":"ms","passed":true},{"id":"B","description":"悬停至颜色变化的截图 P95","value":28.923,"limit":50,"unit":"ms","passed":true},{"id":"B","description":"未匹配颜色的输入占比","value":0,"limit":5,"unit":"%","passed":true},{"id":"C","description":"单页帧间隔 P95 最差一轮","value":16.79999999998836,"limit":33,"unit":"ms","passed":true},{"id":"C","description":"多页帧间隔 P95 最差一轮","value":16.700000000000728,"limit":33,"unit":"ms","passed":true},{"id":"C","description":"松开后端点错误数","value":0,"limit":0,"unit":"条","passed":true},{"id":"D","description":"批量写入至颜色变化的截图 P95","value":27.463,"limit":50,"unit":"ms","passed":true},{"id":"D","description":"未匹配颜色的输入占比","value":0,"limit":5,"unit":"%","passed":true},{"id":"D","description":"单页最少一轮未完成的批次","value":0,"limit":0,"unit":"批","passed":true},{"id":"D","description":"多页最少一轮未完成的批次","value":0,"limit":0,"unit":"批","passed":true},{"id":"D","description":"更新期间额外布局","value":0,"limit":0,"unit":"次","passed":true},{"id":"F","description":"20 轮销毁后未释放的监测项","value":0,"limit":0,"unit":"项","passed":true}]}</script>
+  <script>(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const report = JSON.parse($('data').textContent);
+  const env = report.environment;
+  const num = (v, precision = 1) =>
+    Number.isFinite(v)
+      ? v.toLocaleString('en-US', { minimumFractionDigits: precision, maximumFractionDigits: precision })
+      : '—';
+  const count = (n) => num(n, 0);
+  const colors = { gl6: '#087e68', canvas: '#506fa9', webgl: '#c67243' };
+  const cell = (text, kind) => {
+    const el = document.createElement('td');
+    el.textContent = text;
+    if (kind) el.className = kind;
+    return el;
+  };
+  const link = (text, url) => {
+    const el = document.createElement('a');
+    el.href = url;
+    el.target = '_blank';
+    el.rel = 'noopener';
+    el.textContent = text;
+    return el;
+  };
+  const row = (id, cells) => {
+    const tr = document.createElement('tr');
+    for (const item of cells) tr.append(item instanceof HTMLElement ? item : cell(item));
+    $(id).append(tr);
+  };
+  const btn = (caption, selected, click) => {
+    const b = document.createElement('button');
+    b.setAttribute('aria-pressed', String(selected));
+    b.type = 'button';
+    b.textContent = caption;
+    b.onclick = click;
+    return b;
+  };
+  const entry = (id) => report.cases.find((s) => s.id === id);
+  let current = entry('B')?.results.length ? entry('B') : entry('A'),
+    independent = false,
+    metric = 'primary';
+  const updateMetric = () => current.id.startsWith('D');
+  const capacity = () => current.id === 'E';
+  const duration = (r) => r.ms / 1000;
+  function metricMap() {
+    return {
+      primary: {
+        title: updateMetric() ? '提交至下帧 P95' : '帧间隔 P95',
+        unit: 'ms',
+        get: (r) => (updateMetric() ? r.next : r.time).p95,
+      },
+      hit: { title: '首次命中', unit: 'ms', get: (r) => r.hitMs, places: 0 },
+      samples: {
+        title: updateMetric() ? '完成批数' : '操作数',
+        unit: updateMetric() ? '批' : '次',
+        get: (r) => r.samples,
+        places: 0,
+      },
+      memory: { title: 'JS 堆', unit: 'MiB', get: (r) => r.heapMiB, places: 0 },
+    };
+  }
+  function menu() {
+    const menu = $('scenes');
+    menu.replaceChildren();
+    for (const scene of report.cases) {
+      if (!scene.results.length && !scene.independent.length) continue;
+      if (scene.id === 'B1') {
+        const tag = document.createElement('h3');
+        tag.textContent = '小样本复测';
+        menu.append(tag);
+      }
+      const b = btn('', current === scene, () => {
+        current = scene;
+        metric = 'primary';
+        independent = !current.results.length;
+        render();
+        if (window.scrollY > $('overview').offsetTop) window.scrollTo(0, $('overview').offsetTop);
+      });
+      const letter = document.createElement('span'),
+        title = document.createElement('span'),
+        subtitle = document.createElement('small');
+      letter.className = 'letter';
+      letter.textContent = scene.id;
+      title.textContent = scene.title.split(' ·')[0];
+      subtitle.textContent = count(scene.nodes) + ' / ' + count(scene.edges);
+      title.append(subtitle);
+      b.append(letter, title);
+      menu.append(b);
+    }
+  }
+  function showImages(group) {
+    $('picture-title').textContent = current.id + ' · ' + (capacity() ? '固定画质和导航预览' : '首屏截图');
+    const gallery = $('gallery');
+    const picture = (src, title, note) => {
+      const img = new Image();
+      img.src = src;
+      img.alt = current.title + ' · ' + title;
+      const a = link(title, src);
+      const hint = document.createElement('small');
+      hint.textContent = note;
+      a.prepend(img);
+      a.append(hint);
+      gallery.append(a);
+    };
+    gallery.replaceChildren();
+    if (capacity() && current.adaptive) {
+      const preview = current.adaptive;
+      const fixed = current.results[0];
+      picture(fixed.image, '固定画质', count(fixed.stats.renderedEdges.median) + ' 条边');
+      picture(preview.moving, '导航预览 · 运动中', count(preview.stats.renderedEdges.median) + ' 条边');
+      picture(preview.settled, '导航预览 · 停止后', count(preview.restored.renderedEdges) + ' 条边');
+      $('image-caption').textContent =
+        '10 万节点导航预览的帧间隔 P95 为 ' +
+        num(preview.time.p95.median) +
+        ' ms。此模式在相机运动时隐藏边与普通标签，停止后恢复。上方容量图只包含固定画质测试。';
+    } else {
+      for (const r of group) {
+        const q = r.imageStats;
+        picture(
+          r.image,
+          r.name,
+          q ? '节点色块 ' + count(q.centers) + ' · 文字区域 ' + count(q.darkWindows) : '查看原始图片',
+        );
+      }
+      $('image-caption').textContent =
+        '截图保留原始分辨率。按坐标核对节点颜色和文字区域的深色笔画，重叠元素会影响计数。曲线、角标和抗锯齿存在实现差异。';
+    }
+  }
+  function chart() {
+    const metrics = metricMap();
+    const setting = metrics[metric],
+      places = setting.places ?? 1;
+    const rows = capacity() ? report.capacity : independent ? current.independent : current.results;
+    const title = (r) => (capacity() ? count(r.nodes) + ' 节点' : r.name);
+    const map = (v) => ($('log').checked ? Math.log10(1 + v) : v);
+    const max = Math.max(...rows.map((r) => map(setting.get(r)?.median ?? 0)), 0.001);
+    $('metrics').replaceChildren(
+      ...Object.entries(metrics).map(([key, info]) =>
+        btn(info.title, key === metric, () => {
+          metric = key;
+          chart();
+        }),
+      ),
+    );
+    $('chart').replaceChildren();
+    for (const r of rows) {
+      const value = setting.get(r)?.median;
+      const line = document.createElement('div'),
+        label = document.createElement('b'),
+        track = document.createElement('div'),
+        bar = document.createElement('i'),
+        text = document.createElement('span'),
+        unit = document.createElement('small');
+      line.className = 'series';
+      label.textContent = title(r);
+      track.className = 'track';
+      bar.style.width = (map(value ?? 0) * 100) / max + '%';
+      bar.style.setProperty('--paint', colors[r.engine]);
+      track.append(bar);
+      text.className = 'value';
+      text.textContent = num(value, places) + ' ';
+      unit.textContent = setting.unit;
+      text.append(unit);
+      line.append(label, track, text);
+      $('chart').append(line);
+    }
+    const varies = capacity() ? '容量组采用不同测试时长。操作次数只在相同时长内可比。' : '';
+    const intro =
+      metric === 'primary'
+        ? '按窗口取 P95，再取各轮中位数。'
+        : metric === 'hit'
+          ? '从页面准备数据到鼠标移动首次命中目标。'
+          : metric === 'memory'
+            ? '测量窗口结束时记录的页面 JS 堆总量，不含显存。'
+            : '每个窗口实际完成的操作次数中位数。';
+    const sparse =
+      metric === 'primary'
+        ? rows
+            .filter((r) => r.samples.min < 20)
+            .map((r) => r.name + ' 最少每轮 ' + count(r.samples.min) + ' 次')
+        : [];
+    const warning = sparse.length ? sparse.join('，') + '。少于 20 次时，P95 等于该轮最大值。' : '';
+    const measured = rows.find((r) => r.wall);
+    const elapsed =
+      measured && (metric === 'primary' || metric === 'samples')
+        ? 'G6 WebGL 五轮含预热共用 ' + num(measured.wall.elapsedMs / 1000) + ' 秒，超时的操作计入次数。'
+        : '';
+    $('note').textContent =
+      intro +
+      elapsed +
+      warning +
+      varies +
+      ($('log').checked ? '条长使用 log₁₀(1 + 数值)，右侧为原始单位。' : '条长按实际数值线性缩放。');
+    const head = document.createElement('tr');
+    const samplesTitle =
+      metric === 'hit'
+        ? '各页首次命中 / ms'
+        : metric === 'samples'
+          ? '各轮次数'
+          : metric === 'memory'
+            ? '堆范围 / MiB'
+            : '各轮 P95 / ms';
+    for (const text of [
+      capacity() ? '规模' : '实现',
+      '目标窗口',
+      samplesTitle,
+      metric === 'samples' ? '最少' : '最大',
+      '数据',
+    ]) {
+      const th = document.createElement('th');
+      th.textContent = text;
+      head.append(th);
+    }
+    $('rawhead').replaceChildren(head);
+    $('rawbody').replaceChildren();
+    for (const r of rows) {
+      const series =
+        metric === 'primary'
+          ? r.windows.map((w) => (updateMetric() ? w.nextP95 : w.frameP95))
+          : metric === 'hit'
+            ? r.starts.map((w) => w.hit)
+            : metric === 'samples'
+              ? r.windows.map((w) => w.samples)
+              : [r.heapMiB?.min, r.heapMiB?.max];
+      const stat = setting.get(r);
+      const last = cell('');
+      last.append(link('JSON ↗', r.raw));
+      row('rawbody', [
+        title(r),
+        r.windowCount + ' × ' + duration(r) + ' s',
+        cell(series.map((v) => num(v, places)).join('  /  '), 'numeric'),
+        cell(num(metric === 'samples' ? stat?.min : stat?.max, places), 'numeric'),
+        last,
+      ]);
+    }
+  }
+  function render() {
+    menu();
+    $('title').textContent = current.title;
+    $('kind').textContent = current.id + '   /   ' + (capacity() ? 'GL6 容量探索' : '固定画质');
+    $('stats').replaceChildren();
+    for (const [tag, v] of [
+      ['节点', current.nodes],
+      ['边', current.edges],
+      ['中文标签', current.labels],
+    ]) {
+      const p = document.createElement('span'),
+        b = document.createElement('b');
+      b.textContent = count(v);
+      p.append(b, tag);
+      $('stats').append(p);
+    }
+    $('trials').replaceChildren();
+    if (current.independent.length && current.results.length) {
+      for (const [ind, label] of [
+        [false, '同页重测'],
+        [true, '独立页面'],
+      ]) {
+        $('trials').append(
+          btn(label, independent === ind, () => {
+            independent = ind;
+            render();
+          }),
+        );
+      }
+    }
+    const group = independent ? current.independent : current.results;
+    const method = capacity()
+      ? '各档只绘制 30 个焦点标签，使用相同的简单线条。'
+      : group[0]?.pageCount === 1
+        ? '每种实现初始化一次，在同一个页面测量五个窗口。首屏只有一个样本。'
+        : '每轮新建页面。同一浏览器进程可能保留缓存。';
+    $('caption').textContent = current.action + '。' + method + '每个窗口预热 1.5 秒。';
+    if (report.viewport && (current.id === 'B' || capacity())) {
+      const jump = document.createElement('a');
+      jump.href = '#viewport';
+      jump.textContent = '查看 GL6 合并绘制对照 ↓';
+      $('caption').append(' ', jump);
+    }
+    chart();
+    showImages(group);
+  }
+  if (report.missing.length) {
+    document.title = 'GL6 · 阶段性测量';
+    const notice = document.createElement('p');
+    notice.className = 'draft';
+    notice.textContent = '阶段性结果，尚未计入的测试组为 ' + report.missing.join('、') + '。';
+    $('env').after(notice);
+  }
+  $('version').textContent = 'v' + report.version;
+  const versions = document.createElement('b');
+  versions.textContent =
+    'GL6 ' + report.version + '   /   G6 ' + report.g6 + '   /   G-WebGL ' + report.gWebgl;
+  $('env').append(versions);
+  for (const text of [
+    env.cpu + ' · ' + count(env.ram / 1073741824) + ' GiB',
+    'Chrome ' + env.browser,
+    '1920 × 1080 · DPR 1',
+  ]) {
+    const tag = document.createElement('span');
+    tag.textContent = text;
+    $('env').append(tag);
+  }
+  $('log').onchange = chart;
+  const traceNames = { pointer: '悬停 / 移开', changes: '连续更新', isolated: '间隔更新' };
+  const probes = [
+    ...(report.presentation || []).map((t) => ['GL6', t]),
+    ...entry('D').results.map((r) => [r.name, r.probe]),
+  ];
+  for (const [engine, t] of probes) {
+    if (!t) continue;
+    row('tracebody', [
+      traceNames[t.mode],
+      engine,
+      t.capture.samples + ' / ' + t.inputs,
+      num(t.capture.p95, 2) + ' ms',
+      t.display.samples + ' / ' + t.inputs,
+      t.display.samples ? num(t.display.p95, 2) + ' ms' : '—',
+    ]);
+  }
+  if (report.viewport) {
+    const { samples, runs, ms, matched } = report.viewport;
+    $('viewport').hidden = false;
+    $('viewport-source').href = 'raw/viewport/results.json';
+    $('viewport-note').textContent =
+      'B 和 E 各开 ' +
+      runs +
+      ' 个页面，每页交替安排两种调用方式的先后顺序，各测 ' +
+      ms / 1000 +
+      ' 秒。保留所有边和标签，' +
+      matched +
+      ' 对定点截图的 SHA-256 一致。';
+    for (const item of samples) {
+      const shot = cell('');
+      shot.append(link('截图 ↗', item.image));
+      row('viewport-body', [
+        item.name + ' · ' + count(entry(item.name).nodes) + ' 节点',
+        item.method,
+        item.renders + ' 次',
+        count(item.operations),
+        num(item.median) + ' ms',
+        num(item.worst) + ' ms',
+        shot,
+      ]);
+    }
+  }
+  $('check-title').textContent =
+    '预设验收门槛 · ' + report.checks.filter((r) => r.passed).length + ' / ' + report.checks.length + ' 通过';
+  for (const r of report.checks) {
+    row('checkbody', [
+      r.id,
+      r.description,
+      num(r.value, r.unit === 'ms' || r.unit === '%' ? 2 : 0) + ' ' + r.unit,
+      '≤ ' + r.limit + ' ' + r.unit,
+      cell(r.passed ? '通过' : '复查', r.passed ? 'good' : 'review'),
+    ]);
+  }
+  for (const [name, directory] of [
+    ['布局测试', 'layouts'],
+    ['资源释放', 'lifecycle'],
+    ['鼠标交互', 'feedback'],
+    ['绘制阶段', 'phases'],
+  ]) {
+    if (!report.missing.includes(directory))
+      $('resources').append(link(name + ' ↗', 'raw/' + directory + '/results.json'));
+  }
+  render();
+})();
+</script>
+ </body>
+</html>

@@ -1,0 +1,391 @@
+{
+  "engine": "158.0.8127.109",
+  "date": "2026-12-14T05:41:29.606Z",
+  "cycles": [
+    {
+      "i": 1,
+      "objects": {
+        "Buffer": 0,
+        "Program": 0,
+        "Shader": 0,
+        "Texture": 0,
+        "VertexArray": 0,
+        "Worker": 0,
+        "ResizeObserver": 0,
+        "listeners": 0
+      },
+      "roots": 0,
+      "beforeDestroy": {
+        "bufferBytes": 308800,
+        "textureBytes": 4227072
+      }
+    },
+    {
+      "i": 2,
+      "objects": {
+        "Buffer": 0,
+        "Program": 0,
+        "Shader": 0,
+        "Texture": 0,
+        "VertexArray": 0,
+        "Worker": 0,
+        "ResizeObserver": 0,
+        "listeners": 0
+      },
+      "roots": 0,
+      "beforeDestroy": {
+        "bufferBytes": 308800,
+        "textureBytes": 4227072
+      }
+    },
+    {
+      "i": 3,
+      "objects": {
+        "Buffer": 0,
+        "Program": 0,
+        "Shader": 0,
+        "Texture": 0,
+        "VertexArray": 0,
+        "Worker": 0,
+        "ResizeObserver": 0,
+        "listeners": 0
+      },
+      "roots": 0,
+      "beforeDestroy": {
+        "bufferBytes": 308800,
+        "textureBytes": 4227072
+      }
+    },
+    {
+      "i": 4,
+      "objects": {
+        "Buffer": 0,
+        "Program": 0,
+        "Shader": 0,
+        "Texture": 0,
+        "VertexArray": 0,
+        "Worker": 0,
+        "ResizeObserver": 0,
+        "listeners": 0
+      },
+      "roots": 0,
+      "beforeDestroy": {
+        "bufferBytes": 308800,
+        "textureBytes": 4227072
+      }
+    },
+    {
+      "i": 5,
+      "objects": {
+        "Buffer": 0,
+        "Program": 0,
+        "Shader": 0,
+        "Texture": 0,
+        "VertexArray": 0,
+        "Worker": 0,
+        "ResizeObserver": 0,
+        "listeners": 0
+      },
+      "roots": 0,
+      "beforeDestroy": {
+        "bufferBytes": 308800,
+        "textureBytes": 4227072
+      },
+      "memory": {
+        "heap": 2332140,
+        "external": 1196064
+      }
+    },
+    {
+      "i": 6,
+      "objects": {
+        "Buffer": 0,
+        "Program": 0,
+        "Shader": 0,
+        "Texture": 0,
+        "VertexArray": 0,
+        "Worker": 0,
+        "ResizeObserver": 0,
+        "listeners": 0
+      },
+      "roots": 0,
+      "beforeDestroy": {
+        "bufferBytes": 308800,
+        "textureBytes": 4227072
+      }
+    },
+    {
+      "i": 7,
+      "objects": {
+        "Buffer": 0,
+        "Program": 0,
+        "Shader": 0,
+        "Texture": 0,
+        "VertexArray": 0,
+        "Worker": 0,
+        "ResizeObserver": 0,
+        "listeners": 0
+      },
+      "roots": 0,
+      "beforeDestroy": {
+        "bufferBytes": 308800,
+        "textureBytes": 4227072
+      }
+    },
+    {
+      "i": 8,
+      "objects": {
+        "Buffer": 0,
+        "Program": 0,
+        "Shader": 0,
+        "Texture": 0,
+        "VertexArray": 0,
+        "Worker": 0,
+        "ResizeObserver": 0,
+        "listeners": 0
+      },
+      "roots": 0,
+      "beforeDestroy": {
+        "bufferBytes": 308800,
+        "textureBytes": 4227072
+      }
+    },
+    {
+      "i": 9,
+      "objects": {
+        "Buffer": 0,
+        "Program": 0,
+        "Shader": 0,
+        "Texture": 0,
+        "VertexArray": 0,
+        "Worker": 0,
+        "ResizeObserver": 0,
+        "listeners": 0
+      },
+      "roots": 0,
+      "beforeDestroy": {
+        "bufferBytes": 308800,
+        "textureBytes": 4227072
+      }
+    },
+    {
+      "i": 10,
+      "objects": {
+        "Buffer": 0,
+        "Program": 0,
+        "Shader": 0,
+        "Texture": 0,
+        "VertexArray": 0,
+        "Worker": 0,
+        "ResizeObserver": 0,
+        "listeners": 0
+      },
+      "roots": 0,
+      "beforeDestroy": {
+        "bufferBytes": 308800,
+        "textureBytes": 4227072
+      },
+      "memory": {
+        "heap": 2434180,
+        "external": 1196064
+      }
+    },
+    {
+      "i": 11,
+      "objects": {
+        "Buffer": 0,
+        "Program": 0,
+        "Shader": 0,
+        "Texture": 0,
+        "VertexArray": 0,
+        "Worker": 0,
+        "ResizeObserver": 0,
+        "listeners": 0
+      },
+      "roots": 0,
+      "beforeDestroy": {
+        "bufferBytes": 308800,
+        "textureBytes": 4227072
+      }
+    },
+    {
+      "i": 12,
+      "objects": {
+        "Buffer": 0,
+        "Program": 0,
+        "Shader": 0,
+        "Texture": 0,
+        "VertexArray": 0,
+        "Worker": 0,
+        "ResizeObserver": 0,
+        "listeners": 0
+      },
+      "roots": 0,
+      "beforeDestroy": {
+        "bufferBytes": 308800,
+        "textureBytes": 4227072
+      }
+    },
+    {
+      "i": 13,
+      "objects": {
+        "Buffer": 0,
+        "Program": 0,
+        "Shader": 0,
+        "Texture": 0,
+        "VertexArray": 0,
+        "Worker": 0,
+        "ResizeObserver": 0,
+        "listeners": 0
+      },
+      "roots": 0,
+      "beforeDestroy": {
+        "bufferBytes": 308800,
+        "textureBytes": 4227072
+      }
+    },
+    {
+      "i": 14,
+      "objects": {
+        "Buffer": 0,
+        "Program": 0,
+        "Shader": 0,
+        "Texture": 0,
+        "VertexArray": 0,
+        "Worker": 0,
+        "ResizeObserver": 0,
+        "listeners": 0
+      },
+      "roots": 0,
+      "beforeDestroy": {
+        "bufferBytes": 308800,
+        "textureBytes": 4227072
+      }
+    },
+    {
+      "i": 15,
+      "objects": {
+        "Buffer": 0,
+        "Program": 0,
+        "Shader": 0,
+        "Texture": 0,
+        "VertexArray": 0,
+        "Worker": 0,
+        "ResizeObserver": 0,
+        "listeners": 0
+      },
+      "roots": 0,
+      "beforeDestroy": {
+        "bufferBytes": 308800,
+        "textureBytes": 4227072
+      },
+      "memory": {
+        "heap": 2639716,
+        "external": 1201581
+      }
+    },
+    {
+      "i": 16,
+      "objects": {
+        "Buffer": 0,
+        "Program": 0,
+        "Shader": 0,
+        "Texture": 0,
+        "VertexArray": 0,
+        "Worker": 0,
+        "ResizeObserver": 0,
+        "listeners": 0
+      },
+      "roots": 0,
+      "beforeDestroy": {
+        "bufferBytes": 308800,
+        "textureBytes": 4227072
+      }
+    },
+    {
+      "i": 17,
+      "objects": {
+        "Buffer": 0,
+        "Program": 0,
+        "Shader": 0,
+        "Texture": 0,
+        "VertexArray": 0,
+        "Worker": 0,
+        "ResizeObserver": 0,
+        "listeners": 0
+      },
+      "roots": 0,
+      "beforeDestroy": {
+        "bufferBytes": 308800,
+        "textureBytes": 4227072
+      }
+    },
+    {
+      "i": 18,
+      "objects": {
+        "Buffer": 0,
+        "Program": 0,
+        "Shader": 0,
+        "Texture": 0,
+        "VertexArray": 0,
+        "Worker": 0,
+        "ResizeObserver": 0,
+        "listeners": 0
+      },
+      "roots": 0,
+      "beforeDestroy": {
+        "bufferBytes": 308800,
+        "textureBytes": 4227072
+      }
+    },
+    {
+      "i": 19,
+      "objects": {
+        "Buffer": 0,
+        "Program": 0,
+        "Shader": 0,
+        "Texture": 0,
+        "VertexArray": 0,
+        "Worker": 0,
+        "ResizeObserver": 0,
+        "listeners": 0
+      },
+      "roots": 0,
+      "beforeDestroy": {
+        "bufferBytes": 308800,
+        "textureBytes": 4227072
+      }
+    },
+    {
+      "i": 20,
+      "objects": {
+        "Buffer": 0,
+        "Program": 0,
+        "Shader": 0,
+        "Texture": 0,
+        "VertexArray": 0,
+        "Worker": 0,
+        "ResizeObserver": 0,
+        "listeners": 0
+      },
+      "roots": 0,
+      "beforeDestroy": {
+        "bufferBytes": 308800,
+        "textureBytes": 4227072
+      },
+      "memory": {
+        "heap": 2645352,
+        "external": 1201581
+      }
+    }
+  ],
+  "errors": [],
+  "start": {
+    "heap": 2121324,
+    "external": 1196064
+  },
+  "end": {
+    "heap": 2645352,
+    "external": 1201581
+  }
+}

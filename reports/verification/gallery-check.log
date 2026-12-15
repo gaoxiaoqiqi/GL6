@@ -1,0 +1,5 @@
+
+> gl6@0.1.0 gallery:check
+> node scripts/gallery.mjs
+
+Verified G6 5.1.1 reference, 10 categories, 61 groups, 182 programs and 182 live screenshots. Gallery SHA-256 5f7f684ee75d2b68407784d88021a8d77b54f684f786dc51766d470c9ca9c2b7

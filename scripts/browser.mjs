@@ -1,0 +1,37 @@
+import { mkdirSync } from 'node:fs';
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+if (!process.env.PLAYWRIGHT_BROWSERS_PATH && existsSync('.temp/browsers'))
+  process.env.PLAYWRIGHT_BROWSERS_PATH = resolve('.temp/browsers');
+const playwright = await import('playwright');
+export async function launch(engine = process.env.BROWSER || 'chrome') {
+  const chrome = engine === 'chrome';
+  const type = chrome ? playwright.chromium : playwright[engine];
+  const opts = { headless: process.env.HEADED !== '1' };
+  if (chrome) opts.channel = 'chrome';
+  if (engine === 'firefox' && process.platform === 'darwin') {
+    // Keep Firefox's app-data as well as its test profile isolated from the user's home.
+    const home = resolve('.temp/playwright-firefox-home');
+    mkdirSync(home, { recursive: true });
+    opts.env = { ...process.env, CFFIXED_USER_HOME: home };
+  }
+  if (chrome || engine === 'chromium')
+    opts.args = [
+      '--enable-precise-memory-info',
+      '--disable-background-timer-throttling',
+      '--disable-renderer-backgrounding',
+    ];
+  return type.launch(opts);
+}
+export function gpuInfo() {
+  let gl = document.createElement('canvas').getContext('webgl2');
+  if (!gl) return null;
+  const ext = gl.getExtension('WEBGL_debug_renderer_info');
+  const info = {
+    renderer: gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER),
+    texture: gl.getParameter(gl.MAX_TEXTURE_SIZE),
+    dpr: devicePixelRatio,
+  };
+  gl.getExtension('WEBGL_lose_context')?.loseContext();
+  return info;
+}

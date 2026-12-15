@@ -1,0 +1,2013 @@
+{
+  "replays": 5,
+  "warmupMs": 1500,
+  "sampleTimeoutMs": 390000,
+  "date": "2026-12-13T09:06:28.630Z",
+  "platform": "darwin 27.2.0",
+  "cpu": "Apple M4",
+  "memory": 17179869184,
+  "ms": 60000,
+  "runs": 1,
+  "dpr": 1,
+  "adaptive": false,
+  "results": [
+    {
+      "case": "D",
+      "engine": "canvas",
+      "run": 0,
+      "errors": [],
+      "initial": {
+        "constructorMs": 108.40000009536743,
+        "renderMs": 2541.7000002861023,
+        "paintMs": 3185.4000000953674,
+        "heapDeltaMiB": 564,
+        "layers": [
+          [
+            1920,
+            1080,
+            "2d"
+          ],
+          [
+            1920,
+            1080,
+            "2d"
+          ],
+          [
+            1920,
+            1080,
+            "2d"
+          ],
+          [
+            1920,
+            1080,
+            "2d"
+          ]
+        ],
+        "probe": [
+          66.61764705882354,
+          56.486486486486484
+        ],
+        "labels": 300
+      },
+      "hit": {
+        "lastHit": "n0",
+        "overCount": 1
+      },
+      "hostMsToProbe": 3723,
+      "pixels": {
+        "width": 1920,
+        "height": 1080,
+        "ink": 1628076,
+        "red": 350,
+        "probeColor": [
+          229,
+          55,
+          71
+        ]
+      },
+      "valid": true,
+      "frame": {
+        "samples": 208,
+        "median": 283.3000000000029,
+        "p95": 333.2999999999993,
+        "max": 449.90000000000146
+      },
+      "api": {
+        "samples": 208,
+        "median": 34.5,
+        "p95": 44.30000019073486,
+        "max": 151.59999990463257
+      },
+      "toNextRAF": {
+        "samples": 208,
+        "median": 284.69999980926514,
+        "p95": 320.90000009536743,
+        "max": 462.2000002861023
+      },
+      "heapMiB": 573,
+      "endPosition": [
+        66.61764705882354,
+        56.486486486486484,
+        0
+      ],
+      "zoom": 1,
+      "offset": [
+        -0.00006103515625,
+        0
+      ],
+      "additionalWindows": [
+        {
+          "engine": "canvas",
+          "case": "D",
+          "frame": {
+            "samples": 207,
+            "median": 283.3000000000029,
+            "p95": 333.3000000000029,
+            "max": 466.6999999999971
+          },
+          "api": {
+            "samples": 207,
+            "median": 33.799999713897705,
+            "p95": 38.39999961853027,
+            "max": 52.90000009536743
+          },
+          "toNextRAF": {
+            "samples": 207,
+            "median": 284.5,
+            "p95": 319.80000019073486,
+            "max": 469.40000009536743
+          },
+          "heapMiB": 532,
+          "endPosition": [
+            66.61764705882354,
+            56.486486486486484,
+            0
+          ],
+          "zoom": 1,
+          "offset": [
+            -0.00006103515625,
+            0
+          ]
+        },
+        {
+          "engine": "canvas",
+          "case": "D",
+          "frame": {
+            "samples": 208,
+            "median": 283.30000000001746,
+            "p95": 333.29999999998836,
+            "max": 466.6000000000058
+          },
+          "api": {
+            "samples": 208,
+            "median": 33.59999990463257,
+            "p95": 39.80000019073486,
+            "max": 136.60000038146973
+          },
+          "toNextRAF": {
+            "samples": 208,
+            "median": 283.2999997138977,
+            "p95": 328.19999980926514,
+            "max": 464.6000003814697
+          },
+          "heapMiB": 498,
+          "endPosition": [
+            66.61764705882354,
+            56.486486486486484,
+            0
+          ],
+          "zoom": 1,
+          "offset": [
+            -0.00006103515625,
+            0
+          ]
+        },
+        {
+          "engine": "canvas",
+          "case": "D",
+          "frame": {
+            "samples": 205,
+            "median": 283.30000000001746,
+            "p95": 350,
+            "max": 516.6000000000058
+          },
+          "api": {
+            "samples": 205,
+            "median": 33.89999961853027,
+            "p95": 46.10000038146973,
+            "max": 83.7999997138977
+          },
+          "toNextRAF": {
+            "samples": 205,
+            "median": 283.59999990463257,
+            "p95": 352.30000019073486,
+            "max": 493.30000019073486
+          },
+          "heapMiB": 772,
+          "endPosition": [
+            66.61764705882354,
+            56.486486486486484,
+            0
+          ],
+          "zoom": 1,
+          "offset": [
+            -0.00006103515625,
+            0
+          ]
+        },
+        {
+          "engine": "canvas",
+          "case": "D",
+          "frame": {
+            "samples": 196,
+            "median": 283.4000000000233,
+            "p95": 416.6000000000349,
+            "max": 766.6000000000349
+          },
+          "api": {
+            "samples": 196,
+            "median": 34.10000038146973,
+            "p95": 45.59999990463257,
+            "max": 104.09999990463257
+          },
+          "toNextRAF": {
+            "samples": 196,
+            "median": 287.7999997138977,
+            "p95": 436.80000019073486,
+            "max": 783.9000000953674
+          },
+          "heapMiB": 598,
+          "endPosition": [
+            66.61764705882354,
+            56.486486486486484,
+            0
+          ],
+          "zoom": 1,
+          "offset": [
+            -0.00006103515625,
+            0
+          ]
+        }
+      ],
+      "batchProbe": {
+        "mode": "isolated",
+        "requested": 60,
+        "dataLoss": false,
+        "screenshots": 67,
+        "inputs": 60,
+        "capture": {
+          "samples": 60,
+          "median": 316.408,
+          "p95": 335.101,
+          "max": 384.628
+        },
+        "display": {
+          "samples": 2,
+          "median": 352.396,
+          "p95": 352.396,
+          "max": 352.396
+        },
+        "rows": [
+          {
+            "key": 6,
+            "dispatch": 0,
+            "frame": 19302,
+            "rgb": [
+              0,
+              239,
+              0
+            ],
+            "captureMs": 312.202
+          },
+          {
+            "key": 7,
+            "dispatch": 0,
+            "frame": 19326,
+            "rgb": [
+              229,
+              0,
+              0
+            ],
+            "captureMs": 322.752
+          },
+          {
+            "key": 8,
+            "dispatch": 0,
+            "frame": 19350,
+            "rgb": [
+              0,
+              239,
+              0
+            ],
+            "captureMs": 308.023
+          },
+          {
+            "key": 9,
+            "dispatch": 0,
+            "frame": 19374,
+            "rgb": [
+              229,
+              0,
+              0
+            ],
+            "captureMs": 319.805
+          },
+          {
+            "key": 10,
+            "dispatch": 0,
+            "frame": 19398,
+            "rgb": [
+              0,
+              239,
+              0
+            ],
+            "captureMs": 309.105
+          },
+          {
+            "key": 11,
+            "dispatch": 0,
+            "frame": 19423,
+            "rgb": [
+              229,
+              0,
+              0
+            ],
+            "captureMs": 331.606
+          },
+          {
+            "key": 12,
+            "dispatch": 0,
+            "frame": 19447,
+            "rgb": [
+              0,
+              239,
+              0
+            ],
+            "captureMs": 315.063
+          },
+          {
+            "key": 13,
+            "dispatch": 0,
+            "frame": 19471,
+            "rgb": [
+              229,
+              0,
+              0
+            ],
+            "captureMs": 307.797
+          },
+          {
+            "key": 14,
+            "dispatch": 0,
+            "frame": 19495,
+            "rgb": [
+              0,
+              239,
+              0
+            ],
+            "captureMs": 319.231
+          },
+          {
+            "key": 15,
+            "dispatch": 0,
+            "frame": 19519,
+            "rgb": [
+              229,
+              0,
+              0
+            ],
+            "captureMs": 307.949
+          },
+          {
+            "key": 16,
+            "dispatch": 0,
+            "frame": 19543,
+            "rgb": [
+              0,
+              239,
+              0
+            ],
+            "captureMs": 316.888
+          },
+          {
+            "key": 17,
+            "dispatch": 0,
+            "frame": 19567,
+            "rgb": [
+              229,
+              0,
+              0
+            ],
+            "captureMs": 319.253
+          },
+          {
+            "key": 18,
+            "dispatch": 0,
+            "frame": 19592,
+            "rgb": [
+              0,
+              239,
+              0
+            ],
+            "captureMs": 315.387
+          },
+          {
+            "key": 19,
+            "dispatch": 0,
+            "frame": 19617,
+            "rgb": [
+              229,
+              0,
+              0
+            ],
+            "captureMs": 335.101
+          },
+          {
+            "key": 20,
+            "dispatch": 0,
+            "frame": 19648,
+            "rgb": [
+              0,
+              239,
+              0
+            ],
+            "captureMs": 335.024
+          },
+          {
+            "key": 21,
+            "dispatch": 0,
+            "frame": 19673,
+            "rgb": [
+              229,
+              0,
+              0
+            ],
+            "captureMs": 313.532
+          },
+          {
+            "key": 22,
+            "dispatch": 0,
+            "frame": 19699,
+            "rgb": [
+              0,
+              239,
+              0
+            ],
+            "captureMs": 323.708
+          },
+          {
+            "key": 23,
+            "dispatch": 0,
+            "frame": 19724,
+            "rgb": [
+              229,
+              0,
+              0
+            ],
+            "captureMs": 305.524
+          },
+          {
+            "key": 24,
+            "dispatch": 0,
+            "frame": 19749,
+            "rgb": [
+              0,
+              239,
+              0
+            ],
+            "captureMs": 320.104
+          },
+          {
+            "key": 25,
+            "dispatch": 0,
+            "frame": 19775,
+            "rgb": [
+              229,
+              0,
+              0
+            ],
+            "captureMs": 312.342
+          },
+          {
+            "key": 26,
+            "dispatch": 0,
+            "frame": 19800,
+            "rgb": [
+              0,
+              239,
+              0
+            ],
+            "captureMs": 309.964
+          },
+          {
+            "key": 27,
+            "dispatch": 0,
+            "frame": 19824,
+            "rgb": [
+              229,
+              0,
+              0
+            ],
+            "captureMs": 311.587
+          },
+          {
+            "key": 28,
+            "dispatch": 0,
+            "frame": 19848,
+            "rgb": [
+              0,
+              239,
+              0
+            ],
+            "captureMs": 308.184
+          },
+          {
+            "key": 29,
+            "dispatch": 0,
+            "frame": 19873,
+            "rgb": [
+              229,
+              0,
+              0
+            ],
+            "captureMs": 327.124
+          },
+          {
+            "key": 30,
+            "dispatch": 0,
+            "frame": 19897,
+            "rgb": [
+              0,
+              239,
+              0
+            ],
+            "captureMs": 312.723
+          },
+          {
+            "key": 31,
+            "dispatch": 0,
+            "frame": 19922,
+            "rgb": [
+              229,
+              0,
+              0
+            ],
+            "captureMs": 319.563
+          },
+          {
+            "key": 32,
+            "dispatch": 0,
+            "frame": 19946,
+            "rgb": [
+              0,
+              239,
+              0
+            ],
+            "captureMs": 311.746
+          },
+          {
+            "key": 33,
+            "dispatch": 0,
+            "frame": 19970,
+            "rgb": [
+              229,
+              0,
+              0
+            ],
+            "captureMs": 321.568
+          },
+          {
+            "key": 34,
+            "dispatch": 0,
+            "frame": 19994,
+            "rgb": [
+              0,
+              239,
+              0
+            ],
+            "captureMs": 312.846
+          },
+          {
+            "key": 35,
+            "dispatch": 0,
+            "frame": 20018,
+            "rgb": [
+              229,
+              0,
+              0
+            ],
+            "captureMs": 308.025
+          },
+          {
+            "key": 36,
+            "dispatch": 0,
+            "frame": 20042,
+            "rgb": [
+              0,
+              239,
+              0
+            ],
+            "captureMs": 321.669
+          },
+          {
+            "key": 37,
+            "dispatch": 0,
+            "frame": 20066,
+            "rgb": [
+              229,
+              0,
+              0
+            ],
+            "captureMs": 307.789
+          },
+          {
+            "key": 38,
+            "dispatch": 0,
+            "frame": 20090,
+            "rgb": [
+              0,
+              239,
+              0
+            ],
+            "captureMs": 319.376
+          },
+          {
+            "key": 39,
+            "dispatch": 0,
+            "frame": 20114,
+            "rgb": [
+              229,
+              0,
+              0
+            ],
+            "captureMs": 308.678
+          },
+          {
+            "key": 40,
+            "dispatch": 0,
+            "frame": 20138,
+            "rgb": [
+              0,
+              239,
+              0
+            ],
+            "captureMs": 308.89
+          },
+          {
+            "key": 41,
+            "dispatch": 0,
+            "frame": 20162,
+            "rgb": [
+              229,
+              0,
+              0
+            ],
+            "captureMs": 317.579
+          },
+          {
+            "key": 42,
+            "dispatch": 0,
+            "frame": 20187,
+            "rgb": [
+              0,
+              239,
+              0
+            ],
+            "captureMs": 327.776
+          },
+          {
+            "key": 43,
+            "dispatch": 0,
+            "frame": 20211,
+            "rgb": [
+              229,
+              0,
+              0
+            ],
+            "captureMs": 318.108
+          },
+          {
+            "key": 44,
+            "dispatch": 0,
+            "frame": 20235,
+            "rgb": [
+              0,
+              239,
+              0
+            ],
+            "captureMs": 314.796
+          },
+          {
+            "key": 45,
+            "dispatch": 0,
+            "frame": 20262,
+            "rgb": [
+              229,
+              0,
+              0
+            ],
+            "captureMs": 346.921
+          },
+          {
+            "key": 46,
+            "dispatch": 0,
+            "frame": 20290,
+            "rgb": [
+              0,
+              239,
+              0
+            ],
+            "captureMs": 335.358,
+            "displayMs": 303.048
+          },
+          {
+            "key": 47,
+            "dispatch": 0,
+            "frame": 20314,
+            "rgb": [
+              229,
+              0,
+              0
+            ],
+            "captureMs": 320.468
+          },
+          {
+            "key": 48,
+            "dispatch": 0,
+            "frame": 20339,
+            "rgb": [
+              0,
+              239,
+              0
+            ],
+            "captureMs": 309.28
+          },
+          {
+            "key": 49,
+            "dispatch": 0,
+            "frame": 20363,
+            "rgb": [
+              229,
+              0,
+              0
+            ],
+            "captureMs": 325.85
+          },
+          {
+            "key": 50,
+            "dispatch": 0,
+            "frame": 20387,
+            "rgb": [
+              0,
+              239,
+              0
+            ],
+            "captureMs": 310.347
+          },
+          {
+            "key": 51,
+            "dispatch": 0,
+            "frame": 20412,
+            "rgb": [
+              229,
+              0,
+              0
+            ],
+            "captureMs": 323.602
+          },
+          {
+            "key": 52,
+            "dispatch": 0,
+            "frame": 20436,
+            "rgb": [
+              0,
+              239,
+              0
+            ],
+            "captureMs": 305.512
+          },
+          {
+            "key": 53,
+            "dispatch": 0,
+            "frame": 20461,
+            "rgb": [
+              229,
+              0,
+              0
+            ],
+            "captureMs": 332.264
+          },
+          {
+            "key": 54,
+            "dispatch": 0,
+            "frame": 20486,
+            "rgb": [
+              0,
+              239,
+              0
+            ],
+            "captureMs": 322.398
+          },
+          {
+            "key": 55,
+            "dispatch": 0,
+            "frame": 20515,
+            "rgb": [
+              229,
+              0,
+              0
+            ],
+            "captureMs": 384.628,
+            "displayMs": 352.396
+          },
+          {
+            "key": 56,
+            "dispatch": 0,
+            "frame": 20543,
+            "rgb": [
+              0,
+              239,
+              0
+            ],
+            "captureMs": 320.752
+          },
+          {
+            "key": 57,
+            "dispatch": 0,
+            "frame": 20568,
+            "rgb": [
+              229,
+              0,
+              0
+            ],
+            "captureMs": 308.274
+          },
+          {
+            "key": 58,
+            "dispatch": 0,
+            "frame": 20594,
+            "rgb": [
+              0,
+              239,
+              0
+            ],
+            "captureMs": 307.9
+          },
+          {
+            "key": 59,
+            "dispatch": 0,
+            "frame": 20619,
+            "rgb": [
+              229,
+              0,
+              0
+            ],
+            "captureMs": 312.849
+          },
+          {
+            "key": 60,
+            "dispatch": 0,
+            "frame": 20645,
+            "rgb": [
+              0,
+              239,
+              0
+            ],
+            "captureMs": 316.408
+          },
+          {
+            "key": 61,
+            "dispatch": 0,
+            "frame": 20670,
+            "rgb": [
+              229,
+              0,
+              0
+            ],
+            "captureMs": 319.983
+          },
+          {
+            "key": 62,
+            "dispatch": 0,
+            "frame": 20695,
+            "rgb": [
+              0,
+              239,
+              0
+            ],
+            "captureMs": 310.865
+          },
+          {
+            "key": 63,
+            "dispatch": 0,
+            "frame": 20719,
+            "rgb": [
+              229,
+              0,
+              0
+            ],
+            "captureMs": 323.275
+          },
+          {
+            "key": 64,
+            "dispatch": 0,
+            "frame": 20743,
+            "rgb": [
+              0,
+              239,
+              0
+            ],
+            "captureMs": 307.545
+          },
+          {
+            "key": 65,
+            "dispatch": 0,
+            "frame": 20767,
+            "rgb": [
+              229,
+              0,
+              0
+            ],
+            "captureMs": 311.377
+          }
+        ]
+      }
+    },
+    {
+      "case": "D",
+      "engine": "gl6",
+      "run": 0,
+      "errors": [],
+      "initial": {
+        "constructorMs": 22.90000009536743,
+        "renderMs": 126.7000002861023,
+        "paintMs": 127.90000009536743,
+        "heapDeltaMiB": 28,
+        "layers": [
+          [
+            1920,
+            1080,
+            "webgl2"
+          ]
+        ],
+        "probe": [
+          66.61764705882354,
+          56.486486486486484
+        ],
+        "labels": 300
+      },
+      "hit": {
+        "lastHit": "n0",
+        "overCount": 1,
+        "stats": {
+          "drawCalls": 3,
+          "uploadedBytes": 7576384,
+          "bufferBytes": 3054400,
+          "textureBytes": 4521984,
+          "renderedEdges": 30000,
+          "renderedSegments": 30000,
+          "sceneMs": 42,
+          "atlasMs": 31.5,
+          "submitMs": 3,
+          "overlayMs": 0.09999990463256836,
+          "droppedSprites": 0,
+          "domMounted": 0,
+          "domTotal": 0,
+          "frameMs": 76.59999990463257,
+          "renderedFrames": 1,
+          "nodes": 10000,
+          "edges": 30000,
+          "combos": 0,
+          "labels": 300,
+          "labelCandidates": 300,
+          "fullBuilds": 1,
+          "partialUpdates": 0
+        }
+      },
+      "hostMsToProbe": 147,
+      "pixels": {
+        "width": 1920,
+        "height": 1080,
+        "ink": 1629982,
+        "red": 346,
+        "probeColor": [
+          229,
+          55,
+          71
+        ]
+      },
+      "valid": true,
+      "frame": {
+        "samples": 600,
+        "median": 16.69999999999709,
+        "p95": 16.700000000004366,
+        "max": 16.80000000000291
+      },
+      "api": {
+        "samples": 600,
+        "median": 0.5,
+        "p95": 0.6999998092651367,
+        "max": 0.8000001907348633
+      },
+      "toNextRAF": {
+        "samples": 600,
+        "median": 16.700000286102295,
+        "p95": 18.300000190734863,
+        "max": 18.699999809265137
+      },
+      "heapMiB": 29,
+      "stats": {
+        "drawCalls": 3,
+        "uploadedBytes": 6400,
+        "bufferBytes": 3054400,
+        "textureBytes": 4521984,
+        "renderedEdges": 30000,
+        "renderedSegments": 30000,
+        "sceneMs": 0.09999990463256836,
+        "atlasMs": 0,
+        "submitMs": 0,
+        "overlayMs": 0,
+        "droppedSprites": 0,
+        "domMounted": 0,
+        "domTotal": 0,
+        "frameMs": 0.09999990463256836,
+        "renderedFrames": 616,
+        "nodes": 10000,
+        "edges": 30000,
+        "combos": 0,
+        "labels": 300,
+        "labelCandidates": 300,
+        "fullBuilds": 1,
+        "partialUpdates": 615
+      },
+      "endPosition": [
+        66.61764705882354,
+        56.486486486486484
+      ],
+      "zoom": 1,
+      "offset": [
+        0,
+        0
+      ],
+      "additionalWindows": [
+        {
+          "engine": "gl6",
+          "case": "D",
+          "frame": {
+            "samples": 600,
+            "median": 16.69999999999709,
+            "p95": 16.79999999998836,
+            "max": 16.80000000000291
+          },
+          "api": {
+            "samples": 600,
+            "median": 0.40000009536743164,
+            "p95": 0.5999999046325684,
+            "max": 0.7000002861022949
+          },
+          "toNextRAF": {
+            "samples": 600,
+            "median": 16.90000009536743,
+            "p95": 18.40000009536743,
+            "max": 18.800000190734863
+          },
+          "heapMiB": 27,
+          "stats": {
+            "drawCalls": 3,
+            "uploadedBytes": 6400,
+            "bufferBytes": 3054400,
+            "textureBytes": 4521984,
+            "renderedEdges": 30000,
+            "renderedSegments": 30000,
+            "sceneMs": 0.09999990463256836,
+            "atlasMs": 0,
+            "submitMs": 0,
+            "overlayMs": 0.09999990463256836,
+            "droppedSprites": 0,
+            "domMounted": 0,
+            "domTotal": 0,
+            "frameMs": 0.19999980926513672,
+            "renderedFrames": 1231,
+            "nodes": 10000,
+            "edges": 30000,
+            "combos": 0,
+            "labels": 300,
+            "labelCandidates": 300,
+            "fullBuilds": 1,
+            "partialUpdates": 1230
+          },
+          "endPosition": [
+            66.61764705882354,
+            56.486486486486484
+          ],
+          "zoom": 1,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "engine": "gl6",
+          "case": "D",
+          "frame": {
+            "samples": 600,
+            "median": 16.699999999982538,
+            "p95": 16.79999999998836,
+            "max": 16.800000000017462
+          },
+          "api": {
+            "samples": 600,
+            "median": 0.40000009536743164,
+            "p95": 0.5999999046325684,
+            "max": 0.7999997138977051
+          },
+          "toNextRAF": {
+            "samples": 600,
+            "median": 16.699999809265137,
+            "p95": 18.300000190734863,
+            "max": 18.800000190734863
+          },
+          "heapMiB": 24,
+          "stats": {
+            "drawCalls": 3,
+            "uploadedBytes": 6400,
+            "bufferBytes": 3054400,
+            "textureBytes": 4521984,
+            "renderedEdges": 30000,
+            "renderedSegments": 30000,
+            "sceneMs": 0.20000028610229492,
+            "atlasMs": 0,
+            "submitMs": 0.09999990463256836,
+            "overlayMs": 0,
+            "droppedSprites": 0,
+            "domMounted": 0,
+            "domTotal": 0,
+            "frameMs": 0.3000001907348633,
+            "renderedFrames": 1846,
+            "nodes": 10000,
+            "edges": 30000,
+            "combos": 0,
+            "labels": 300,
+            "labelCandidates": 300,
+            "fullBuilds": 1,
+            "partialUpdates": 1845
+          },
+          "endPosition": [
+            66.61764705882354,
+            56.486486486486484
+          ],
+          "zoom": 1,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "engine": "gl6",
+          "case": "D",
+          "frame": {
+            "samples": 600,
+            "median": 16.699999999982538,
+            "p95": 16.79999999998836,
+            "max": 16.800000000017462
+          },
+          "api": {
+            "samples": 600,
+            "median": 0.40000009536743164,
+            "p95": 0.5999999046325684,
+            "max": 0.8000001907348633
+          },
+          "toNextRAF": {
+            "samples": 600,
+            "median": 16.699999809265137,
+            "p95": 18.40000009536743,
+            "max": 18.90000009536743
+          },
+          "heapMiB": 28,
+          "stats": {
+            "drawCalls": 3,
+            "uploadedBytes": 6400,
+            "bufferBytes": 3054400,
+            "textureBytes": 4521984,
+            "renderedEdges": 30000,
+            "renderedSegments": 30000,
+            "sceneMs": 0.19999980926513672,
+            "atlasMs": 0,
+            "submitMs": 0.09999990463256836,
+            "overlayMs": 0,
+            "droppedSprites": 0,
+            "domMounted": 0,
+            "domTotal": 0,
+            "frameMs": 0.2999997138977051,
+            "renderedFrames": 2461,
+            "nodes": 10000,
+            "edges": 30000,
+            "combos": 0,
+            "labels": 300,
+            "labelCandidates": 300,
+            "fullBuilds": 1,
+            "partialUpdates": 2460
+          },
+          "endPosition": [
+            66.61764705882354,
+            56.486486486486484
+          ],
+          "zoom": 1,
+          "offset": [
+            0,
+            0
+          ]
+        },
+        {
+          "engine": "gl6",
+          "case": "D",
+          "frame": {
+            "samples": 600,
+            "median": 16.699999999982538,
+            "p95": 16.70000000001164,
+            "max": 16.800000000046566
+          },
+          "api": {
+            "samples": 600,
+            "median": 0.40000009536743164,
+            "p95": 0.5999999046325684,
+            "max": 0.8000001907348633
+          },
+          "toNextRAF": {
+            "samples": 600,
+            "median": 16.899999618530273,
+            "p95": 18.40000009536743,
+            "max": 18.699999809265137
+          },
+          "heapMiB": 26,
+          "stats": {
+            "drawCalls": 3,
+            "uploadedBytes": 6400,
+            "bufferBytes": 3054400,
+            "textureBytes": 4521984,
+            "renderedEdges": 30000,
+            "renderedSegments": 30000,
+            "sceneMs": 0.09999990463256836,
+            "atlasMs": 0,
+            "submitMs": 0,
+            "overlayMs": 0,
+            "droppedSprites": 0,
+            "domMounted": 0,
+            "domTotal": 0,
+            "frameMs": 0.09999990463256836,
+            "renderedFrames": 3076,
+            "nodes": 10000,
+            "edges": 30000,
+            "combos": 0,
+            "labels": 300,
+            "labelCandidates": 300,
+            "fullBuilds": 1,
+            "partialUpdates": 3075
+          },
+          "endPosition": [
+            66.61764705882354,
+            56.486486486486484
+          ],
+          "zoom": 1,
+          "offset": [
+            0,
+            0
+          ]
+        }
+      ],
+      "batchProbe": {
+        "mode": "isolated",
+        "requested": 60,
+        "dataLoss": false,
+        "screenshots": 67,
+        "inputs": 60,
+        "capture": {
+          "samples": 60,
+          "median": 15.123,
+          "p95": 33.085,
+          "max": 33.669
+        },
+        "display": {
+          "samples": 60,
+          "median": 11.733,
+          "p95": 29.869,
+          "max": 30.439
+        },
+        "rows": [
+          {
+            "key": 6,
+            "dispatch": 0,
+            "frame": 18567,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 13.015,
+            "displayMs": 9.866
+          },
+          {
+            "key": 7,
+            "dispatch": 0,
+            "frame": 18573,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 15.092,
+            "displayMs": 11.542
+          },
+          {
+            "key": 8,
+            "dispatch": 0,
+            "frame": 18579,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 13.952,
+            "displayMs": 10.795
+          },
+          {
+            "key": 9,
+            "dispatch": 0,
+            "frame": 18585,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 17.376,
+            "displayMs": 13.544
+          },
+          {
+            "key": 10,
+            "dispatch": 0,
+            "frame": 18591,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 12.606,
+            "displayMs": 9.299
+          },
+          {
+            "key": 11,
+            "dispatch": 0,
+            "frame": 18597,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 15.393,
+            "displayMs": 12.033
+          },
+          {
+            "key": 12,
+            "dispatch": 0,
+            "frame": 18603,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 17.776,
+            "displayMs": 14.546
+          },
+          {
+            "key": 13,
+            "dispatch": 0,
+            "frame": 18609,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 15.238,
+            "displayMs": 11.866
+          },
+          {
+            "key": 14,
+            "dispatch": 0,
+            "frame": 18615,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 14.47,
+            "displayMs": 11.203
+          },
+          {
+            "key": 15,
+            "dispatch": 0,
+            "frame": 18622,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 33.466,
+            "displayMs": 29.914
+          },
+          {
+            "key": 16,
+            "dispatch": 0,
+            "frame": 18627,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 13.095,
+            "displayMs": 9.618
+          },
+          {
+            "key": 17,
+            "dispatch": 0,
+            "frame": 18633,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 14.338,
+            "displayMs": 11.173
+          },
+          {
+            "key": 18,
+            "dispatch": 0,
+            "frame": 18639,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 16.041,
+            "displayMs": 12.737
+          },
+          {
+            "key": 19,
+            "dispatch": 0,
+            "frame": 18645,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 15.822,
+            "displayMs": 12.318
+          },
+          {
+            "key": 20,
+            "dispatch": 0,
+            "frame": 18650,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 14.031,
+            "displayMs": 8.869
+          },
+          {
+            "key": 21,
+            "dispatch": 0,
+            "frame": 18656,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 14.304,
+            "displayMs": 11.074
+          },
+          {
+            "key": 22,
+            "dispatch": 0,
+            "frame": 18662,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 15.833,
+            "displayMs": 13.099
+          },
+          {
+            "key": 23,
+            "dispatch": 0,
+            "frame": 18667,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 14.572,
+            "displayMs": 11.409
+          },
+          {
+            "key": 24,
+            "dispatch": 0,
+            "frame": 18674,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 15.358,
+            "displayMs": 12.267
+          },
+          {
+            "key": 25,
+            "dispatch": 0,
+            "frame": 18679,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 11.94,
+            "displayMs": 9.068
+          },
+          {
+            "key": 26,
+            "dispatch": 0,
+            "frame": 18686,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 17.014,
+            "displayMs": 14.055
+          },
+          {
+            "key": 27,
+            "dispatch": 0,
+            "frame": 18691,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 14.601,
+            "displayMs": 11.737
+          },
+          {
+            "key": 28,
+            "dispatch": 0,
+            "frame": 18698,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 15.933,
+            "displayMs": 12.649
+          },
+          {
+            "key": 29,
+            "dispatch": 0,
+            "frame": 18703,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 11.818,
+            "displayMs": 8.756
+          },
+          {
+            "key": 30,
+            "dispatch": 0,
+            "frame": 18710,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 15.803,
+            "displayMs": 12.78
+          },
+          {
+            "key": 31,
+            "dispatch": 0,
+            "frame": 18716,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 14.758,
+            "displayMs": 11.523
+          },
+          {
+            "key": 32,
+            "dispatch": 0,
+            "frame": 18722,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 16.121,
+            "displayMs": 12.816
+          },
+          {
+            "key": 33,
+            "dispatch": 0,
+            "frame": 18727,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 12.362,
+            "displayMs": 8.733
+          },
+          {
+            "key": 34,
+            "dispatch": 0,
+            "frame": 18733,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 14.741,
+            "displayMs": 11.497
+          },
+          {
+            "key": 35,
+            "dispatch": 0,
+            "frame": 18739,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 14.611,
+            "displayMs": 11.427
+          },
+          {
+            "key": 36,
+            "dispatch": 0,
+            "frame": 18745,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 14.851,
+            "displayMs": 11.405
+          },
+          {
+            "key": 37,
+            "dispatch": 0,
+            "frame": 18750,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 15.771,
+            "displayMs": 12.494
+          },
+          {
+            "key": 38,
+            "dispatch": 0,
+            "frame": 18756,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 15.229,
+            "displayMs": 11.786
+          },
+          {
+            "key": 39,
+            "dispatch": 0,
+            "frame": 18761,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 15.767,
+            "displayMs": 12.674
+          },
+          {
+            "key": 40,
+            "dispatch": 0,
+            "frame": 18767,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 11.027,
+            "displayMs": 7.807
+          },
+          {
+            "key": 41,
+            "dispatch": 0,
+            "frame": 18773,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 16.365,
+            "displayMs": 12.841
+          },
+          {
+            "key": 42,
+            "dispatch": 0,
+            "frame": 18779,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 15.062,
+            "displayMs": 11.929
+          },
+          {
+            "key": 43,
+            "dispatch": 0,
+            "frame": 18785,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 15.375,
+            "displayMs": 12.016
+          },
+          {
+            "key": 44,
+            "dispatch": 0,
+            "frame": 18791,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 12.405,
+            "displayMs": 8.853
+          },
+          {
+            "key": 45,
+            "dispatch": 0,
+            "frame": 18796,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 14.663,
+            "displayMs": 11.511
+          },
+          {
+            "key": 46,
+            "dispatch": 0,
+            "frame": 18803,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 14.093,
+            "displayMs": 10.844
+          },
+          {
+            "key": 47,
+            "dispatch": 0,
+            "frame": 18809,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 14.73,
+            "displayMs": 11.248
+          },
+          {
+            "key": 48,
+            "dispatch": 0,
+            "frame": 18816,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 33.085,
+            "displayMs": 29.869
+          },
+          {
+            "key": 49,
+            "dispatch": 0,
+            "frame": 18821,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 17.585,
+            "displayMs": 13.951
+          },
+          {
+            "key": 50,
+            "dispatch": 0,
+            "frame": 18827,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 11.399,
+            "displayMs": 8.167
+          },
+          {
+            "key": 51,
+            "dispatch": 0,
+            "frame": 18833,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 15.432,
+            "displayMs": 12.179
+          },
+          {
+            "key": 52,
+            "dispatch": 0,
+            "frame": 18839,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 15.238,
+            "displayMs": 11.733
+          },
+          {
+            "key": 53,
+            "dispatch": 0,
+            "frame": 18845,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 12.597,
+            "displayMs": 9.24
+          },
+          {
+            "key": 54,
+            "dispatch": 0,
+            "frame": 18851,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 12.777,
+            "displayMs": 9.593
+          },
+          {
+            "key": 55,
+            "dispatch": 0,
+            "frame": 18858,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 33.485,
+            "displayMs": 30.181
+          },
+          {
+            "key": 56,
+            "dispatch": 0,
+            "frame": 18863,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 11.434,
+            "displayMs": 8.49
+          },
+          {
+            "key": 57,
+            "dispatch": 0,
+            "frame": 18868,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 14.207,
+            "displayMs": 11.086
+          },
+          {
+            "key": 58,
+            "dispatch": 0,
+            "frame": 18875,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 33.669,
+            "displayMs": 30.439
+          },
+          {
+            "key": 59,
+            "dispatch": 0,
+            "frame": 18880,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 17.232,
+            "displayMs": 12.107
+          },
+          {
+            "key": 60,
+            "dispatch": 0,
+            "frame": 18886,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 15.744,
+            "displayMs": 12.329
+          },
+          {
+            "key": 61,
+            "dispatch": 0,
+            "frame": 18891,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 15.672,
+            "displayMs": 12.342
+          },
+          {
+            "key": 62,
+            "dispatch": 0,
+            "frame": 18899,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 31.809,
+            "displayMs": 29.081
+          },
+          {
+            "key": 63,
+            "dispatch": 0,
+            "frame": 18904,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 15.123,
+            "displayMs": 9.218
+          },
+          {
+            "key": 64,
+            "dispatch": 0,
+            "frame": 18909,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 15.17,
+            "displayMs": 11.703
+          },
+          {
+            "key": 65,
+            "dispatch": 0,
+            "frame": 18915,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 14.588,
+            "displayMs": 11.342
+          }
+        ]
+      }
+    }
+  ],
+  "sha256": {
+    ".temp/g6.js": "f5fdee3181298c957b35e81418447f138a63ed162d89247a7ff39455f29dc8ab",
+    "dist/gl6.min.js": "3dee69dc02c88d9fab5d1732e4eaf7695f955de9677562c91c2d7c1a5bbb3d5c",
+    "bench/data.mjs": "ae0c5852dc35576c0e7d8adf1f11ac538ac6ccb7d174eaba13de48e89c06782e",
+    "bench/page.mjs": "a115e7dc9e4a3963590bf606b87af3eb179d5e86d892e73737147c2ab038db5c"
+  },
+  "browser": "158.0.8127.109",
+  "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+    "texture": 16384,
+    "dpr": 1
+  }
+}

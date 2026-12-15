@@ -1,0 +1,768 @@
+{
+  "engine": "158.0.8127.109",
+  "baseline": "@antv/g6@5.1.1",
+  "methods": [
+    "getOptions",
+    "setOptions",
+    "getSize",
+    "setSize",
+    "setZoomRange",
+    "getZoomRange",
+    "setNode",
+    "setEdge",
+    "setCombo",
+    "getTheme",
+    "setTheme",
+    "setLayout",
+    "getLayout",
+    "setBehaviors",
+    "updateBehavior",
+    "getBehaviors",
+    "setPlugins",
+    "updatePlugin",
+    "getPlugins",
+    "getPluginInstance",
+    "setTransforms",
+    "updateTransform",
+    "getTransforms",
+    "getData",
+    "hasNode",
+    "hasEdge",
+    "hasCombo",
+    "getElementData",
+    "getNodeData",
+    "getEdgeData",
+    "getComboData",
+    "setData",
+    "addData",
+    "addNodeData",
+    "addEdgeData",
+    "addComboData",
+    "addChildrenData",
+    "updateData",
+    "updateNodeData",
+    "updateEdgeData",
+    "updateComboData",
+    "removeData",
+    "removeNodeData",
+    "removeEdgeData",
+    "removeComboData",
+    "getElementType",
+    "getRelatedEdgesData",
+    "getNeighborNodesData",
+    "getAncestorsData",
+    "getParentData",
+    "getChildrenData",
+    "getDescendantsData",
+    "getElementDataByState",
+    "render",
+    "draw",
+    "layout",
+    "stopLayout",
+    "clear",
+    "destroy",
+    "getCanvas",
+    "resize",
+    "fitView",
+    "fitCenter",
+    "focusElement",
+    "zoomBy",
+    "zoomTo",
+    "getZoom",
+    "rotateBy",
+    "rotateTo",
+    "getRotation",
+    "translateBy",
+    "translateTo",
+    "getPosition",
+    "translateElementBy",
+    "translateElementTo",
+    "getElementPosition",
+    "getElementRenderStyle",
+    "setElementVisibility",
+    "showElement",
+    "hideElement",
+    "getElementVisibility",
+    "setElementZIndex",
+    "frontElement",
+    "getElementZIndex",
+    "setElementState",
+    "getElementState",
+    "getElementRenderBounds",
+    "collapseElement",
+    "expandElement",
+    "toDataURL",
+    "getCanvasByViewport",
+    "getViewportByCanvas",
+    "getClientByCanvas",
+    "getCanvasByClient",
+    "getViewportCenter",
+    "getCanvasCenter",
+    "on",
+    "once",
+    "off"
+  ],
+  "builtins": {
+    "node": [
+      "circle",
+      "rect",
+      "diamond",
+      "image",
+      "ellipse",
+      "hexagon",
+      "triangle",
+      "star",
+      "donut",
+      "html"
+    ],
+    "edge": [
+      "line",
+      "polyline",
+      "quadratic",
+      "cubic",
+      "cubic-horizontal",
+      "cubic-vertical",
+      "cubic-radial"
+    ],
+    "combo": [
+      "rect",
+      "circle"
+    ],
+    "shape": [
+      "circle",
+      "rect",
+      "image",
+      "line",
+      "polyline",
+      "text",
+      "label",
+      "badge",
+      "group",
+      "ellipse",
+      "polygon",
+      "path",
+      "html"
+    ],
+    "layout": [
+      "grid",
+      "circular",
+      "concentric",
+      "force",
+      "dagre",
+      "compact-box",
+      "random",
+      "radial",
+      "antv-dagre",
+      "d3-force",
+      "force-atlas2",
+      "combo-combined",
+      "dendrogram",
+      "indented",
+      "mindmap",
+      "fruchterman",
+      "mds",
+      "fishbone",
+      "snake"
+    ],
+    "behavior": [
+      "drag-canvas",
+      "scroll-canvas",
+      "zoom-canvas",
+      "drag-element",
+      "focus-element",
+      "click-select",
+      "brush-select",
+      "hover-activate",
+      "collapse-expand",
+      "auto-adapt-label",
+      "optimize-viewport-transform",
+      "create-edge",
+      "drag-element-force",
+      "lasso-select",
+      "fix-element-size"
+    ],
+    "plugin": [
+      "tooltip",
+      "contextmenu",
+      "minimap",
+      "legend",
+      "toolbar",
+      "fullscreen",
+      "background",
+      "grid-line",
+      "history",
+      "snapline",
+      "hull",
+      "timebar",
+      "title",
+      "watermark",
+      "bubble-sets",
+      "edge-bundling",
+      "edge-filter-lens",
+      "fisheye"
+    ],
+    "transform": [
+      "update-related-edges",
+      "collapse-expand-node",
+      "collapse-expand-combo",
+      "get-edge-actual-ends",
+      "arrange-draw-order",
+      "map-node-size",
+      "process-parallel-edges",
+      "place-radial-labels"
+    ],
+    "theme": [
+      "light",
+      "dark"
+    ],
+    "palette": [
+      "tableau",
+      "spectral",
+      "oranges",
+      "greens",
+      "blues"
+    ],
+    "animation": [
+      "fade",
+      "translate",
+      "node-collapse",
+      "node-expand",
+      "combo-collapse",
+      "combo-expand",
+      "path-in",
+      "path-out"
+    ]
+  },
+  "registered": {
+    "animation": [
+      "combo-collapse",
+      "combo-expand",
+      "fade",
+      "node-collapse",
+      "node-expand",
+      "path-in",
+      "path-out",
+      "translate"
+    ],
+    "behavior": [
+      "auto-adapt-label",
+      "brush-select",
+      "click-select",
+      "collapse-expand",
+      "create-edge",
+      "drag-canvas",
+      "drag-element",
+      "drag-element-force",
+      "fix-element-size",
+      "focus-element",
+      "hover-activate",
+      "lasso-select",
+      "optimize-viewport-transform",
+      "scroll-canvas",
+      "zoom-canvas"
+    ],
+    "combo": [
+      "circle",
+      "rect"
+    ],
+    "edge": [
+      "cubic",
+      "cubic-horizontal",
+      "cubic-radial",
+      "cubic-vertical",
+      "line",
+      "polyline",
+      "quadratic"
+    ],
+    "layout": [
+      "antv-dagre",
+      "circular",
+      "combo-combined",
+      "compact-box",
+      "concentric",
+      "d3-force",
+      "dagre",
+      "dendrogram",
+      "fishbone",
+      "force",
+      "force-atlas2",
+      "fruchterman",
+      "grid",
+      "indented",
+      "mds",
+      "mindmap",
+      "radial",
+      "random",
+      "snake"
+    ],
+    "node": [
+      "circle",
+      "diamond",
+      "donut",
+      "ellipse",
+      "hexagon",
+      "html",
+      "image",
+      "rect",
+      "star",
+      "triangle"
+    ],
+    "palette": [
+      "blues",
+      "greens",
+      "oranges",
+      "spectral",
+      "tableau"
+    ],
+    "theme": [
+      "dark",
+      "light"
+    ],
+    "plugin": [
+      "background",
+      "bubble-sets",
+      "contextmenu",
+      "edge-bundling",
+      "edge-filter-lens",
+      "fisheye",
+      "fullscreen",
+      "grid-line",
+      "history",
+      "hull",
+      "legend",
+      "minimap",
+      "snapline",
+      "timebar",
+      "title",
+      "toolbar",
+      "tooltip",
+      "watermark"
+    ],
+    "transform": [
+      "arrange-draw-order",
+      "collapse-expand-combo",
+      "collapse-expand-node",
+      "get-edge-actual-ends",
+      "map-node-size",
+      "place-radial-labels",
+      "process-parallel-edges",
+      "update-related-edges"
+    ],
+    "shape": [
+      "badge",
+      "circle",
+      "ellipse",
+      "group",
+      "html",
+      "image",
+      "label",
+      "line",
+      "path",
+      "polygon",
+      "polyline",
+      "rect",
+      "text"
+    ]
+  },
+  "g6": {
+    "lifecycle": [
+      "beforerender",
+      "beforedraw",
+      "afterdraw",
+      "afterrender"
+    ],
+    "size": [
+      800,
+      600
+    ],
+    "ids": [
+      "a",
+      "b",
+      "c"
+    ],
+    "contains": [
+      true,
+      true,
+      true,
+      false
+    ],
+    "selectedData": [
+      "a",
+      "c"
+    ],
+    "types": [
+      "node",
+      "edge",
+      "combo"
+    ],
+    "nodePoint": [
+      100,
+      80
+    ],
+    "nodeStyle": "#059999",
+    "comboType": "combo",
+    "comboChildren": [
+      "b",
+      "c"
+    ],
+    "treeChildren": [
+      "b"
+    ],
+    "treeParent": "a",
+    "comboParent": "g",
+    "descendants": [
+      "b"
+    ],
+    "ancestors": [
+      "a"
+    ],
+    "outgoing": [
+      "ab",
+      "ac"
+    ],
+    "neighbors": [
+      "b",
+      "c"
+    ],
+    "neighborsIn": [
+      "a"
+    ],
+    "edges": [
+      "ab",
+      "ac"
+    ],
+    "combos": [
+      "g"
+    ],
+    "nodeBounds": [
+      100,
+      80
+    ],
+    "state": [
+      "selected"
+    ],
+    "stateStyle": "#882266",
+    "stateQuery": [
+      "a"
+    ],
+    "hidden": "hidden",
+    "visible": "visible",
+    "zIndex": 130,
+    "front": true,
+    "moved": [
+      120,
+      120
+    ],
+    "positioned": [
+      184,
+      213
+    ],
+    "zoomRange": [
+      0.5,
+      3
+    ],
+    "zoom": 2,
+    "zoomPosition": [
+      -200,
+      -150
+    ],
+    "zoomOrigin": [
+      -160,
+      20
+    ],
+    "translated": [
+      [
+        -185,
+        -125
+      ],
+      [
+        185,
+        125
+      ]
+    ],
+    "translatedBy": [
+      [
+        -175,
+        -130
+      ],
+      [
+        -350,
+        -260
+      ]
+    ],
+    "centers": [
+      [
+        375,
+        280
+      ],
+      [
+        400,
+        300
+      ]
+    ],
+    "canvasToClient": [
+      90,
+      50
+    ],
+    "clientToCanvas": [
+      230,
+      205
+    ],
+    "rotate": 20,
+    "rotatedPoint": [
+      286.373,
+      309.431
+    ],
+    "rotatedBy": 30,
+    "focusedAfterRotation": [
+      309.226,
+      111.131
+    ],
+    "focused": [
+      400,
+      300
+    ],
+    "behavior": 1.4,
+    "update": [
+      {
+        "x": 1,
+        "y": 2
+      },
+      245
+    ],
+    "incremental": [
+      333,
+      245
+    ],
+    "cascade": [
+      false,
+      false
+    ],
+    "fold": [
+      true,
+      "c"
+    ],
+    "unfold": [
+      false,
+      "b"
+    ],
+    "addedChildren": [
+      "child"
+    ],
+    "addedParent": "c",
+    "addedEdge": true,
+    "redirect": "child",
+    "edgeRemoved": false,
+    "comboAdded": 111,
+    "comboRemoved": false,
+    "png": true,
+    "clear": [
+      0,
+      0,
+      0
+    ],
+    "destroyed": true
+  },
+  "gl6": {
+    "lifecycle": [
+      "beforerender",
+      "beforedraw",
+      "afterdraw",
+      "afterrender"
+    ],
+    "size": [
+      800,
+      600
+    ],
+    "ids": [
+      "a",
+      "b",
+      "c"
+    ],
+    "contains": [
+      true,
+      true,
+      true,
+      false
+    ],
+    "selectedData": [
+      "a",
+      "c"
+    ],
+    "types": [
+      "node",
+      "edge",
+      "combo"
+    ],
+    "nodePoint": [
+      100,
+      80
+    ],
+    "nodeStyle": "#059999",
+    "comboType": "combo",
+    "comboChildren": [
+      "b",
+      "c"
+    ],
+    "treeChildren": [
+      "b"
+    ],
+    "treeParent": "a",
+    "comboParent": "g",
+    "descendants": [
+      "b"
+    ],
+    "ancestors": [
+      "a"
+    ],
+    "outgoing": [
+      "ab",
+      "ac"
+    ],
+    "neighbors": [
+      "b",
+      "c"
+    ],
+    "neighborsIn": [
+      "a"
+    ],
+    "edges": [
+      "ab",
+      "ac"
+    ],
+    "combos": [
+      "g"
+    ],
+    "nodeBounds": [
+      100,
+      80
+    ],
+    "state": [
+      "selected"
+    ],
+    "stateStyle": "#882266",
+    "stateQuery": [
+      "a"
+    ],
+    "hidden": "hidden",
+    "visible": "visible",
+    "zIndex": 130,
+    "front": true,
+    "moved": [
+      120,
+      120
+    ],
+    "positioned": [
+      184,
+      213
+    ],
+    "zoomRange": [
+      0.5,
+      3
+    ],
+    "zoom": 2,
+    "zoomPosition": [
+      -200,
+      -150
+    ],
+    "zoomOrigin": [
+      -160,
+      20
+    ],
+    "translated": [
+      [
+        -185,
+        -125
+      ],
+      [
+        185,
+        125
+      ]
+    ],
+    "translatedBy": [
+      [
+        -175,
+        -130
+      ],
+      [
+        -350,
+        -260
+      ]
+    ],
+    "centers": [
+      [
+        375,
+        280
+      ],
+      [
+        400,
+        300
+      ]
+    ],
+    "canvasToClient": [
+      90,
+      50
+    ],
+    "clientToCanvas": [
+      230,
+      205
+    ],
+    "rotate": 20,
+    "rotatedPoint": [
+      286.373,
+      309.431
+    ],
+    "rotatedBy": 30,
+    "focusedAfterRotation": [
+      400,
+      300
+    ],
+    "focused": [
+      400,
+      300
+    ],
+    "behavior": 1.4,
+    "update": [
+      {
+        "x": 1,
+        "y": 2
+      },
+      245
+    ],
+    "incremental": [
+      333,
+      245
+    ],
+    "cascade": [
+      false,
+      false
+    ],
+    "fold": [
+      true,
+      "c"
+    ],
+    "unfold": [
+      false,
+      "b"
+    ],
+    "addedChildren": [
+      "child"
+    ],
+    "addedParent": "c",
+    "addedEdge": true,
+    "redirect": "child",
+    "edgeRemoved": false,
+    "comboAdded": 111,
+    "comboRemoved": false,
+    "png": true,
+    "clear": [
+      0,
+      0,
+      0
+    ],
+    "destroyed": true
+  },
+  "differences": [
+    "focusedAfterRotation"
+  ]
+}

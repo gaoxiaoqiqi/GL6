@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+ <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>GL6 · 性能测试报告</title>
+  <link rel="icon" href="data:,"/>
+  <style>/* STYLE */</style>
+ </head>
+ <body>
+  <header>
+    <div class="topline">
+      <a class="logo" href="#overview" aria-label="GL6 概览">
+       <svg width="27" height="26" viewBox="0 0 30 28" aria-hidden="true">
+        <path d="M6 7l18 1-9 14z" fill="none" stroke="currentColor" stroke-width="2"/>
+        <circle cx="6" cy="7" r="5" fill="#137963"/><circle cx="24" cy="8" r="5" fill="#1e3652"/><circle cx="15" cy="22" r="5" fill="#137963"/>
+       </svg>GL6
+      </a>
+      <strong>性能测试报告</strong>
+      <span class="version" id="version"></span>
+      <nav><a href="#overview">性能对照</a><a href="#pictures">首屏截图</a><a href="#traces">帧追踪</a><a href="#checks">验收指标</a><!-- VERIFICATION --></nav>
+      <a class="export" download="GL6-summary.json" href="./summary.json">下载 JSON ↓</a>
+    </div>
+  </header>
+  <main id="overview">
+    <div class="env" id="env"></div>
+    <div class="workarea">
+      <aside><h2>测试场景</h2><div id="scenes"></div></aside>
+      <article>
+        <section class="comparison">
+         <div class="section-title">
+          <div>
+            <div class="eyebrow" id="kind"></div>
+            <h1 id="title"></h1>
+          </div>
+          <div class="segments" id="trials"></div>
+         </div>
+         <div class="stats" id="stats"></div>
+         <div class="tools"><div id="metrics" class="segments"></div><label><input type="checkbox" id="log" checked> 对数刻度</label></div>
+         <div id="chart" aria-live="polite"></div>
+         <p id="note"></p>
+         <div class="table"><table><thead id="rawhead"></thead><tbody id="rawbody"></tbody></table></div>
+         <p class="small" id="caption"></p>
+        </section>
+        <section id="pictures">
+         <div class="section-title">
+          <div><div class="eyebrow">图像核验</div><h2 id="picture-title">原始截图</h2></div>
+          <span class="small">点击查看原图 ↗</span>
+         </div>
+         <div class="gallery" id="gallery"></div>
+         <p class="small" id="image-caption"></p>
+        </section>
+        <section id="traces">
+         <div class="section-title">
+          <div><div class="eyebrow">Chrome 画面反馈</div><h2>从输入到颜色变化</h2></div>
+          <a href="raw/presentation/results.json">追踪数据 ↗</a>
+         </div>
+         <div class="table"><table>
+           <thead><tr><th>场景</th><th>引擎</th><th>颜色匹配</th><th>截图 P95</th><th>显示事件匹配</th><th>显示 P95</th></tr></thead>
+           <tbody id="tracebody"></tbody>
+         </table></div>
+         <p class="small">逐帧检测探针的颜色，仅在能关联唯一显示事件时计入显示 P95。显示事件匹配数很少时请看截图 P95。时间点来自浏览器合成器。GL6 悬停与连续更新各分五段采集，每段 120 次，连续更新间隔 100 ms。三方间隔更新另等两帧与 80 ms 后再提交下一批。</p>
+        </section>
+        <section id="viewport" hidden>
+          <div class="section-title">
+            <div><div class="eyebrow">GL6 相机对照</div><h2>合并平移与缩放</h2></div>
+            <a id="viewport-source">逐轮数据 ↗</a>
+          </div>
+          <p id="viewport-note" class="small"></p>
+          <div class="table"><table>
+            <thead><tr><th>场景</th><th>调用方式</th><th>每步绘制</th><th>操作数</th><th>帧间隔 P95</th><th>最差轮 P95</th><th>画面</th></tr></thead>
+            <tbody id="viewport-body"></tbody>
+          </table></div>
+          <p class="small">操作数和帧间隔 P95 取各轮中位数。点击截图核对首轮同一视角。三方主表始终分两次调用，未采用合并接口。</p>
+        </section>
+        <section id="checks">
+          <div class="section-title"><div><div class="eyebrow">GL6 专项验证</div><h2 id="check-title">预设验收门槛</h2></div></div>
+          <div class="table"><table><thead><tr><th>场景</th><th>检查项</th><th>实测</th><th>门槛</th><th>判定</th></tr></thead><tbody id="checkbody"></tbody></table></div>
+          <div id="resources"><!-- RELATED --><a href="./windows.csv" download="GL6-windows.csv">逐轮 CSV ↓</a></div>
+        </section>
+      </article>
+    </div>
+  </main>
+  <footer>GL6 <span>·</span> 测试数据来自当前构建和固定种子输入。其他设备、浏览器、图样式和布局需单独验证。</footer>
+  <script type="application/json" id="data"><!-- MEASUREMENTS --></script>
+  <script>/* SCRIPT */</script>
+ </body>
+</html>

@@ -1,0 +1,182 @@
+{
+  "version": "0.1.0",
+  "started": "2026-12-14T07:53:45.074Z",
+  "finished": "2026-12-14T08:03:25.189Z",
+  "node": "v22.22.3",
+  "sha256": "822cc052e6fb47c69aaa668943b3e3d0aa7dd1bf42ad9431f1766855253b072d",
+  "unit": {
+    "tests": 76,
+    "pass": 76,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "todo": 0
+  },
+  "gallery": {
+    "sha256": "5f7f684ee75d2b68407784d88021a8d77b54f684f786dc51766d470c9ca9c2b7",
+    "reference": {
+      "version": "5.1.1",
+      "reference": "https://g6.antv.antgroup.com/zh/examples/",
+      "sections": 10,
+      "groups": 61,
+      "items": 182,
+      "zhSHA256": "e1a9349dcff3db1c1787481415e47879ffd1fe5f9bf876c972accb4165ecdfb7",
+      "enSHA256": "c595af0fd9f4f35c9d849f886814ec9a55b8e7f6c766d3d09a15b735453bf059"
+    },
+    "examples": 182,
+    "renderChecks": 728,
+    "downloads": 182,
+    "compactChecks": 182,
+    "browserRuns": [
+      {
+        "browser": "chrome",
+        "version": "158.0.8127.109",
+        "protocol": "file",
+        "count": 182
+      },
+      {
+        "browser": "firefox",
+        "version": "162.0",
+        "protocol": "file",
+        "count": 182
+      },
+      {
+        "browser": "webkit",
+        "version": "27.2",
+        "protocol": "file",
+        "count": 182
+      }
+    ],
+    "interactionChecks": 36,
+    "interactionRuns": 108,
+    "controls": 216,
+    "panelActions": 312
+  },
+  "docs": {
+    "typescript": 17,
+    "graphData": 5
+  },
+  "compatibility": {
+    "baseline": "@antv/g6@5.1.1",
+    "methods": 99,
+    "extensionNames": 107,
+    "observations": 60,
+    "differences": [
+      "focusedAfterRotation"
+    ]
+  },
+  "matrix": [
+    {
+      "browser": "chrome",
+      "dpr": 1,
+      "file": "browser",
+      "scenarios": 39,
+      "code": 0
+    },
+    {
+      "browser": "chrome",
+      "dpr": 1,
+      "file": "examples",
+      "scenarios": 12,
+      "code": 0
+    },
+    {
+      "browser": "chrome",
+      "dpr": 2,
+      "file": "browser",
+      "scenarios": 39,
+      "code": 0
+    },
+    {
+      "browser": "firefox",
+      "dpr": 1,
+      "file": "browser",
+      "scenarios": 39,
+      "code": 0
+    },
+    {
+      "browser": "firefox",
+      "dpr": 1,
+      "file": "examples",
+      "scenarios": 12,
+      "code": 0
+    },
+    {
+      "browser": "webkit",
+      "dpr": 2,
+      "file": "browser",
+      "scenarios": 39,
+      "code": 0
+    },
+    {
+      "browser": "webkit",
+      "dpr": 1,
+      "file": "examples",
+      "scenarios": 12,
+      "code": 0
+    }
+  ],
+  "totalScenarios": 192,
+  "runs": {
+    "format:check": {
+      "file": "format-check.log",
+      "elapsedMs": 1526,
+      "code": 0
+    },
+    "check": {
+      "file": "check.log",
+      "elapsedMs": 849,
+      "code": 0
+    },
+    "build": {
+      "file": "build.log",
+      "elapsedMs": 1059,
+      "code": 0
+    },
+    "test:unit": {
+      "file": "test-unit.log",
+      "elapsedMs": 379,
+      "code": 0
+    },
+    "test:docs": {
+      "file": "test-docs.log",
+      "elapsedMs": 660,
+      "code": 0
+    },
+    "test:compat": {
+      "file": "test-compat.log",
+      "elapsedMs": 1735,
+      "code": 0
+    },
+    "test:matrix": {
+      "file": "test-matrix.log",
+      "elapsedMs": 79575,
+      "code": 0
+    },
+    "gallery:check": {
+      "file": "gallery-check.log",
+      "elapsedMs": 221,
+      "code": 0
+    },
+    "test:gallery:matrix": {
+      "file": "test-gallery-matrix.log",
+      "elapsedMs": 245660,
+      "code": 0
+    },
+    "test:gallery:ui:matrix": {
+      "file": "test-gallery-ui-matrix.log",
+      "elapsedMs": 156784,
+      "code": 0
+    },
+    "test:gallery:downloads": {
+      "file": "test-gallery-downloads.log",
+      "elapsedMs": 86574,
+      "code": 0
+    },
+    "test:package": {
+      "file": "test-package.log",
+      "elapsedMs": 5022,
+      "code": 0
+    }
+  }
+}

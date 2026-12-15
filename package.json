@@ -1,0 +1,94 @@
+{
+  "name": "gl6",
+  "version": "0.1.0",
+  "description": "Interactive 2D graphs with a WebGL2 renderer and a G6-style TypeScript API",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./g6": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./standalone": "./dist/gl6.min.js",
+    "./package.json": "./package.json",
+    "./analysis": {
+      "types": "./dist/analysis.d.ts",
+      "default": "./dist/analysis.js"
+    },
+    "./layout.worker.js": "./dist/layout.worker.js"
+  },
+  "files": [
+    "dist",
+    "docs",
+    "examples",
+    "README.md",
+    "THIRD_PARTY.md"
+  ],
+  "sideEffects": [
+    "./dist/gl6.min.js"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs && tsc --emitDeclarationOnly && node scripts/notices.mjs",
+    "check": "tsc --noEmit",
+    "dev": "npm run build && node scripts/serve.mjs",
+    "test": "npm run build && npm run test:unit && npm run test:browser && npm run test:examples && npm run test:compat && npm run test:docs",
+    "test:unit": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "bench": "node bench/run.mjs",
+    "prepack": "npm run build && npm run gallery:check",
+    "format": "prettier --write src scripts bench/*.mjs bench/viewer.js bench/viewer.css tests examples/*.js examples/*.css examples/*.html catalog/src catalog/ui catalog/scripts",
+    "test:compat": "node tests/compat.mjs",
+    "test:examples": "node tests/examples.mjs",
+    "test:package": "node tests/consumer.mjs",
+    "bench:layouts": "node bench/layouts.mjs",
+    "bench:feedback": "node bench/feedback.mjs",
+    "bench:lifecycle": "node bench/lifecycle.mjs",
+    "test:matrix": "node tests/matrix.mjs",
+    "verify": "node scripts/verify.mjs",
+    "test:docs": "node tests/docs.mjs",
+    "bench:presentation": "node bench/presentation.mjs",
+    "bench:suite": "node bench/suite.mjs",
+    "format:check": "prettier --check src scripts bench/*.mjs bench/viewer.js bench/viewer.css tests examples/*.js examples/*.css examples/*.html catalog/src catalog/ui catalog/scripts",
+    "demo:pack": "npm run build && npm run gallery:check && node scripts/demo.mjs",
+    "release:local": "node scripts/release.mjs",
+    "bench:phases": "node bench/phases.mjs",
+    "bench:viewport": "node bench/viewport.mjs",
+    "bench:report": "node bench/report.mjs",
+    "bench:check": "node bench/budgets.mjs",
+    "test:report": "node tests/report.mjs",
+    "gallery:build": "node catalog/scripts/build.mjs",
+    "gallery:reference": "node catalog/scripts/reference.mjs",
+    "gallery:thumbs": "node catalog/scripts/thumbs.mjs",
+    "gallery:check": "node scripts/gallery.mjs",
+    "test:gallery": "node tests/gallery.mjs",
+    "test:gallery:compact": "node tests/gallery.mjs --compact",
+    "test:gallery:matrix": "node tests/gallery.mjs --matrix",
+    "test:gallery:downloads": "node tests/gallery-downloads.mjs",
+    "test:gallery:ui": "node tests/gallery-ui.mjs",
+    "test:gallery:ui:matrix": "node tests/gallery-ui-matrix.mjs",
+    "verification:report": "node scripts/verification-view.mjs",
+    "test:verification": "node tests/verification-view.mjs"
+  },
+  "devDependencies": {
+    "@antv/g-webgl": "2.1.4",
+    "@antv/g6": "5.1.1",
+    "@antv/hierarchy": "0.7.1",
+    "@antv/layout": "2.1.1",
+    "@fontsource/roboto": "5.3.1",
+    "@types/rbush": "4.0.0",
+    "bubblesets-js": "2.3.4",
+    "esbuild": "0.28.2",
+    "playwright": "1.66.0",
+    "pngjs": "7.0.0",
+    "prettier": "3.10.2",
+    "rbush": "4.0.1",
+    "typescript": "5.9.3"
+  },
+  "license": "UNLICENSED"
+}

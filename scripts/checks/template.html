@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>GL6 · 功能验收</title>
+    <style>
+      /* STYLE */
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <a id="home" class="brand"
+          ><svg width="27" height="26" viewBox="0 0 30 28" aria-hidden="true">
+            <path d="M6 7l18 1-9 14z" fill="none" stroke="currentColor" stroke-width="2" />
+            <circle cx="6" cy="7" r="5" fill="#137963" />
+            <circle cx="24" cy="8" r="5" fill="#1e3652" />
+            <circle cx="15" cy="22" r="5" fill="#137963" /></svg
+          >GL6</a
+        >
+        <strong>功能验收</strong>
+        <span id="version"></span>
+        <nav>
+          <a id="performance">性能报告</a><a id="docs">复测说明</a
+          ><a href="./summary.json" download>下载 JSON ↓</a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <div id="env"></div>
+      <h1>本次验证</h1>
+      <div id="summary"></div>
+      <aside id="notice"></aside>
+      <section aria-label="检查项目">
+        <nav id="nav" aria-label="查看验收记录">
+          <a href="#gallery">图表示例</a>
+          <a href="#browser">库与工作台</a>
+          <a href="#interactions">交互流程</a>
+          <a href="#compat">G6 对照</a>
+          <a href="#unit">单元与安装</a>
+        </nav>
+        <div class="section-title">
+          <div>
+            <h2 id="heading"></h2>
+            <p id="caption"></p>
+          </div>
+          <a id="raw">原始数据 ↗</a>
+        </div>
+        <div id="tools">
+          <input type="search" placeholder="搜索测试项…" id="search" aria-label="搜索测试项" />
+          <select id="category" aria-label="示例分类"></select>
+          <label id="diff"><input type="checkbox" /> 仅看差异</label>
+          <button id="clear">重置</button>
+          <span id="count" role="status"></span>
+        </div>
+        <div id="results"></div>
+      </section>
+      <details id="files">
+        <summary>构建标识与原始日志</summary>
+        <div id="hashes"></div>
+        <div id="logs"></div>
+      </details>
+      <footer>
+        浏览器复测会重复运行同一个场景。像素检查用于识别空白或异常帧，无法证明与参考图逐像素相同。WebKit
+        的记录代表 Playwright 浏览器引擎。
+      </footer>
+    </main>
+    <script>
+      /* RECORDS */
+      /* VIEWER */
+    </script>
+  </body>
+</html>

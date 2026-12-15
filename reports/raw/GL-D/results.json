@@ -1,0 +1,1354 @@
+{
+  "replays": 1,
+  "warmupMs": 1500,
+  "sampleTimeoutMs": 150000,
+  "date": "2026-12-14T06:06:04.483Z",
+  "platform": "darwin 27.2.0",
+  "cpu": "Apple M4",
+  "memory": 17179869184,
+  "ms": 60000,
+  "runs": 5,
+  "dpr": 1,
+  "adaptive": false,
+  "results": [
+    {
+      "case": "D",
+      "engine": "gl6",
+      "run": 0,
+      "errors": [],
+      "initial": {
+        "constructorMs": 27,
+        "renderMs": 116.89999961853027,
+        "paintMs": 117.69999980926514,
+        "heapDeltaMiB": 26,
+        "layers": [
+          [
+            1920,
+            1080,
+            "webgl2"
+          ]
+        ],
+        "probe": [
+          66.61764705882354,
+          56.486486486486484
+        ],
+        "labels": 300
+      },
+      "hit": {
+        "lastHit": "n0",
+        "overCount": 1,
+        "stats": {
+          "drawCalls": 3,
+          "uploadedBytes": 7576384,
+          "bufferBytes": 3054400,
+          "textureBytes": 4521984,
+          "renderedEdges": 30000,
+          "renderedSegments": 30000,
+          "sceneMs": 55.299999713897705,
+          "atlasMs": 19.800000190734863,
+          "submitMs": 6.599999904632568,
+          "overlayMs": 0.09999990463256836,
+          "droppedSprites": 0,
+          "domMounted": 0,
+          "domTotal": 0,
+          "frameMs": 81.7999997138977,
+          "renderedFrames": 1,
+          "nodes": 10000,
+          "edges": 30000,
+          "combos": 0,
+          "labels": 300,
+          "labelCandidates": 300,
+          "fullBuilds": 1,
+          "partialUpdates": 0
+        }
+      },
+      "hostMsToProbe": 164,
+      "pixels": {
+        "width": 1920,
+        "height": 1080,
+        "ink": 1630051,
+        "red": 346,
+        "probeColor": [
+          229,
+          55,
+          71
+        ]
+      },
+      "valid": true,
+      "frame": {
+        "samples": 600,
+        "median": 16.69999999999709,
+        "p95": 16.700000000004366,
+        "max": 16.80000000000291
+      },
+      "api": {
+        "samples": 600,
+        "median": 0.40000009536743164,
+        "p95": 0.5,
+        "max": 0.7000002861022949
+      },
+      "toNextRAF": {
+        "samples": 600,
+        "median": 16.5,
+        "p95": 17.90000009536743,
+        "max": 18.700000286102295
+      },
+      "heapMiB": 29,
+      "stats": {
+        "drawCalls": 3,
+        "uploadedBytes": 6400,
+        "bufferBytes": 3054400,
+        "textureBytes": 4521984,
+        "renderedEdges": 30000,
+        "renderedSegments": 30000,
+        "sceneMs": 0.09999990463256836,
+        "atlasMs": 0,
+        "submitMs": 0,
+        "overlayMs": 0,
+        "droppedSprites": 0,
+        "domMounted": 0,
+        "domTotal": 0,
+        "frameMs": 0.09999990463256836,
+        "renderedFrames": 616,
+        "nodes": 10000,
+        "edges": 30000,
+        "combos": 0,
+        "labels": 300,
+        "labelCandidates": 300,
+        "fullBuilds": 1,
+        "partialUpdates": 615
+      },
+      "endPosition": [
+        66.61764705882354,
+        56.486486486486484
+      ],
+      "zoom": 1,
+      "offset": [
+        0,
+        0
+      ],
+      "batchProbe": {
+        "mode": "isolated",
+        "requested": 60,
+        "first": 6,
+        "warmup": 6,
+        "dataLoss": false,
+        "screenshots": 67,
+        "inputs": 60,
+        "capture": {
+          "samples": 60,
+          "median": 17.458,
+          "p95": 33.979,
+          "max": 45.501
+        },
+        "display": {
+          "samples": 60,
+          "median": 10.68,
+          "p95": 28.21,
+          "max": 32.293
+        },
+        "rows": [
+          {
+            "key": 6,
+            "dispatch": 0,
+            "frame": 3796,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 16.326,
+            "displayMs": 13.654
+          },
+          {
+            "key": 7,
+            "dispatch": 0,
+            "frame": 3801,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 9.892,
+            "displayMs": 7.193
+          },
+          {
+            "key": 8,
+            "dispatch": 0,
+            "frame": 3809,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 14.199,
+            "displayMs": 11.461
+          },
+          {
+            "key": 9,
+            "dispatch": 0,
+            "frame": 3814,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 16.633,
+            "displayMs": 6.838
+          },
+          {
+            "key": 10,
+            "dispatch": 0,
+            "frame": 3819,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 17.456,
+            "displayMs": 12.328
+          },
+          {
+            "key": 11,
+            "dispatch": 0,
+            "frame": 3824,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 9.022,
+            "displayMs": 6.424
+          },
+          {
+            "key": 12,
+            "dispatch": 0,
+            "frame": 3829,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 9.242,
+            "displayMs": 6.482
+          },
+          {
+            "key": 13,
+            "dispatch": 0,
+            "frame": 3834,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 17.047,
+            "displayMs": 7.14
+          },
+          {
+            "key": 14,
+            "dispatch": 0,
+            "frame": 3839,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 18.181,
+            "displayMs": 15.14
+          },
+          {
+            "key": 15,
+            "dispatch": 0,
+            "frame": 3846,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 17.399,
+            "displayMs": 7.375
+          },
+          {
+            "key": 16,
+            "dispatch": 0,
+            "frame": 3851,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 19.404,
+            "displayMs": 7.161
+          },
+          {
+            "key": 17,
+            "dispatch": 0,
+            "frame": 3856,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 20.073,
+            "displayMs": 14.574
+          },
+          {
+            "key": 18,
+            "dispatch": 0,
+            "frame": 3861,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 25.312,
+            "displayMs": 13.137
+          },
+          {
+            "key": 19,
+            "dispatch": 0,
+            "frame": 3866,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 20.002,
+            "displayMs": 7.803
+          },
+          {
+            "key": 20,
+            "dispatch": 0,
+            "frame": 3871,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 20.481,
+            "displayMs": 8.309
+          },
+          {
+            "key": 21,
+            "dispatch": 0,
+            "frame": 3878,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 25.541,
+            "displayMs": 13.253
+          },
+          {
+            "key": 22,
+            "dispatch": 0,
+            "frame": 3883,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 16.579,
+            "displayMs": 13.468
+          },
+          {
+            "key": 23,
+            "dispatch": 0,
+            "frame": 3888,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 13.013,
+            "displayMs": 9.968
+          },
+          {
+            "key": 24,
+            "dispatch": 0,
+            "frame": 3893,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 9.449,
+            "displayMs": 6.749
+          },
+          {
+            "key": 25,
+            "dispatch": 0,
+            "frame": 3900,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 21.344,
+            "displayMs": 9.353
+          },
+          {
+            "key": 26,
+            "dispatch": 0,
+            "frame": 3906,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 10.482,
+            "displayMs": 7.444
+          },
+          {
+            "key": 27,
+            "dispatch": 0,
+            "frame": 3913,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 14.588,
+            "displayMs": 11.571
+          },
+          {
+            "key": 28,
+            "dispatch": 0,
+            "frame": 3919,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 24.818,
+            "displayMs": 17.268
+          },
+          {
+            "key": 29,
+            "dispatch": 0,
+            "frame": 3924,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 21.344,
+            "displayMs": 13.86
+          },
+          {
+            "key": 30,
+            "dispatch": 0,
+            "frame": 3931,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 35.698,
+            "displayMs": 28.061
+          },
+          {
+            "key": 31,
+            "dispatch": 0,
+            "frame": 3936,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 9.645,
+            "displayMs": 6.949
+          },
+          {
+            "key": 32,
+            "dispatch": 0,
+            "frame": 3943,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 20.265,
+            "displayMs": 8.067
+          },
+          {
+            "key": 33,
+            "dispatch": 0,
+            "frame": 3947,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 21.042,
+            "displayMs": 12.979
+          },
+          {
+            "key": 34,
+            "dispatch": 0,
+            "frame": 3952,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 25.718,
+            "displayMs": 13.619
+          },
+          {
+            "key": 35,
+            "dispatch": 0,
+            "frame": 3958,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 19.471,
+            "displayMs": 14.102
+          },
+          {
+            "key": 36,
+            "dispatch": 0,
+            "frame": 3964,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 10.174,
+            "displayMs": 7.234
+          },
+          {
+            "key": 37,
+            "dispatch": 0,
+            "frame": 3972,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 17.458,
+            "displayMs": 7.384
+          },
+          {
+            "key": 38,
+            "dispatch": 0,
+            "frame": 3977,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 25.949,
+            "displayMs": 15.373
+          },
+          {
+            "key": 39,
+            "dispatch": 0,
+            "frame": 3982,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 14.456,
+            "displayMs": 11.458
+          },
+          {
+            "key": 40,
+            "dispatch": 0,
+            "frame": 3987,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 10.237,
+            "displayMs": 7.474
+          },
+          {
+            "key": 41,
+            "dispatch": 0,
+            "frame": 3992,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 23.533,
+            "displayMs": 15.88
+          },
+          {
+            "key": 42,
+            "dispatch": 0,
+            "frame": 4000,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 33.979,
+            "displayMs": 24.491
+          },
+          {
+            "key": 43,
+            "dispatch": 0,
+            "frame": 4004,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 16.059,
+            "displayMs": 10.744
+          },
+          {
+            "key": 44,
+            "dispatch": 0,
+            "frame": 4010,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 16.458,
+            "displayMs": 6.422
+          },
+          {
+            "key": 45,
+            "dispatch": 0,
+            "frame": 4016,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 9.325,
+            "displayMs": 6.657
+          },
+          {
+            "key": 46,
+            "dispatch": 0,
+            "frame": 4021,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 14.361,
+            "displayMs": 9.423
+          },
+          {
+            "key": 47,
+            "dispatch": 0,
+            "frame": 4026,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 13.331,
+            "displayMs": 10.461
+          },
+          {
+            "key": 48,
+            "dispatch": 0,
+            "frame": 4031,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 19.888,
+            "displayMs": 7.895
+          },
+          {
+            "key": 49,
+            "dispatch": 0,
+            "frame": 4036,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 9.269,
+            "displayMs": 6.314
+          },
+          {
+            "key": 50,
+            "dispatch": 0,
+            "frame": 4041,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 25.125,
+            "displayMs": 13.024
+          },
+          {
+            "key": 51,
+            "dispatch": 0,
+            "frame": 4046,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 14.657,
+            "displayMs": 11.63
+          },
+          {
+            "key": 52,
+            "dispatch": 0,
+            "frame": 4051,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 21.395,
+            "displayMs": 7.22
+          },
+          {
+            "key": 53,
+            "dispatch": 0,
+            "frame": 4058,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 18.915,
+            "displayMs": 15.965
+          },
+          {
+            "key": 54,
+            "dispatch": 0,
+            "frame": 4065,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 45.501,
+            "displayMs": 32.293
+          },
+          {
+            "key": 55,
+            "dispatch": 0,
+            "frame": 4069,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 10.491,
+            "displayMs": 7.489
+          },
+          {
+            "key": 56,
+            "dispatch": 0,
+            "frame": 4074,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 13.987,
+            "displayMs": 11.289
+          },
+          {
+            "key": 57,
+            "dispatch": 0,
+            "frame": 4079,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 22.99,
+            "displayMs": 8.432
+          },
+          {
+            "key": 58,
+            "dispatch": 0,
+            "frame": 4084,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 18.286,
+            "displayMs": 10.68
+          },
+          {
+            "key": 59,
+            "dispatch": 0,
+            "frame": 4091,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 38.536,
+            "displayMs": 28.21
+          },
+          {
+            "key": 60,
+            "dispatch": 0,
+            "frame": 4096,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 21.226,
+            "displayMs": 13.362
+          },
+          {
+            "key": 61,
+            "dispatch": 0,
+            "frame": 4101,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 10.151,
+            "displayMs": 7.238
+          },
+          {
+            "key": 62,
+            "dispatch": 0,
+            "frame": 4107,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 16.715,
+            "displayMs": 9.089
+          },
+          {
+            "key": 63,
+            "dispatch": 0,
+            "frame": 4115,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 31.923,
+            "displayMs": 28.865
+          },
+          {
+            "key": 64,
+            "dispatch": 0,
+            "frame": 4120,
+            "rgb": [
+              0,
+              238,
+              0
+            ],
+            "captureMs": 13.727,
+            "displayMs": 8.322
+          },
+          {
+            "key": 65,
+            "dispatch": 0,
+            "frame": 4126,
+            "rgb": [
+              221,
+              0,
+              0
+            ],
+            "captureMs": 32.562,
+            "displayMs": 29.573
+          }
+        ]
+      }
+    },
+    {
+      "case": "D",
+      "engine": "gl6",
+      "run": 1,
+      "errors": [],
+      "initial": {
+        "constructorMs": 25,
+        "renderMs": 104.2000002861023,
+        "paintMs": 104.80000019073486,
+        "heapDeltaMiB": 25,
+        "layers": [
+          [
+            1920,
+            1080,
+            "webgl2"
+          ]
+        ],
+        "probe": [
+          66.61764705882354,
+          56.486486486486484
+        ],
+        "labels": 300
+      },
+      "hit": {
+        "lastHit": "n0",
+        "overCount": 1,
+        "stats": {
+          "drawCalls": 3,
+          "uploadedBytes": 7576384,
+          "bufferBytes": 3054400,
+          "textureBytes": 4521984,
+          "renderedEdges": 30000,
+          "renderedSegments": 30000,
+          "sceneMs": 49.10000038146973,
+          "atlasMs": 19,
+          "submitMs": 4.899999618530273,
+          "overlayMs": 0.10000038146972656,
+          "droppedSprites": 0,
+          "domMounted": 0,
+          "domTotal": 0,
+          "frameMs": 73.10000038146973,
+          "renderedFrames": 1,
+          "nodes": 10000,
+          "edges": 30000,
+          "combos": 0,
+          "labels": 300,
+          "labelCandidates": 300,
+          "fullBuilds": 1,
+          "partialUpdates": 0
+        }
+      },
+      "hostMsToProbe": 133,
+      "pixels": {
+        "width": 1920,
+        "height": 1080,
+        "ink": 1630051,
+        "red": 346,
+        "probeColor": [
+          229,
+          55,
+          71
+        ]
+      },
+      "valid": true,
+      "frame": {
+        "samples": 600,
+        "median": 16.69999999999709,
+        "p95": 16.700000000004366,
+        "max": 16.80000000000291
+      },
+      "api": {
+        "samples": 600,
+        "median": 0.40000009536743164,
+        "p95": 0.7000002861022949,
+        "max": 1
+      },
+      "toNextRAF": {
+        "samples": 600,
+        "median": 16.799999713897705,
+        "p95": 17.5,
+        "max": 22.299999713897705
+      },
+      "heapMiB": 29,
+      "stats": {
+        "drawCalls": 3,
+        "uploadedBytes": 6400,
+        "bufferBytes": 3054400,
+        "textureBytes": 4521984,
+        "renderedEdges": 30000,
+        "renderedSegments": 30000,
+        "sceneMs": 0,
+        "atlasMs": 0.09999990463256836,
+        "submitMs": 0,
+        "overlayMs": 0,
+        "droppedSprites": 0,
+        "domMounted": 0,
+        "domTotal": 0,
+        "frameMs": 0.09999990463256836,
+        "renderedFrames": 616,
+        "nodes": 10000,
+        "edges": 30000,
+        "combos": 0,
+        "labels": 300,
+        "labelCandidates": 300,
+        "fullBuilds": 1,
+        "partialUpdates": 615
+      },
+      "endPosition": [
+        66.61764705882354,
+        56.486486486486484
+      ],
+      "zoom": 1,
+      "offset": [
+        0,
+        0
+      ]
+    },
+    {
+      "case": "D",
+      "engine": "gl6",
+      "run": 2,
+      "errors": [],
+      "initial": {
+        "constructorMs": 23.5,
+        "renderMs": 107.19999980926514,
+        "paintMs": 107.90000009536743,
+        "heapDeltaMiB": 24,
+        "layers": [
+          [
+            1920,
+            1080,
+            "webgl2"
+          ]
+        ],
+        "probe": [
+          66.61764705882354,
+          56.486486486486484
+        ],
+        "labels": 300
+      },
+      "hit": {
+        "lastHit": "n0",
+        "overCount": 1,
+        "stats": {
+          "drawCalls": 3,
+          "uploadedBytes": 7576384,
+          "bufferBytes": 3054400,
+          "textureBytes": 4521984,
+          "renderedEdges": 30000,
+          "renderedSegments": 30000,
+          "sceneMs": 50.90000009536743,
+          "atlasMs": 17.09999990463257,
+          "submitMs": 6.800000190734863,
+          "overlayMs": 0.19999980926513672,
+          "droppedSprites": 0,
+          "domMounted": 0,
+          "domTotal": 0,
+          "frameMs": 75,
+          "renderedFrames": 1,
+          "nodes": 10000,
+          "edges": 30000,
+          "combos": 0,
+          "labels": 300,
+          "labelCandidates": 300,
+          "fullBuilds": 1,
+          "partialUpdates": 0
+        }
+      },
+      "hostMsToProbe": 126,
+      "pixels": {
+        "width": 1920,
+        "height": 1080,
+        "ink": 1630051,
+        "red": 346,
+        "probeColor": [
+          229,
+          55,
+          71
+        ]
+      },
+      "valid": true,
+      "frame": {
+        "samples": 600,
+        "median": 16.69999999999709,
+        "p95": 16.799999999995634,
+        "max": 16.80000000000291
+      },
+      "api": {
+        "samples": 600,
+        "median": 0.40000009536743164,
+        "p95": 0.7000002861022949,
+        "max": 1
+      },
+      "toNextRAF": {
+        "samples": 600,
+        "median": 16.699999809265137,
+        "p95": 17.5,
+        "max": 17.800000190734863
+      },
+      "heapMiB": 29,
+      "stats": {
+        "drawCalls": 3,
+        "uploadedBytes": 6400,
+        "bufferBytes": 3054400,
+        "textureBytes": 4521984,
+        "renderedEdges": 30000,
+        "renderedSegments": 30000,
+        "sceneMs": 0,
+        "atlasMs": 0,
+        "submitMs": 0.10000038146972656,
+        "overlayMs": 0,
+        "droppedSprites": 0,
+        "domMounted": 0,
+        "domTotal": 0,
+        "frameMs": 0.10000038146972656,
+        "renderedFrames": 616,
+        "nodes": 10000,
+        "edges": 30000,
+        "combos": 0,
+        "labels": 300,
+        "labelCandidates": 300,
+        "fullBuilds": 1,
+        "partialUpdates": 615
+      },
+      "endPosition": [
+        66.61764705882354,
+        56.486486486486484
+      ],
+      "zoom": 1,
+      "offset": [
+        0,
+        0
+      ]
+    },
+    {
+      "case": "D",
+      "engine": "gl6",
+      "run": 3,
+      "errors": [],
+      "initial": {
+        "constructorMs": 27,
+        "renderMs": 110.09999990463257,
+        "paintMs": 110.80000019073486,
+        "heapDeltaMiB": 25,
+        "layers": [
+          [
+            1920,
+            1080,
+            "webgl2"
+          ]
+        ],
+        "probe": [
+          66.61764705882354,
+          56.486486486486484
+        ],
+        "labels": 300
+      },
+      "hit": {
+        "lastHit": "n0",
+        "overCount": 1,
+        "stats": {
+          "drawCalls": 3,
+          "uploadedBytes": 7576384,
+          "bufferBytes": 3054400,
+          "textureBytes": 4521984,
+          "renderedEdges": 30000,
+          "renderedSegments": 30000,
+          "sceneMs": 50.700000286102295,
+          "atlasMs": 19.09999990463257,
+          "submitMs": 6.199999809265137,
+          "overlayMs": 0.09999990463256836,
+          "droppedSprites": 0,
+          "domMounted": 0,
+          "domTotal": 0,
+          "frameMs": 76.09999990463257,
+          "renderedFrames": 1,
+          "nodes": 10000,
+          "edges": 30000,
+          "combos": 0,
+          "labels": 300,
+          "labelCandidates": 300,
+          "fullBuilds": 1,
+          "partialUpdates": 0
+        }
+      },
+      "hostMsToProbe": 140,
+      "pixels": {
+        "width": 1920,
+        "height": 1080,
+        "ink": 1630051,
+        "red": 346,
+        "probeColor": [
+          229,
+          55,
+          71
+        ]
+      },
+      "valid": true,
+      "frame": {
+        "samples": 600,
+        "median": 16.69999999999709,
+        "p95": 16.700000000004366,
+        "max": 16.80000000000291
+      },
+      "api": {
+        "samples": 600,
+        "median": 0.40000009536743164,
+        "p95": 0.7000002861022949,
+        "max": 0.9000000953674316
+      },
+      "toNextRAF": {
+        "samples": 600,
+        "median": 16.700000286102295,
+        "p95": 17.59999990463257,
+        "max": 20.800000190734863
+      },
+      "heapMiB": 29,
+      "stats": {
+        "drawCalls": 3,
+        "uploadedBytes": 6400,
+        "bufferBytes": 3054400,
+        "textureBytes": 4521984,
+        "renderedEdges": 30000,
+        "renderedSegments": 30000,
+        "sceneMs": 0,
+        "atlasMs": 0,
+        "submitMs": 0.09999990463256836,
+        "overlayMs": 0,
+        "droppedSprites": 0,
+        "domMounted": 0,
+        "domTotal": 0,
+        "frameMs": 0.09999990463256836,
+        "renderedFrames": 616,
+        "nodes": 10000,
+        "edges": 30000,
+        "combos": 0,
+        "labels": 300,
+        "labelCandidates": 300,
+        "fullBuilds": 1,
+        "partialUpdates": 615
+      },
+      "endPosition": [
+        66.61764705882354,
+        56.486486486486484
+      ],
+      "zoom": 1,
+      "offset": [
+        0,
+        0
+      ]
+    },
+    {
+      "case": "D",
+      "engine": "gl6",
+      "run": 4,
+      "errors": [],
+      "initial": {
+        "constructorMs": 25.800000190734863,
+        "renderMs": 109,
+        "paintMs": 109.7000002861023,
+        "heapDeltaMiB": 25,
+        "layers": [
+          [
+            1920,
+            1080,
+            "webgl2"
+          ]
+        ],
+        "probe": [
+          66.61764705882354,
+          56.486486486486484
+        ],
+        "labels": 300
+      },
+      "hit": {
+        "lastHit": "n0",
+        "overCount": 1,
+        "stats": {
+          "drawCalls": 3,
+          "uploadedBytes": 7576384,
+          "bufferBytes": 3054400,
+          "textureBytes": 4521984,
+          "renderedEdges": 30000,
+          "renderedSegments": 30000,
+          "sceneMs": 51.90000009536743,
+          "atlasMs": 19,
+          "submitMs": 5.800000190734863,
+          "overlayMs": 0.19999980926513672,
+          "droppedSprites": 0,
+          "domMounted": 0,
+          "domTotal": 0,
+          "frameMs": 76.90000009536743,
+          "renderedFrames": 1,
+          "nodes": 10000,
+          "edges": 30000,
+          "combos": 0,
+          "labels": 300,
+          "labelCandidates": 300,
+          "fullBuilds": 1,
+          "partialUpdates": 0
+        }
+      },
+      "hostMsToProbe": 139,
+      "pixels": {
+        "width": 1920,
+        "height": 1080,
+        "ink": 1630051,
+        "red": 346,
+        "probeColor": [
+          229,
+          55,
+          71
+        ]
+      },
+      "valid": true,
+      "frame": {
+        "samples": 600,
+        "median": 16.69999999999709,
+        "p95": 16.700000000004366,
+        "max": 16.80000000000291
+      },
+      "api": {
+        "samples": 600,
+        "median": 0.40000009536743164,
+        "p95": 0.6999998092651367,
+        "max": 0.8000001907348633
+      },
+      "toNextRAF": {
+        "samples": 600,
+        "median": 16.699999809265137,
+        "p95": 17.5,
+        "max": 17.800000190734863
+      },
+      "heapMiB": 32,
+      "stats": {
+        "drawCalls": 3,
+        "uploadedBytes": 6400,
+        "bufferBytes": 3054400,
+        "textureBytes": 4521984,
+        "renderedEdges": 30000,
+        "renderedSegments": 30000,
+        "sceneMs": 0.20000028610229492,
+        "atlasMs": 0,
+        "submitMs": 0.09999990463256836,
+        "overlayMs": 0,
+        "droppedSprites": 0,
+        "domMounted": 0,
+        "domTotal": 0,
+        "frameMs": 0.3000001907348633,
+        "renderedFrames": 616,
+        "nodes": 10000,
+        "edges": 30000,
+        "combos": 0,
+        "labels": 300,
+        "labelCandidates": 300,
+        "fullBuilds": 1,
+        "partialUpdates": 615
+      },
+      "endPosition": [
+        66.61764705882354,
+        56.486486486486484
+      ],
+      "zoom": 1,
+      "offset": [
+        0,
+        0
+      ]
+    }
+  ],
+  "sha256": {
+    "dist/gl6.min.js": "822cc052e6fb47c69aaa668943b3e3d0aa7dd1bf42ad9431f1766855253b072d",
+    "bench/data.mjs": "ae0c5852dc35576c0e7d8adf1f11ac538ac6ccb7d174eaba13de48e89c06782e",
+    "bench/page.mjs": "a115e7dc9e4a3963590bf606b87af3eb179d5e86d892e73737147c2ab038db5c"
+  },
+  "browser": "158.0.8127.109",
+  "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+    "texture": 16384,
+    "dpr": 1
+  }
+}

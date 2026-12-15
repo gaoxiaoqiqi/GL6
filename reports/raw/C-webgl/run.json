@@ -1,0 +1,23 @@
+{
+  "name": "C-webgl",
+  "env": {
+    "BROWSER": "chrome",
+    "DPR": 1,
+    "RUNS": 1,
+    "MS": 30000,
+    "WARMUP": 1500,
+    "REPLAYS": 5,
+    "ADAPTIVE": 0,
+    "TIMEOUT": 43200000,
+    "TRACE_BATCHES": 0,
+    "ALLOW_FAILURES": "",
+    "ENGINES": "webgl",
+    "SHOT_TIMEOUT": 600000,
+    "CASES": "C",
+    "OUT": "C-webgl"
+  },
+  "started": "2026-12-13T13:28:37.062Z",
+  "elapsedMs": 29946807,
+  "code": 0,
+  "complete": true
+}

@@ -1,0 +1,32 @@
+
+> gl6@0.1.0 test:package
+> node tests/consumer.mjs
+
+
+  dist/chunks/algorithms-ZBDS26OM.js  685.5kb
+  dist/chunks/embedded-BCPYDZAC.js    326.3kb
+  dist/index.js                       262.1kb
+  dist/chunks/chunk-DPTCIMOB.js        14.3kb
+  dist/chunks/chunk-NYZDZLPQ.js        11.0kb
+  dist/chunks/chunk-FKYVIOLA.js         3.1kb
+  dist/chunks/chunk-WVK4IGTB.js         1.1kb
+  dist/analysis.js                      164b 
+
+⚡ Done in 36ms
+
+  dist/gl6.min.js  835.1kb
+
+⚡ Done in 29ms
+Verified G6 5.1.1 reference, 10 categories, 61 groups, 182 programs and 182 live screenshots. Gallery SHA-256 5f7f684ee75d2b68407784d88021a8d77b54f684f786dc51766d470c9ca9c2b7
+gl6-0.1.0.tgz
+
+added 1 package in 357ms
+OK packaged runtime, examples and documentation match 274 files
+OK Node ESM and layout in isolation
+OK TypeScript strict, skipLibCheck=false
+OK browser app
+OK browser bundled
+OK browser node_modules/gl6/examples/index
+OK browser node_modules/gl6/examples/playground
+OK browser node_modules/gl6/examples/gallery/index
+Installed and checked ./.temp/gl6-0.1.0.tgz

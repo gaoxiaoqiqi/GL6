@@ -1,0 +1,176 @@
+{
+  "nodes": [
+    {
+      "id": "app",
+      "type": "circle",
+      "data": {
+        "name": "应用端"
+      },
+      "style": {
+        "x": 96,
+        "y": 222,
+        "size": 88,
+        "fill": "#305ad0",
+        "labelFill": "#ffffff",
+        "labelFontSize": 15,
+        "labelFontWeight": 600,
+        "labelPlacement": "center"
+      }
+    },
+    {
+      "id": "hub",
+      "type": "hexagon",
+      "data": {
+        "name": "数据中心"
+      },
+      "style": {
+        "x": 396,
+        "y": 222,
+        "size": 116,
+        "fill": "#127e72",
+        "labelFill": "#ffffff",
+        "labelFontSize": 15,
+        "labelFontWeight": 600,
+        "labelPlacement": "center"
+      }
+    },
+    {
+      "id": "sync",
+      "type": "circle",
+      "data": {
+        "name": "异步任务"
+      },
+      "style": {
+        "x": 686,
+        "y": 92,
+        "size": 88,
+        "fill": "#754fcc",
+        "labelFill": "#ffffff",
+        "labelFontSize": 15,
+        "labelFontWeight": 600,
+        "labelPlacement": "center"
+      }
+    },
+    {
+      "id": "backup",
+      "type": "circle",
+      "data": {
+        "name": "备份库"
+      },
+      "style": {
+        "x": 686,
+        "y": 352,
+        "size": 88,
+        "fill": "#a95232",
+        "labelFill": "#ffffff",
+        "labelFontSize": 15,
+        "labelFontWeight": 600,
+        "labelPlacement": "center"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "read",
+      "source": "app",
+      "target": "hub",
+      "style": {
+        "labelText": "读取",
+        "labelBackground": true,
+        "labelBackgroundFill": "#ffffff",
+        "labelFill": "#334861",
+        "labelFontSize": 14,
+        "loopPlacement": "top",
+        "loopDist": 75
+      }
+    },
+    {
+      "id": "write",
+      "source": "app",
+      "target": "hub",
+      "style": {
+        "labelText": "写入",
+        "labelBackground": true,
+        "labelBackgroundFill": "#ffffff",
+        "labelFill": "#334861",
+        "labelFontSize": 14,
+        "loopPlacement": "top",
+        "loopDist": 75
+      }
+    },
+    {
+      "id": "ack",
+      "source": "hub",
+      "target": "app",
+      "style": {
+        "labelText": "确认",
+        "labelBackground": true,
+        "labelBackgroundFill": "#ffffff",
+        "labelFill": "#334861",
+        "labelFontSize": 14,
+        "loopPlacement": "top",
+        "loopDist": 75
+      }
+    },
+    {
+      "id": "emit",
+      "source": "hub",
+      "target": "sync",
+      "style": {
+        "labelText": "发送",
+        "labelBackground": true,
+        "labelBackgroundFill": "#ffffff",
+        "labelFill": "#334861",
+        "labelFontSize": 14,
+        "loopPlacement": "top",
+        "loopDist": 75
+      }
+    },
+    {
+      "id": "retry",
+      "source": "sync",
+      "target": "sync",
+      "style": {
+        "labelText": "重试",
+        "labelBackground": true,
+        "labelBackgroundFill": "#ffffff",
+        "labelFill": "#334861",
+        "labelFontSize": 14,
+        "loopPlacement": "top",
+        "loopDist": 75
+      }
+    },
+    {
+      "id": "persist",
+      "source": "sync",
+      "target": "backup",
+      "style": {
+        "labelText": "落库",
+        "labelBackground": true,
+        "labelBackgroundFill": "#ffffff",
+        "labelFill": "#334861",
+        "labelFontSize": 14,
+        "loopPlacement": "top",
+        "loopDist": 75
+      }
+    },
+    {
+      "id": "restore",
+      "source": "backup",
+      "target": "hub",
+      "style": {
+        "labelText": "恢复",
+        "labelBackground": true,
+        "labelBackgroundFill": "#ffffff",
+        "labelFill": "#334861",
+        "labelFontSize": 14,
+        "loopPlacement": "top",
+        "loopDist": 75,
+        "lineDash": [
+          5,
+          4
+        ]
+      }
+    }
+  ]
+}

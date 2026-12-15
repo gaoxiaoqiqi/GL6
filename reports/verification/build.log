@@ -1,0 +1,19 @@
+
+> gl6@0.1.0 build
+> node scripts/build.mjs && tsc --emitDeclarationOnly && node scripts/notices.mjs
+
+
+  dist/chunks/algorithms-ZBDS26OM.js  685.5kb
+  dist/chunks/embedded-BCPYDZAC.js    326.3kb
+  dist/index.js                       262.1kb
+  dist/chunks/chunk-DPTCIMOB.js        14.3kb
+  dist/chunks/chunk-NYZDZLPQ.js        11.0kb
+  dist/chunks/chunk-FKYVIOLA.js         3.1kb
+  dist/chunks/chunk-WVK4IGTB.js         1.1kb
+  dist/analysis.js                      164b 
+
+⚡ Done in 38ms
+
+  dist/gl6.min.js  835.1kb
+
+⚡ Done in 31ms

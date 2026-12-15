@@ -1,0 +1,41 @@
+
+> gl6@0.1.0 test:gallery:matrix
+> node tests/gallery.mjs --matrix
+
+PASS chrome 20/182 layout/force-directed/atlas2
+PASS chrome 40/182 layout/dendrogram/basic
+PASS chrome 60/182 layout/fruchterman/basic
+PASS chrome 80/182 element/node/html
+PASS chrome 100/182 element/label/word-wrap
+PASS chrome 120/182 behavior/create-edge/by-click
+PASS chrome 140/182 animation/basic/combo-collapse-expand
+PASS chrome 160/182 plugin/legend/click
+PASS chrome 180/182 performance/massive-data/5000
+PASS firefox 20/182 layout/force-directed/atlas2
+PASS firefox 40/182 layout/dendrogram/basic
+PASS firefox 60/182 layout/fruchterman/basic
+PASS firefox 80/182 element/node/html
+PASS firefox 100/182 element/label/word-wrap
+PASS firefox 120/182 behavior/create-edge/by-click
+PASS firefox 140/182 animation/basic/combo-collapse-expand
+PASS firefox 160/182 plugin/legend/click
+PASS firefox 180/182 performance/massive-data/5000
+PASS webkit 20/182 layout/force-directed/atlas2
+PASS webkit 40/182 layout/dendrogram/basic
+PASS webkit 60/182 layout/fruchterman/basic
+PASS webkit 80/182 element/node/html
+PASS webkit 100/182 element/label/word-wrap
+PASS webkit 120/182 behavior/create-edge/by-click
+PASS webkit 140/182 animation/basic/combo-collapse-expand
+PASS webkit 160/182 plugin/legend/click
+PASS webkit 180/182 performance/massive-data/5000
+PASS compact 20/182 layout/force-directed/atlas2
+PASS compact 40/182 layout/dendrogram/basic
+PASS compact 60/182 layout/fruchterman/basic
+PASS compact 80/182 element/node/html
+PASS compact 100/182 element/label/word-wrap
+PASS compact 120/182 behavior/create-edge/by-click
+PASS compact 140/182 animation/basic/combo-collapse-expand
+PASS compact 160/182 plugin/legend/click
+PASS compact 180/182 performance/massive-data/5000
+Gallery checks 728 passed and 0 failed, 312 panel actions

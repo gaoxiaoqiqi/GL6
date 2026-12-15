@@ -1,0 +1,143 @@
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#container {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+body {
+  font:
+    13px/1.5 -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    'PingFang SC',
+    'Microsoft YaHei',
+    sans-serif;
+  background: white;
+  color: #24354d;
+}
+#container {
+  position: relative;
+  isolation: isolate;
+}
+#panel {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: calc(100% - 24px);
+  z-index: 10;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+#panel > * {
+  pointer-events: auto;
+}
+#panel button,
+#panel label,
+#panel > span {
+  padding: 6px 10px;
+  background: rgba(255, 255, 255, 0.96);
+  color: #33465f;
+  box-shadow: 0 1px 4px rgba(27, 42, 86, 0.06);
+  border: 1px solid #dfe5ef;
+  border-radius: 5px;
+}
+#panel label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+#panel input,
+#panel select,
+#panel button,
+#panel label,
+#panel > span {
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+#panel input[type='range'] {
+  width: 85px;
+  accent-color: #6236f5;
+}
+#panel select {
+  background: transparent;
+  border: 0;
+  max-width: 36vw;
+  color: #5432da;
+}
+#panel button,
+#panel select {
+  cursor: pointer;
+}
+#panel button:enabled:hover {
+  color: #6723fc;
+  border-color: #9a78fa;
+}
+#panel [aria-busy='true'],
+#panel button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+#message {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  padding: 7px 13px;
+  border-radius: 6px;
+  max-width: 90%;
+  background: rgba(25, 35, 55, 0.85);
+  backdrop-filter: blur(8px);
+  color: white;
+  pointer-events: none;
+  font-size: 12px;
+  width: max-content;
+  text-align: center;
+}
+#failure {
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  padding: 20px;
+  color: #9f2f32;
+  background: #fff8f7;
+  white-space: pre-wrap;
+  word-break: break-word;
+  z-index: 100;
+  font:
+    13px/1.6 ui-monospace,
+    monospace;
+}
+[data-thumbnail] #panel,
+[data-thumbnail] #message {
+  display: none;
+}
+@media (max-width: 400px) {
+  #panel {
+    right: 6px;
+    top: 6px;
+    gap: 4px;
+    max-width: calc(100% - 12px);
+  }
+  #panel button,
+  #panel label {
+    padding: 4px 6px;
+  }
+  #panel input[type='range'] {
+    width: 55px;
+  }
+}
+[data-thumbnail] #container :focus {
+  outline: none !important;
+}

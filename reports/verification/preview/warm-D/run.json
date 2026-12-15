@@ -1,0 +1,23 @@
+{
+  "name": "warm-D",
+  "env": {
+    "BROWSER": "chrome",
+    "DPR": 1,
+    "RUNS": 1,
+    "MS": 60000,
+    "WARMUP": 1500,
+    "REPLAYS": 5,
+    "ADAPTIVE": 0,
+    "TIMEOUT": 90000,
+    "TRACE_BATCHES": 60,
+    "TRACE_BLOCK": 6,
+    "ALLOW_FAILURES": "",
+    "ENGINES": "canvas,gl6",
+    "CASES": "D",
+    "OUT": "warm-D"
+  },
+  "started": "2026-12-13T21:48:29.246Z",
+  "elapsedMs": 677746,
+  "code": 0,
+  "complete": true
+}

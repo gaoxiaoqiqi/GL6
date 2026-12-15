@@ -1,0 +1,91 @@
+{
+  "date": "2026-12-14T07:53:37.179Z",
+  "browser": "158.0.8127.109",
+  "sha256": "822cc052e6fb47c69aaa668943b3e3d0aa7dd1bf42ad9431f1766855253b072d",
+  "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+    "texture": 16384,
+    "dpr": 1
+  },
+  "normal": {
+    "filename": "with-labels.png",
+    "sha256": "df8aefcd55e6c60daaeba03ce30ed29646dd28aef3f12509ca00e707505c0707",
+    "labels": 300,
+    "nodes": 10000,
+    "centers": 9979,
+    "unmatchedCenterIds": [
+      "n168",
+      "n267",
+      "n300",
+      "n366",
+      "n432",
+      "n498",
+      "n564",
+      "n630",
+      "n696",
+      "n762",
+      "n795",
+      "n828",
+      "n861",
+      "n927",
+      "n993",
+      "n1059",
+      "n1125",
+      "n1323",
+      "n4790",
+      "n4988",
+      "n5250"
+    ],
+    "labelWindows": 300,
+    "darkWindows": 300,
+    "icons": 0,
+    "whiteCenters": 0,
+    "redBadges": 0,
+    "dimensions": [
+      1920,
+      1080
+    ]
+  },
+  "control": {
+    "filename": "without-labels.png",
+    "sha256": "a5c58ab5f36b96b51530baf779d526b5e8770372e7684e8b5262f0c13a2d434a",
+    "labels": 0,
+    "nodes": 10000,
+    "centers": 10000,
+    "unmatchedCenterIds": [],
+    "labelWindows": 300,
+    "darkWindows": 0,
+    "icons": 0,
+    "whiteCenters": 0,
+    "redBadges": 0,
+    "dimensions": [
+      1920,
+      1080
+    ]
+  },
+  "sameAsB": true,
+  "sameAsD": true,
+  "recovered": [
+    "n168",
+    "n267",
+    "n300",
+    "n366",
+    "n432",
+    "n498",
+    "n564",
+    "n630",
+    "n696",
+    "n762",
+    "n795",
+    "n828",
+    "n861",
+    "n927",
+    "n993",
+    "n1059",
+    "n1125",
+    "n1323",
+    "n4790",
+    "n4988",
+    "n5250"
+  ]
+}

@@ -1,0 +1,3287 @@
+{
+  "started": "2026-12-14T08:01:54.417Z",
+  "browser": "chrome",
+  "version": "158.0.8127.109",
+  "packageSha256": "822cc052e6fb47c69aaa668943b3e3d0aa7dd1bf42ad9431f1766855253b072d",
+  "contentSha256": "5f7f684ee75d2b68407784d88021a8d77b54f684f786dc51766d470c9ca9c2b7",
+  "results": [
+    {
+      "id": "feature/default/theme",
+      "route": "/zh/examples/feature/default/theme/",
+      "filename": "gl6-feature-default-theme.html",
+      "bytes": 904307,
+      "sha256": "c2a089c35ecdc71b94446146fbd4a0512f82b311abe672528de6de1bcd051aa4",
+      "nodes": 7167,
+      "edges": 5421,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 92859,
+        "colors": 321
+      },
+      "offline": true
+    },
+    {
+      "id": "feature/default/lite-solar-system",
+      "route": "/zh/examples/feature/default/lite-solar-system/",
+      "filename": "gl6-feature-default-lite-solar-system.html",
+      "bytes": 1723950,
+      "sha256": "122852789d1de44a4ffc6b1cc8f4190ab2284a71c2916ed8f474c485b9c6b648",
+      "nodes": 4,
+      "edges": 0,
+      "combos": 0,
+      "renderer": "three",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 115260,
+        "colors": 581
+      },
+      "offline": true
+    },
+    {
+      "id": "feature/default/3d-massive",
+      "route": "/zh/examples/feature/default/3d-massive/",
+      "filename": "gl6-feature-default-3d-massive.html",
+      "bytes": 1718851,
+      "sha256": "8142964553366e9e18e049d5066d395eacb8168c51871f81ed363294838947a8",
+      "nodes": 7167,
+      "edges": 5421,
+      "combos": 0,
+      "renderer": "three",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 237299,
+        "colors": 801
+      },
+      "offline": true
+    },
+    {
+      "id": "feature/default/unicorns-investors",
+      "route": "/zh/examples/feature/default/unicorns-investors/",
+      "filename": "gl6-feature-default-unicorns-investors.html",
+      "bytes": 904956,
+      "sha256": "0fa07aa62a1b742332742636dff423689a366c5420e9934a6a7d190e982b9ed0",
+      "nodes": 1086,
+      "edges": 1247,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 49748,
+        "colors": 76
+      },
+      "offline": true
+    },
+    {
+      "id": "scene-case/default/battle-array",
+      "route": "/zh/examples/scene-case/default/battle-array/",
+      "filename": "gl6-scene-case-default-battle-array.html",
+      "bytes": 904870,
+      "sha256": "341426ad10ea16b6a43998046e9f53a7890174dd5633bd401db850400c641809",
+      "nodes": 12,
+      "edges": 0,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 347208,
+        "colors": 270
+      },
+      "offline": true
+    },
+    {
+      "id": "scene-case/default/music-festival",
+      "route": "/zh/examples/scene-case/default/music-festival/",
+      "filename": "gl6-scene-case-default-music-festival.html",
+      "bytes": 904188,
+      "sha256": "03a9c04fef8e860d7db31c1e2333d6aa517cfca19ac4795c2f4fdcdb4262d9b7",
+      "nodes": 35,
+      "edges": 0,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 125609,
+        "colors": 188
+      },
+      "offline": true
+    },
+    {
+      "id": "scene-case/default/fund-flow",
+      "route": "/zh/examples/scene-case/default/fund-flow/",
+      "filename": "gl6-scene-case-default-fund-flow.html",
+      "bytes": 904354,
+      "sha256": "b3db9f32f3e17aa5093aa4e2e0f05f6a27387c1022c44d22d3f795b8aeb1cdb1",
+      "nodes": 11,
+      "edges": 10,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 31940,
+        "colors": 104
+      },
+      "offline": true
+    },
+    {
+      "id": "scene-case/default/organization-chart",
+      "route": "/zh/examples/scene-case/default/organization-chart/",
+      "filename": "gl6-scene-case-default-organization-chart.html",
+      "bytes": 904996,
+      "sha256": "aa1d3beb83e3ed9f7d55539e71143a44fe65e2a6cf9fbe248af270c39fa9638e",
+      "nodes": 10,
+      "edges": 9,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 24739,
+        "colors": 314
+      },
+      "offline": true
+    },
+    {
+      "id": "scene-case/default/performance-diagnosis-flowchart",
+      "route": "/zh/examples/scene-case/default/performance-diagnosis-flowchart/",
+      "filename": "gl6-scene-case-default-performance-diagnosis-flowchart.html",
+      "bytes": 904054,
+      "sha256": "4afe2cd7269f65d9143394ef5319d5c3c99d1c6d3749db0b4f541b77989bbb3f",
+      "nodes": 15,
+      "edges": 14,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 71127,
+        "colors": 79
+      },
+      "offline": true
+    },
+    {
+      "id": "scene-case/default/sub-graph",
+      "route": "/zh/examples/scene-case/default/sub-graph/",
+      "filename": "gl6-scene-case-default-sub-graph.html",
+      "bytes": 904433,
+      "sha256": "1a385cf0ce5d4efe90bf4a4dcef13b9de6324fa6b7588c3d69009114626d9e8f",
+      "nodes": 4,
+      "edges": 4,
+      "combos": 4,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 27761,
+        "colors": 169
+      },
+      "offline": true
+    },
+    {
+      "id": "scene-case/default/why-do-cats",
+      "route": "/zh/examples/scene-case/default/why-do-cats/",
+      "filename": "gl6-scene-case-default-why-do-cats.html",
+      "bytes": 904611,
+      "sha256": "dd3b8329aa0bcd9d6affcf53e8cefa6b4ebd4a59dcc4d61aa303c61b3f668ded",
+      "nodes": 37,
+      "edges": 0,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 77364,
+        "colors": 101
+      },
+      "offline": true
+    },
+    {
+      "id": "scene-case/default/snake-flow-diagram",
+      "route": "/zh/examples/scene-case/default/snake-flow-diagram/",
+      "filename": "gl6-scene-case-default-snake-flow-diagram.html",
+      "bytes": 904029,
+      "sha256": "de22837a664b4ceb07b7787ef41129dfb60f2660be644bd49b8db01b4d77a7e6",
+      "nodes": 16,
+      "edges": 15,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 27885,
+        "colors": 69
+      },
+      "offline": true
+    },
+    {
+      "id": "scene-case/tree-graph/indented-tree",
+      "route": "/zh/examples/scene-case/tree-graph/indented-tree/",
+      "filename": "gl6-scene-case-tree-graph-indented-tree.html",
+      "bytes": 908443,
+      "sha256": "606676b9844d5c55189e93620ec265d6b2b8bd1c73c04a5e271afd2df44ac42e",
+      "nodes": 17,
+      "edges": 16,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 25649,
+        "colors": 146
+      },
+      "offline": true
+    },
+    {
+      "id": "scene-case/tree-graph/mindmap",
+      "route": "/zh/examples/scene-case/tree-graph/mindmap/",
+      "filename": "gl6-scene-case-tree-graph-mindmap.html",
+      "bytes": 908447,
+      "sha256": "c475ba957947ae2a7866dd82c124f8405dcc0183321fd6e7dd555d28755d2f0f",
+      "nodes": 17,
+      "edges": 16,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 58748,
+        "colors": 164
+      },
+      "offline": true
+    },
+    {
+      "id": "scene-case/tree-graph/anti-procrastination-fishbone",
+      "route": "/zh/examples/scene-case/tree-graph/anti-procrastination-fishbone/",
+      "filename": "gl6-scene-case-tree-graph-anti-procrastination-fishbone.html",
+      "bytes": 903862,
+      "sha256": "0f53bfa44188e660dac07281db81f8f624d5f704a7b0a7f0044e4d6101f93266",
+      "nodes": 17,
+      "edges": 16,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 31237,
+        "colors": 141
+      },
+      "offline": true
+    },
+    {
+      "id": "scene-case/tree-graph/product-fishbone",
+      "route": "/zh/examples/scene-case/tree-graph/product-fishbone/",
+      "filename": "gl6-scene-case-tree-graph-product-fishbone.html",
+      "bytes": 903898,
+      "sha256": "7e187e2cbe730c4a26f20f5ed06f89409a99f2e90902e430db0dbc68cbb76c0f",
+      "nodes": 20,
+      "edges": 19,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 33040,
+        "colors": 141
+      },
+      "offline": true
+    },
+    {
+      "id": "scene-case/tree-graph/radial-dendrogram",
+      "route": "/zh/examples/scene-case/tree-graph/radial-dendrogram/",
+      "filename": "gl6-scene-case-tree-graph-radial-dendrogram.html",
+      "bytes": 903195,
+      "sha256": "0f1ba2d3add452da72ebd22ac36df521c326a82a73b7c2cdb495ce86cbfbe291",
+      "nodes": 61,
+      "edges": 60,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 21562,
+        "colors": 165
+      },
+      "offline": true
+    },
+    {
+      "id": "scene-case/tree-graph/radial-compact-tree",
+      "route": "/zh/examples/scene-case/tree-graph/radial-compact-tree/",
+      "filename": "gl6-scene-case-tree-graph-radial-compact-tree.html",
+      "bytes": 903196,
+      "sha256": "c84b36a4cd79b75159adacb884ad9993d8e0ab5dfcedbe00cedd588422b6aee6",
+      "nodes": 29,
+      "edges": 28,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 18661,
+        "colors": 124
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/force-directed/force",
+      "route": "/zh/examples/layout/force-directed/force/",
+      "filename": "gl6-layout-force-directed-force.html",
+      "bytes": 905254,
+      "sha256": "ab07b08556d4b5dfa9d33580cbf8fc7107dcd164319b89ab280bab0dfa078858",
+      "nodes": 38,
+      "edges": 51,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 36347,
+        "colors": 165
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/force-directed/atlas2",
+      "route": "/zh/examples/layout/force-directed/atlas2/",
+      "filename": "gl6-layout-force-directed-atlas2.html",
+      "bytes": 905263,
+      "sha256": "161de3ef5c1ced7e63d4274d67088ba50d78d071720ff5652725cd73d6f3ad79",
+      "nodes": 38,
+      "edges": 51,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 33785,
+        "colors": 153
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/force-directed/d3-force",
+      "route": "/zh/examples/layout/force-directed/d3-force/",
+      "filename": "gl6-layout-force-directed-d3-force.html",
+      "bytes": 905266,
+      "sha256": "166b03743110664df88206388267eeaeefe5b025a9b5ab7902261d537d380a6f",
+      "nodes": 38,
+      "edges": 51,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 54121,
+        "colors": 170
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/force-directed/functional-params",
+      "route": "/zh/examples/layout/force-directed/functional-params/",
+      "filename": "gl6-layout-force-directed-functional-params.html",
+      "bytes": 905281,
+      "sha256": "d3271fd03dffef42ad581a4a9a31bd0c9734fabdba71312cf926fb1e6deeae2a",
+      "nodes": 38,
+      "edges": 51,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 29922,
+        "colors": 149
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/force-directed/prevent-overlap",
+      "route": "/zh/examples/layout/force-directed/prevent-overlap/",
+      "filename": "gl6-layout-force-directed-prevent-overlap.html",
+      "bytes": 905288,
+      "sha256": "bfb2df5cd94829b32855dc90da141b2a65fbebc08cff86d5fc51dc496a88d071",
+      "nodes": 38,
+      "edges": 51,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 98654,
+        "colors": 186
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/force-directed/drag-fixed",
+      "route": "/zh/examples/layout/force-directed/drag-fixed/",
+      "filename": "gl6-layout-force-directed-drag-fixed.html",
+      "bytes": 902799,
+      "sha256": "134ef7ca9057c17ca9a956b8b617d2dd5235157ee41d73b577df7663861aa117",
+      "nodes": 28,
+      "edges": 32,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 30455,
+        "colors": 141
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/force-directed/bubbles",
+      "route": "/zh/examples/layout/force-directed/bubbles/",
+      "filename": "gl6-layout-force-directed-bubbles.html",
+      "bytes": 905265,
+      "sha256": "93490eb8411833708af924e75fcb130e89222e9ca2d25eb2a0928064e3e0ac7d",
+      "nodes": 47,
+      "edges": 0,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 137808,
+        "colors": 99
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/force-directed/3d-force",
+      "route": "/zh/examples/layout/force-directed/3d-force/",
+      "filename": "gl6-layout-force-directed-3d-force.html",
+      "bytes": 1718917,
+      "sha256": "b80fdc48c96bb7caf6c56b47d447a7461728a1a9f3dd4cbcc99346c7a4db7cda",
+      "nodes": 77,
+      "edges": 254,
+      "combos": 0,
+      "renderer": "three",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 70065,
+        "colors": 593
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/force-directed/mesh",
+      "route": "/zh/examples/layout/force-directed/mesh/",
+      "filename": "gl6-layout-force-directed-mesh.html",
+      "bytes": 902522,
+      "sha256": "dc677e191dd14d6ba18b4c7f15865b1c41066533a2622f76828bd8886e1f35cb",
+      "nodes": 165,
+      "edges": 304,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 61629,
+        "colors": 57
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/force-directed/collision",
+      "route": "/zh/examples/layout/force-directed/collision/",
+      "filename": "gl6-layout-force-directed-collision.html",
+      "bytes": 904531,
+      "sha256": "4920b4ce5fc1ccea7af7fcd007146f36c66c6b95df54fe7e82b70ec56f85213c",
+      "nodes": 84,
+      "edges": 0,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 160008,
+        "colors": 155
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/dagre/antv-dagre",
+      "route": "/zh/examples/layout/dagre/antv-dagre/",
+      "filename": "gl6-layout-dagre-antv-dagre.html",
+      "bytes": 903688,
+      "sha256": "7aac5f5307566c50ac88b25af6e78505deb56ccb9333172c2e307c42ac80948e",
+      "nodes": 10,
+      "edges": 12,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 27240,
+        "colors": 88
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/dagre/antv-dagre-combo",
+      "route": "/zh/examples/layout/dagre/antv-dagre-combo/",
+      "filename": "gl6-layout-dagre-antv-dagre-combo.html",
+      "bytes": 903809,
+      "sha256": "4bda18ff203beaec127d9790ddb7a5b50573b3c0bbe37a075857b5a921017cfa",
+      "nodes": 10,
+      "edges": 12,
+      "combos": 3,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 69446,
+        "colors": 141
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/dagre/dagre",
+      "route": "/zh/examples/layout/dagre/dagre/",
+      "filename": "gl6-layout-dagre-dagre.html",
+      "bytes": 903683,
+      "sha256": "af5cc1f74cf5b62c1307c2d6ff0fec4fb5b31a2af77c1c4372753a31b69e0aa2",
+      "nodes": 10,
+      "edges": 12,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 53770,
+        "colors": 126
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/combo-layout/combo-combined",
+      "route": "/zh/examples/layout/combo-layout/combo-combined/",
+      "filename": "gl6-layout-combo-layout-combo-combined.html",
+      "bytes": 902885,
+      "sha256": "0a79ae19c39bbe2efb5cf2d2b51f0c771345680c94e3167eb7a5574cb8aa63d2",
+      "nodes": 28,
+      "edges": 37,
+      "combos": 5,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 111516,
+        "colors": 203
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/compact-box/basic",
+      "route": "/zh/examples/layout/compact-box/basic/",
+      "filename": "gl6-layout-compact-box-basic.html",
+      "bytes": 903384,
+      "sha256": "6a8aa9d7d84eed7ce40c1d3e76327e4ce24311e0a38869196544a38fa2a1c200",
+      "nodes": 29,
+      "edges": 28,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 27686,
+        "colors": 120
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/compact-box/vertical",
+      "route": "/zh/examples/layout/compact-box/vertical/",
+      "filename": "gl6-layout-compact-box-vertical.html",
+      "bytes": 903393,
+      "sha256": "083906ce74390ba00935fa6f4568e0a13e089035c05282400a8c8b5d4e91f601",
+      "nodes": 29,
+      "edges": 28,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 34350,
+        "colors": 120
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/compact-box/radial",
+      "route": "/zh/examples/layout/compact-box/radial/",
+      "filename": "gl6-layout-compact-box-radial.html",
+      "bytes": 903386,
+      "sha256": "f987acfbdf9cc741d9ec80e26577bdd2eca53f5be1b8751e1ecb27c0580d2b1f",
+      "nodes": 29,
+      "edges": 28,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 21947,
+        "colors": 117
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/circular/basic",
+      "route": "/zh/examples/layout/circular/basic/",
+      "filename": "gl6-layout-circular-basic.html",
+      "bytes": 903018,
+      "sha256": "0fbb821837721e74aebec67406a7c2e4e7f3163f930c0c010bb7ff23a23984b9",
+      "nodes": 30,
+      "edges": 34,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 61611,
+        "colors": 157
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/circular/degree",
+      "route": "/zh/examples/layout/circular/degree/",
+      "filename": "gl6-layout-circular-degree.html",
+      "bytes": 903040,
+      "sha256": "744c6c4b431e9f62cf739cdb518f9aa2111fc4f90bfe0d971b570c949cfb0d8b",
+      "nodes": 30,
+      "edges": 34,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 61722,
+        "colors": 168
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/circular/spiral",
+      "route": "/zh/examples/layout/circular/spiral/",
+      "filename": "gl6-layout-circular-spiral.html",
+      "bytes": 903048,
+      "sha256": "0a003c3e8d55110723efd9c38e85d449dfbca9889a7dc853167119359288a5c2",
+      "nodes": 30,
+      "edges": 34,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 38708,
+        "colors": 172
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/circular/division",
+      "route": "/zh/examples/layout/circular/division/",
+      "filename": "gl6-layout-circular-division.html",
+      "bytes": 903046,
+      "sha256": "58ffb5d51bdd1cf1e10369374c272f7011ea0ae2e17edfb3d61cd32444eb035f",
+      "nodes": 30,
+      "edges": 34,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 47358,
+        "colors": 171
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/dendrogram/basic",
+      "route": "/zh/examples/layout/dendrogram/basic/",
+      "filename": "gl6-layout-dendrogram-basic.html",
+      "bytes": 903383,
+      "sha256": "f81ae9cabb1423045984cb08f7c4abd6963830d33a189f7a96caff68cecf6017",
+      "nodes": 29,
+      "edges": 28,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 19698,
+        "colors": 124
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/dendrogram/vertical",
+      "route": "/zh/examples/layout/dendrogram/vertical/",
+      "filename": "gl6-layout-dendrogram-vertical.html",
+      "bytes": 903386,
+      "sha256": "f93ed908d676d10f8fad7b0cb3303f4b84e17e79cccbedebe782d5ffd2bb469d",
+      "nodes": 29,
+      "edges": 28,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 20440,
+        "colors": 123
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/dendrogram/radial",
+      "route": "/zh/examples/layout/dendrogram/radial/",
+      "filename": "gl6-layout-dendrogram-radial.html",
+      "bytes": 903385,
+      "sha256": "f244a6d8e5472795bff2108eba318df066767f0a646cb4e8c777508e58386df3",
+      "nodes": 29,
+      "edges": 28,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 11665,
+        "colors": 118
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/mindmap/auto-side",
+      "route": "/zh/examples/layout/mindmap/auto-side/",
+      "filename": "gl6-layout-mindmap-auto-side.html",
+      "bytes": 903567,
+      "sha256": "b0664afc25fe4a566373083f7fa8606b1f7cfbeffb492dc2b1825815f849bed7",
+      "nodes": 15,
+      "edges": 14,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 35750,
+        "colors": 79
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/mindmap/right-side",
+      "route": "/zh/examples/layout/mindmap/right-side/",
+      "filename": "gl6-layout-mindmap-right-side.html",
+      "bytes": 903568,
+      "sha256": "99542218f59a1d91d38f40ef8ad49876fe42c5cef90e006eb6906444e5b1faac",
+      "nodes": 15,
+      "edges": 14,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 36349,
+        "colors": 80
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/mindmap/left-side",
+      "route": "/zh/examples/layout/mindmap/left-side/",
+      "filename": "gl6-layout-mindmap-left-side.html",
+      "bytes": 903568,
+      "sha256": "96c75d288d43076d17a7fa9831f140b35db93e069b63dd4f0346f6a5c0b9b7e7",
+      "nodes": 15,
+      "edges": 14,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 36335,
+        "colors": 81
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/mindmap/custom-side",
+      "route": "/zh/examples/layout/mindmap/custom-side/",
+      "filename": "gl6-layout-mindmap-custom-side.html",
+      "bytes": 903569,
+      "sha256": "85747ce2cd2131121f0781f13d03aa733ebde0a4546a8f39dfd3807dc30aa4dc",
+      "nodes": 15,
+      "edges": 14,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 36202,
+        "colors": 80
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/indented/auto-side",
+      "route": "/zh/examples/layout/indented/auto-side/",
+      "filename": "gl6-layout-indented-auto-side.html",
+      "bytes": 903568,
+      "sha256": "83cd7d8e39ec8c93e334ee20fd4bfeacbb33ba50ae325c311912b782b1d68fa7",
+      "nodes": 15,
+      "edges": 14,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 40529,
+        "colors": 80
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/indented/right-side",
+      "route": "/zh/examples/layout/indented/right-side/",
+      "filename": "gl6-layout-indented-right-side.html",
+      "bytes": 903569,
+      "sha256": "7f8042f3e68cc88a71974d7ed222616329d068261539bb590cbe9f79f7dee597",
+      "nodes": 15,
+      "edges": 14,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 20415,
+        "colors": 82
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/indented/left-side",
+      "route": "/zh/examples/layout/indented/left-side/",
+      "filename": "gl6-layout-indented-left-side.html",
+      "bytes": 903569,
+      "sha256": "c36ca07cfe971829361a0a46f8d8ba5ab15482db29f532fb5ba8e5c92e9504cb",
+      "nodes": 15,
+      "edges": 14,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 20417,
+        "colors": 81
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/indented/custom-side",
+      "route": "/zh/examples/layout/indented/custom-side/",
+      "filename": "gl6-layout-indented-custom-side.html",
+      "bytes": 903570,
+      "sha256": "c9a1d331bf4ec4336347e699ffef16df2403452297ac24bb2c39c38124d3c868",
+      "nodes": 15,
+      "edges": 14,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 37137,
+        "colors": 80
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/indented/no-drop-cap",
+      "route": "/zh/examples/layout/indented/no-drop-cap/",
+      "filename": "gl6-layout-indented-no-drop-cap.html",
+      "bytes": 903568,
+      "sha256": "98f35409c5723bb8412062952f7a5faec7e445dfbcd7106ef5a2c49a9181dfd3",
+      "nodes": 15,
+      "edges": 14,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 37918,
+        "colors": 83
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/radial/basic",
+      "route": "/zh/examples/layout/radial/basic/",
+      "filename": "gl6-layout-radial-basic.html",
+      "bytes": 902858,
+      "sha256": "b773a87681b3fdd07f90b1c9cc84943e8719b89e05f93b4a9761a0bb815a0e54",
+      "nodes": 36,
+      "edges": 48,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 32223,
+        "colors": 140
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/radial/strict-prevent-overlap",
+      "route": "/zh/examples/layout/radial/strict-prevent-overlap/",
+      "filename": "gl6-layout-radial-strict-prevent-overlap.html",
+      "bytes": 902893,
+      "sha256": "ef60eaab4e34154396b62c8f28913ab2facea4408ac214dbdc6f9cb1770bfb93",
+      "nodes": 36,
+      "edges": 48,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 71790,
+        "colors": 161
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/radial/non-strict-prevent-overlap",
+      "route": "/zh/examples/layout/radial/non-strict-prevent-overlap/",
+      "filename": "gl6-layout-radial-non-strict-prevent-overlap.html",
+      "bytes": 902897,
+      "sha256": "a7e114c7b3cf06b79bf2bbf2ae71c7fdf39cb2628978e97ae73489cd2d07bcee",
+      "nodes": 36,
+      "edges": 48,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 115663,
+        "colors": 178
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/radial/cluster-sort",
+      "route": "/zh/examples/layout/radial/cluster-sort/",
+      "filename": "gl6-layout-radial-cluster-sort.html",
+      "bytes": 902865,
+      "sha256": "7f325842a7901de9842c5ff083026ce18ddfbfaa401d1957fb7d59775b50b938",
+      "nodes": 36,
+      "edges": 48,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 72531,
+        "colors": 169
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/concentric/basic",
+      "route": "/zh/examples/layout/concentric/basic/",
+      "filename": "gl6-layout-concentric-basic.html",
+      "bytes": 902514,
+      "sha256": "fb5b4969aae9f1a9fe0fc657062831742a5c138a887f25327ccd59d070167588",
+      "nodes": 44,
+      "edges": 60,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 59926,
+        "colors": 199
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/fishbone/basic",
+      "route": "/zh/examples/layout/fishbone/basic/",
+      "filename": "gl6-layout-fishbone-basic.html",
+      "bytes": 902786,
+      "sha256": "2674e400b3eeccb2283645b885921e3db9acef26fc56421af56ea272871e65f7",
+      "nodes": 21,
+      "edges": 20,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 22119,
+        "colors": 93
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/grid/basic",
+      "route": "/zh/examples/layout/grid/basic/",
+      "filename": "gl6-layout-grid-basic.html",
+      "bytes": 902614,
+      "sha256": "7858ad320476778e326222eac11e4789220da421856f2e991ea6657fccac5a27",
+      "nodes": 30,
+      "edges": 42,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 110500,
+        "colors": 196
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/mds/basic",
+      "route": "/zh/examples/layout/mds/basic/",
+      "filename": "gl6-layout-mds-basic.html",
+      "bytes": 902635,
+      "sha256": "ce7ac2f619531039a3977723de38957e7031afd6bd0ff10d518e8a1c08aa1399",
+      "nodes": 40,
+      "edges": 57,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 40683,
+        "colors": 175
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/fruchterman/basic",
+      "route": "/zh/examples/layout/fruchterman/basic/",
+      "filename": "gl6-layout-fruchterman-basic.html",
+      "bytes": 902892,
+      "sha256": "0673d9f455cd9bdd9e233d4f2a5759aed9372c5f429f3292960f5796652ba448",
+      "nodes": 64,
+      "edges": 89,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 62591,
+        "colors": 80
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/fruchterman/cluster",
+      "route": "/zh/examples/layout/fruchterman/cluster/",
+      "filename": "gl6-layout-fruchterman-cluster.html",
+      "bytes": 902890,
+      "sha256": "7fc41f34a8dbe6ffa34fb28f1075b0a4e8bb7c8aacd772380d9748e4eeb15939",
+      "nodes": 64,
+      "edges": 89,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 64381,
+        "colors": 207
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/fruchterman/run-in-web-worker",
+      "route": "/zh/examples/layout/fruchterman/run-in-web-worker/",
+      "filename": "gl6-layout-fruchterman-run-in-web-worker.html",
+      "bytes": 902810,
+      "sha256": "25350e919dc2f3177b9b6905dc23eea75e0536a107af3c8fc6a4b7843701f7f9",
+      "nodes": 212,
+      "edges": 327,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 91280,
+        "colors": 220
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/fruchterman/run-in-gpu",
+      "route": "/zh/examples/layout/fruchterman/run-in-gpu/",
+      "filename": "gl6-layout-fruchterman-run-in-gpu.html",
+      "bytes": 908548,
+      "sha256": "90cfa853fa3ae83f1215c0153a88b57e6b558470b5c0c2e1546ba5d08825ccb1",
+      "nodes": 256,
+      "edges": 405,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 27594,
+        "colors": 217
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/mechanism/switch",
+      "route": "/zh/examples/layout/mechanism/switch/",
+      "filename": "gl6-layout-mechanism-switch.html",
+      "bytes": 902525,
+      "sha256": "85fa9dec6ee8b38fc7fd57b4821e22c0fe7004ce077b1e71869776ca48d852d7",
+      "nodes": 36,
+      "edges": 47,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 61868,
+        "colors": 170
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/mechanism/change-data",
+      "route": "/zh/examples/layout/mechanism/change-data/",
+      "filename": "gl6-layout-mechanism-change-data.html",
+      "bytes": 902489,
+      "sha256": "fd585bfe8292acac6721afd44649be45a5f0207982338dc31c9a388eaa503ef7",
+      "nodes": 16,
+      "edges": 17,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 13767,
+        "colors": 153
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/custom/bi-graph",
+      "route": "/zh/examples/layout/custom/bi-graph/",
+      "filename": "gl6-layout-custom-bi-graph.html",
+      "bytes": 903024,
+      "sha256": "4ccd1a96df118a9684c455f42af499a9a50648d80903d05ef9d355aa33460cb0",
+      "nodes": 12,
+      "edges": 11,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 52912,
+        "colors": 98
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/custom/arc",
+      "route": "/zh/examples/layout/custom/arc/",
+      "filename": "gl6-layout-custom-arc.html",
+      "bytes": 902975,
+      "sha256": "815eee0ca80adea68454996000bae51d52a79f42b4441aa93862b78e1c929f84",
+      "nodes": 26,
+      "edges": 34,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 56733,
+        "colors": 369
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/sub-graph/basic",
+      "route": "/zh/examples/layout/sub-graph/basic/",
+      "filename": "gl6-layout-sub-graph-basic.html",
+      "bytes": 902801,
+      "sha256": "d738c9a97c7910d4c02788c57ef64057fcb7539e9abc38f9143b1aa19041151f",
+      "nodes": 60,
+      "edges": 0,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 83137,
+        "colors": 200
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/snake/basic",
+      "route": "/zh/examples/layout/snake/basic/",
+      "filename": "gl6-layout-snake-basic.html",
+      "bytes": 903045,
+      "sha256": "a3cf98dbe74d20f2c53a38d5ff9be8c1dc1e517736d2d376c36be506bbd9ea7f",
+      "nodes": 16,
+      "edges": 15,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 52787,
+        "colors": 72
+      },
+      "offline": true
+    },
+    {
+      "id": "layout/snake/gutter",
+      "route": "/zh/examples/layout/snake/gutter/",
+      "filename": "gl6-layout-snake-gutter.html",
+      "bytes": 903056,
+      "sha256": "c2d41829bfe02ab5f882fffb273e7912333de9c0724f29e32d8c88b7083df4bd",
+      "nodes": 16,
+      "edges": 15,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 25362,
+        "colors": 74
+      },
+      "offline": true
+    },
+    {
+      "id": "element/node/circle",
+      "route": "/zh/examples/element/node/circle/",
+      "filename": "gl6-element-node-circle.html",
+      "bytes": 904110,
+      "sha256": "b6cdd693000bd66726bbed1ad09530ca3ca184e40744a46a11a06d68c55ec529",
+      "nodes": 9,
+      "edges": 0,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 36248,
+        "colors": 163
+      },
+      "offline": true
+    },
+    {
+      "id": "element/node/rect",
+      "route": "/zh/examples/element/node/rect/",
+      "filename": "gl6-element-node-rect.html",
+      "bytes": 904114,
+      "sha256": "3811e688857c6cf5759fad60c3f1a79b424925e3569a3382941526d2a610046e",
+      "nodes": 9,
+      "edges": 0,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 48821,
+        "colors": 168
+      },
+      "offline": true
+    },
+    {
+      "id": "element/node/rounded-rect",
+      "route": "/zh/examples/element/node/rounded-rect/",
+      "filename": "gl6-element-node-rounded-rect.html",
+      "bytes": 904121,
+      "sha256": "d6c96086e1977ea4d4a4bbb3731eae970186a3146580c9ec29417764e5f6f668",
+      "nodes": 9,
+      "edges": 0,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 46977,
+        "colors": 174
+      },
+      "offline": true
+    },
+    {
+      "id": "element/node/diamond",
+      "route": "/zh/examples/element/node/diamond/",
+      "filename": "gl6-element-node-diamond.html",
+      "bytes": 904117,
+      "sha256": "5055030ff9308562d9707f8b45588a47916da3e04126f208595bacabe0a46c3f",
+      "nodes": 9,
+      "edges": 0,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 38673,
+        "colors": 164
+      },
+      "offline": true
+    },
+    {
+      "id": "element/node/hexagon",
+      "route": "/zh/examples/element/node/hexagon/",
+      "filename": "gl6-element-node-hexagon.html",
+      "bytes": 904114,
+      "sha256": "75f01a0bc40347c0f2d7d0f3d6e82fcaf31dec4fb9ce1dde3c5b26a2fc731fe2",
+      "nodes": 9,
+      "edges": 0,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 53477,
+        "colors": 162
+      },
+      "offline": true
+    },
+    {
+      "id": "element/node/triangle",
+      "route": "/zh/examples/element/node/triangle/",
+      "filename": "gl6-element-node-triangle.html",
+      "bytes": 904115,
+      "sha256": "489952832da590ec805f02cdf0441a9d5d4c60749cdf68c8d12286bc2c983a02",
+      "nodes": 9,
+      "edges": 0,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 42371,
+        "colors": 169
+      },
+      "offline": true
+    },
+    {
+      "id": "element/node/image",
+      "route": "/zh/examples/element/node/image/",
+      "filename": "gl6-element-node-image.html",
+      "bytes": 902795,
+      "sha256": "3705a1174e57d16a4974c9c76ae054cbf6f578266c134b17c09a0dcf5254f088",
+      "nodes": 6,
+      "edges": 0,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 86159,
+        "colors": 315
+      },
+      "offline": true
+    },
+    {
+      "id": "element/node/ellipse",
+      "route": "/zh/examples/element/node/ellipse/",
+      "filename": "gl6-element-node-ellipse.html",
+      "bytes": 904117,
+      "sha256": "f6e8ad03b509264855ce5613e50ba591028eb8bccd4c72fe0029ba832c7dffe6",
+      "nodes": 9,
+      "edges": 0,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 47996,
+        "colors": 165
+      },
+      "offline": true
+    },
+    {
+      "id": "element/node/star",
+      "route": "/zh/examples/element/node/star/",
+      "filename": "gl6-element-node-star.html",
+      "bytes": 904108,
+      "sha256": "2fd42218ed87819ee7315a2783b70b386a8eb0799e423a0498038c44f878ed7f",
+      "nodes": 9,
+      "edges": 0,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 36507,
+        "colors": 162
+      },
+      "offline": true
+    },
+    {
+      "id": "element/node/html",
+      "route": "/zh/examples/element/node/html/",
+      "filename": "gl6-element-node-html.html",
+      "bytes": 906709,
+      "sha256": "292a68b7f2f85326211afff8302d64e9c45c0cae562bc2dde0005642b69f2463",
+      "nodes": 4,
+      "edges": 4,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 36902,
+        "colors": 116
+      },
+      "offline": true
+    },
+    {
+      "id": "element/node/donut",
+      "route": "/zh/examples/element/node/donut/",
+      "filename": "gl6-element-node-donut.html",
+      "bytes": 902950,
+      "sha256": "3a0a49dc1318ab1e85447f8a151cccf0fb5b31586920e51bf3d755f64779679f",
+      "nodes": 9,
+      "edges": 0,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 70508,
+        "colors": 293
+      },
+      "offline": true
+    },
+    {
+      "id": "element/node/3d-node",
+      "route": "/zh/examples/element/node/3d-node/",
+      "filename": "gl6-element-node-3d-node.html",
+      "bytes": 1718880,
+      "sha256": "208eaa74dae6d0165a20056af13a1573d779a3c3ec68f5640743901b4bb4630c",
+      "nodes": 7,
+      "edges": 0,
+      "combos": 0,
+      "renderer": "three",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 100755,
+        "colors": 323
+      },
+      "offline": true
+    },
+    {
+      "id": "element/node/port",
+      "route": "/zh/examples/element/node/port/",
+      "filename": "gl6-element-node-port.html",
+      "bytes": 904314,
+      "sha256": "46c2d4ba062ec40b1eb69353671380bc054cc344147532595ef57092536db2df",
+      "nodes": 2,
+      "edges": 3,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 45609,
+        "colors": 167
+      },
+      "offline": true
+    },
+    {
+      "id": "element/edge/line",
+      "route": "/zh/examples/element/edge/line/",
+      "filename": "gl6-element-edge-line.html",
+      "bytes": 903667,
+      "sha256": "d1fd8a51d9f98e515f633e7a21862008c67de1f9097253533b495e86af971bf1",
+      "nodes": 6,
+      "edges": 5,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 15453,
+        "colors": 100
+      },
+      "offline": true
+    },
+    {
+      "id": "element/edge/polyline",
+      "route": "/zh/examples/element/edge/polyline/",
+      "filename": "gl6-element-edge-polyline.html",
+      "bytes": 902709,
+      "sha256": "47a366378c96e676cf7449fc69698bc9748d724511535d8e0625b5351a0f7125",
+      "nodes": 3,
+      "edges": 1,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 7941,
+        "colors": 82
+      },
+      "offline": true
+    },
+    {
+      "id": "element/edge/polyline-orth",
+      "route": "/zh/examples/element/edge/polyline-orth/",
+      "filename": "gl6-element-edge-polyline-orth.html",
+      "bytes": 902649,
+      "sha256": "63872ecf722c23073a499992611a94498f427fa5f0da414665d2a1cfb8310a0d",
+      "nodes": 3,
+      "edges": 2,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 23956,
+        "colors": 73
+      },
+      "offline": true
+    },
+    {
+      "id": "element/edge/polyline-orth-with-cps",
+      "route": "/zh/examples/element/edge/polyline-orth-with-cps/",
+      "filename": "gl6-element-edge-polyline-orth-with-cps.html",
+      "bytes": 902907,
+      "sha256": "04b6fdd561c1efe4eb23c5503944591c2c79de85c1c21598c8825fcfc880988f",
+      "nodes": 2,
+      "edges": 1,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 10570,
+        "colors": 68
+      },
+      "offline": true
+    },
+    {
+      "id": "element/edge/quadratic",
+      "route": "/zh/examples/element/edge/quadratic/",
+      "filename": "gl6-element-edge-quadratic.html",
+      "bytes": 903687,
+      "sha256": "dc1cfc7004e48b605a75da9ce072286bd641d612b9d95132541bc0db05f8bed0",
+      "nodes": 6,
+      "edges": 5,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 20623,
+        "colors": 123
+      },
+      "offline": true
+    },
+    {
+      "id": "element/edge/cubic",
+      "route": "/zh/examples/element/edge/cubic/",
+      "filename": "gl6-element-edge-cubic.html",
+      "bytes": 903683,
+      "sha256": "6ec13909f55da277309ff854aaeb1b43636564e9b9588f6d56835f28a706a6f8",
+      "nodes": 6,
+      "edges": 5,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 20846,
+        "colors": 123
+      },
+      "offline": true
+    },
+    {
+      "id": "element/edge/vertical-cubic",
+      "route": "/zh/examples/element/edge/vertical-cubic/",
+      "filename": "gl6-element-edge-vertical-cubic.html",
+      "bytes": 903699,
+      "sha256": "5c0a4fe0b05d42a2afef89d9d571fc48be7d85b5f990dbd31ee25ec01cf10ac2",
+      "nodes": 6,
+      "edges": 5,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 18462,
+        "colors": 130
+      },
+      "offline": true
+    },
+    {
+      "id": "element/edge/horizontal-cubic",
+      "route": "/zh/examples/element/edge/horizontal-cubic/",
+      "filename": "gl6-element-edge-horizontal-cubic.html",
+      "bytes": 903701,
+      "sha256": "d81c5dd737a53ffd31ee1c837916f8a9720829c04117d129867d7799b2f6447e",
+      "nodes": 6,
+      "edges": 5,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 18743,
+        "colors": 131
+      },
+      "offline": true
+    },
+    {
+      "id": "element/edge/loop-polyline",
+      "route": "/zh/examples/element/edge/loop-polyline/",
+      "filename": "gl6-element-edge-loop-polyline.html",
+      "bytes": 902919,
+      "sha256": "3a20ab2f83b7ca0373d72579260740a3baf7bbc549d251bb5d5d3542cc0dc49b",
+      "nodes": 8,
+      "edges": 8,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 33976,
+        "colors": 93
+      },
+      "offline": true
+    },
+    {
+      "id": "element/edge/loop-curve",
+      "route": "/zh/examples/element/edge/loop-curve/",
+      "filename": "gl6-element-edge-loop-curve.html",
+      "bytes": 902916,
+      "sha256": "e5b095804229db5f168292923de6bdddd9ff8634114d07263d48ae73c27d1717",
+      "nodes": 8,
+      "edges": 8,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 33178,
+        "colors": 91
+      },
+      "offline": true
+    },
+    {
+      "id": "element/edge/loop-nested",
+      "route": "/zh/examples/element/edge/loop-nested/",
+      "filename": "gl6-element-edge-loop-nested.html",
+      "bytes": 902910,
+      "sha256": "213a0467029fa551ad2db9220f592f8182bd22659093bcbe51dd5f32570da205",
+      "nodes": 2,
+      "edges": 9,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 28449,
+        "colors": 216
+      },
+      "offline": true
+    },
+    {
+      "id": "element/edge/arrows",
+      "route": "/zh/examples/element/edge/arrows/",
+      "filename": "gl6-element-edge-arrows.html",
+      "bytes": 903126,
+      "sha256": "f8f6c0f98973f479274b01bfec77a97875dc7a5baa7ed921712daea61582a917",
+      "nodes": 16,
+      "edges": 8,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 42836,
+        "colors": 85
+      },
+      "offline": true
+    },
+    {
+      "id": "element/combo/circle",
+      "route": "/zh/examples/element/combo/circle/",
+      "filename": "gl6-element-combo-circle.html",
+      "bytes": 902677,
+      "sha256": "c74474f5507b0d1f548953b2746f0bd71e66e93144d3e40752951933ed693496",
+      "nodes": 7,
+      "edges": 9,
+      "combos": 2,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 314686,
+        "colors": 103
+      },
+      "offline": true
+    },
+    {
+      "id": "element/combo/rect",
+      "route": "/zh/examples/element/combo/rect/",
+      "filename": "gl6-element-combo-rect.html",
+      "bytes": 902675,
+      "sha256": "e507c33143c1c34c9b52e8ecda1df5c5eb84e308b2e64c936c07622e91758f00",
+      "nodes": 7,
+      "edges": 9,
+      "combos": 2,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 229477,
+        "colors": 107
+      },
+      "offline": true
+    },
+    {
+      "id": "element/label/copy",
+      "route": "/zh/examples/element/label/copy/",
+      "filename": "gl6-element-label-copy.html",
+      "bytes": 903424,
+      "sha256": "90e2afbce9e64f3ce2019c481b33800da7b6ed7c58881501fd74c5475184f2ea",
+      "nodes": 3,
+      "edges": 3,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 22695,
+        "colors": 101
+      },
+      "offline": true
+    },
+    {
+      "id": "element/label/ellipsis",
+      "route": "/zh/examples/element/label/ellipsis/",
+      "filename": "gl6-element-label-ellipsis.html",
+      "bytes": 903106,
+      "sha256": "1df04bf7b51e832ebea411ce402319885fbe3a8fdf15548eabc2941752d58f3f",
+      "nodes": 2,
+      "edges": 1,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 15921,
+        "colors": 113
+      },
+      "offline": true
+    },
+    {
+      "id": "element/label/word-wrap",
+      "route": "/zh/examples/element/label/word-wrap/",
+      "filename": "gl6-element-label-word-wrap.html",
+      "bytes": 903105,
+      "sha256": "93649e5e9b900a483aac3685645f072e6c8912b76b0c5bd80376d0a75bb3b846",
+      "nodes": 2,
+      "edges": 1,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 33618,
+        "colors": 117
+      },
+      "offline": true
+    },
+    {
+      "id": "element/label/background",
+      "route": "/zh/examples/element/label/background/",
+      "filename": "gl6-element-label-background.html",
+      "bytes": 902889,
+      "sha256": "d0f164f3bc25ab2fdcbb2246137bd12acbfdc1a6c8a184785f1daa456d828f36",
+      "nodes": 16,
+      "edges": 16,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 77495,
+        "colors": 196
+      },
+      "offline": true
+    },
+    {
+      "id": "element/custom-node/react-node",
+      "route": "/zh/examples/element/custom-node/react-node/",
+      "filename": "gl6-element-custom-node-react-node.html",
+      "bytes": 1052727,
+      "sha256": "e33d1ebe9d483ee1c2697de16d8e0055b75e4b39d12a04f66a2541b5624380e1",
+      "nodes": 2,
+      "edges": 1,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 9261,
+        "colors": 85
+      },
+      "offline": true
+    },
+    {
+      "id": "element/custom-node/reactnode-idcard",
+      "route": "/zh/examples/element/custom-node/reactnode-idcard/",
+      "filename": "gl6-element-custom-node-reactnode-idcard.html",
+      "bytes": 1053710,
+      "sha256": "ab7ed05d71e70a5aaba54137d29a9bd1b6fcb6766a5bebaac09192f92ab21448",
+      "nodes": 6,
+      "edges": 5,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 44972,
+        "colors": 200
+      },
+      "offline": true
+    },
+    {
+      "id": "element/custom-node/g2-bar-chart",
+      "route": "/zh/examples/element/custom-node/g2-bar-chart/",
+      "filename": "gl6-element-custom-node-g2-bar-chart.html",
+      "bytes": 2334334,
+      "sha256": "5dac79d2beb227a1abbd61069d3b80b9c785c62cbb6eccb5c63b0829122282fa",
+      "nodes": 4,
+      "edges": 4,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 83025,
+        "colors": 103
+      },
+      "offline": true
+    },
+    {
+      "id": "element/custom-node/g2-activity-chart",
+      "route": "/zh/examples/element/custom-node/g2-activity-chart/",
+      "filename": "gl6-element-custom-node-g2-activity-chart.html",
+      "bytes": 2334270,
+      "sha256": "c1853043a0ebba81fe9add44d54985657b6fa08c43deccf00bb42bff9e47c95e",
+      "nodes": 3,
+      "edges": 3,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 126173,
+        "colors": 178
+      },
+      "offline": true
+    },
+    {
+      "id": "element/custom-edge/custom-path",
+      "route": "/zh/examples/element/custom-edge/custom-path/",
+      "filename": "gl6-element-custom-edge-custom-path.html",
+      "bytes": 902757,
+      "sha256": "66c383e2965d67f1174f74566794f4fdaf5fc918331f043e4047a6eb62d511e7",
+      "nodes": 2,
+      "edges": 1,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 17747,
+        "colors": 71
+      },
+      "offline": true
+    },
+    {
+      "id": "element/custom-edge/extra-label",
+      "route": "/zh/examples/element/custom-edge/extra-label/",
+      "filename": "gl6-element-custom-edge-extra-label.html",
+      "bytes": 905949,
+      "sha256": "0512bfc842e5fe6af34772eeecd6c73d8a49e8e63505739af8553dc70073a6ca",
+      "nodes": 6,
+      "edges": 3,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 21191,
+        "colors": 80
+      },
+      "offline": true
+    },
+    {
+      "id": "element/custom-edge/custom-arrow",
+      "route": "/zh/examples/element/custom-edge/custom-arrow/",
+      "filename": "gl6-element-custom-edge-custom-arrow.html",
+      "bytes": 905958,
+      "sha256": "a3c785d7091664029bcfa4ab7d5d67f6600424639653e4ffefbfa33b9aa0b22a",
+      "nodes": 6,
+      "edges": 3,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 19449,
+        "colors": 73
+      },
+      "offline": true
+    },
+    {
+      "id": "element/custom-combo/extra-button",
+      "route": "/zh/examples/element/custom-combo/extra-button/",
+      "filename": "gl6-element-custom-combo-extra-button.html",
+      "bytes": 903921,
+      "sha256": "15e7f5f6d69a3741785378274d262f91616f6e14bdb835b0e7f5632beb035ae2",
+      "nodes": 7,
+      "edges": 9,
+      "combos": 2,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 306085,
+        "colors": 93
+      },
+      "offline": true
+    },
+    {
+      "id": "behavior/auto-adapt-label/basic",
+      "route": "/zh/examples/behavior/auto-adapt-label/basic/",
+      "filename": "gl6-behavior-auto-adapt-label-basic.html",
+      "bytes": 903087,
+      "sha256": "945500d5370bb303de8ccff3bc4f0d69fb8d893baab70d6fc41ef109754486e5",
+      "nodes": 156,
+      "edges": 224,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 83438,
+        "colors": 211
+      },
+      "offline": true
+    },
+    {
+      "id": "behavior/canvas/drag",
+      "route": "/zh/examples/behavior/canvas/drag/",
+      "filename": "gl6-behavior-canvas-drag.html",
+      "bytes": 903099,
+      "sha256": "c7c458b584410ada33533fd9ea6f78d2c1ca05f449d74a7a4310c0079c96ee0e",
+      "nodes": 5,
+      "edges": 6,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 18845,
+        "colors": 56
+      },
+      "offline": true
+    },
+    {
+      "id": "behavior/canvas/scroll-xy",
+      "route": "/zh/examples/behavior/canvas/scroll-xy/",
+      "filename": "gl6-behavior-canvas-scroll-xy.html",
+      "bytes": 903101,
+      "sha256": "3cc213a367af96338d72007df1c7d28f3e890c36e39bf55c4fd4bb1ecb7de552",
+      "nodes": 5,
+      "edges": 6,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 18845,
+        "colors": 56
+      },
+      "offline": true
+    },
+    {
+      "id": "behavior/canvas/scroll-y",
+      "route": "/zh/examples/behavior/canvas/scroll-y/",
+      "filename": "gl6-behavior-canvas-scroll-y.html",
+      "bytes": 903126,
+      "sha256": "97fac6be145c799ab176ccf2a4af9c85434f078ff847536ef3f1594c373fa6e3",
+      "nodes": 5,
+      "edges": 6,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 18845,
+        "colors": 56
+      },
+      "offline": true
+    },
+    {
+      "id": "behavior/canvas/zoom",
+      "route": "/zh/examples/behavior/canvas/zoom/",
+      "filename": "gl6-behavior-canvas-zoom.html",
+      "bytes": 903099,
+      "sha256": "a96dbe0bbb9f893771ab6a0df9017009e89a0f2939e41b668ddcab1e79287dd6",
+      "nodes": 5,
+      "edges": 6,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 18845,
+        "colors": 56
+      },
+      "offline": true
+    },
+    {
+      "id": "behavior/canvas/optimize",
+      "route": "/zh/examples/behavior/canvas/optimize/",
+      "filename": "gl6-behavior-canvas-optimize.html",
+      "bytes": 903199,
+      "sha256": "c2cffb1d23265b9e06e9058e910522540bab4791836969eb566bf4771da04050",
+      "nodes": 130,
+      "edges": 237,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 95661,
+        "colors": 96
+      },
+      "offline": true
+    },
+    {
+      "id": "behavior/canvas/scroll-and-zoom",
+      "route": "/zh/examples/behavior/canvas/scroll-and-zoom/",
+      "filename": "gl6-behavior-canvas-scroll-and-zoom.html",
+      "bytes": 903125,
+      "sha256": "9f0db17b170db42630600ff67fbd11413495d86213406f8ab5379053c593365b",
+      "nodes": 5,
+      "edges": 6,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 18845,
+        "colors": 56
+      },
+      "offline": true
+    },
+    {
+      "id": "behavior/combo/basic",
+      "route": "/zh/examples/behavior/combo/basic/",
+      "filename": "gl6-behavior-combo-basic.html",
+      "bytes": 902184,
+      "sha256": "640b84a870d6d0ec0e0b3bbdcdb4882a770d6f79f7d9e39cbe45979a603ef447",
+      "nodes": 7,
+      "edges": 9,
+      "combos": 2,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 218303,
+        "colors": 90
+      },
+      "offline": true
+    },
+    {
+      "id": "behavior/combo/collapse-expand",
+      "route": "/zh/examples/behavior/combo/collapse-expand/",
+      "filename": "gl6-behavior-combo-collapse-expand.html",
+      "bytes": 902536,
+      "sha256": "4125fb2ae1b27c118e0ab4b29c0ae90ff478be0c276cba80c4d32b7249910f1f",
+      "nodes": 7,
+      "edges": 9,
+      "combos": 2,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 279953,
+        "colors": 90
+      },
+      "offline": true
+    },
+    {
+      "id": "behavior/create-edge/by-drag",
+      "route": "/zh/examples/behavior/create-edge/by-drag/",
+      "filename": "gl6-behavior-create-edge-by-drag.html",
+      "bytes": 903261,
+      "sha256": "cd698c7e3fcaec8273382f35e8965dab89371e4207c8adec65d4d592a810c16a",
+      "nodes": 5,
+      "edges": 6,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 23794,
+        "colors": 53
+      },
+      "offline": true
+    },
+    {
+      "id": "behavior/create-edge/by-click",
+      "route": "/zh/examples/behavior/create-edge/by-click/",
+      "filename": "gl6-behavior-create-edge-by-click.html",
+      "bytes": 903262,
+      "sha256": "8cae0558a6fc1560755deebdeb1fdcb7edc04518407c62154bcd0698ae8f79a0",
+      "nodes": 5,
+      "edges": 6,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 23794,
+        "colors": 53
+      },
+      "offline": true
+    },
+    {
+      "id": "behavior/create-edge/between-combos",
+      "route": "/zh/examples/behavior/create-edge/between-combos/",
+      "filename": "gl6-behavior-create-edge-between-combos.html",
+      "bytes": 903101,
+      "sha256": "82a895e36b92ea507462d6c3e32295d78b1efb5fd4a68b3a8094afcc29794982",
+      "nodes": 6,
+      "edges": 5,
+      "combos": 2,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 260506,
+        "colors": 105
+      },
+      "offline": true
+    },
+    {
+      "id": "behavior/create-edge/custom-edge-style",
+      "route": "/zh/examples/behavior/create-edge/custom-edge-style/",
+      "filename": "gl6-behavior-create-edge-custom-edge-style.html",
+      "bytes": 903258,
+      "sha256": "47cc626395b3726b0b1e1a41be00be7dd3ff72b2287b13ee260129b7d652f0a5",
+      "nodes": 5,
+      "edges": 6,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 23794,
+        "colors": 53
+      },
+      "offline": true
+    },
+    {
+      "id": "behavior/fix-element-size/fix-size",
+      "route": "/zh/examples/behavior/fix-element-size/fix-size/",
+      "filename": "gl6-behavior-fix-element-size-fix-size.html",
+      "bytes": 903530,
+      "sha256": "32fd668397c83c9e69ed27d29ab1df21f27f5fc4c484c7baf999ce84d40545eb",
+      "nodes": 17,
+      "edges": 20,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 33288,
+        "colors": 194
+      },
+      "offline": true
+    },
+    {
+      "id": "behavior/fix-element-size/autosize-label",
+      "route": "/zh/examples/behavior/fix-element-size/autosize-label/",
+      "filename": "gl6-behavior-fix-element-size-autosize-label.html",
+      "bytes": 903551,
+      "sha256": "768dfc31cf18a324f959fec18a65e7a8d6fa06987d393327c808444e56768560",
+      "nodes": 17,
+      "edges": 20,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 41422,
+        "colors": 154
+      },
+      "offline": true
+    },
+    {
+      "id": "behavior/fix-element-size/fix-font-size",
+      "route": "/zh/examples/behavior/fix-element-size/fix-font-size/",
+      "filename": "gl6-behavior-fix-element-size-fix-font-size.html",
+      "bytes": 903529,
+      "sha256": "9e893d50a3a821cedeb0ea5160f704587d076a2f43122dc9bd1a1066070edd08",
+      "nodes": 17,
+      "edges": 20,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 32139,
+        "colors": 154
+      },
+      "offline": true
+    },
+    {
+      "id": "behavior/focus/basic",
+      "route": "/zh/examples/behavior/focus/basic/",
+      "filename": "gl6-behavior-focus-basic.html",
+      "bytes": 902523,
+      "sha256": "d20fd7763e554fc4f649db420d5f6f9722f8d5f7f4ea1e3646b4028e606a909e",
+      "nodes": 7,
+      "edges": 9,
+      "combos": 3,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 187094,
+        "colors": 107
+      },
+      "offline": true
+    },
+    {
+      "id": "behavior/highlight-element/basic",
+      "route": "/zh/examples/behavior/highlight-element/basic/",
+      "filename": "gl6-behavior-highlight-element-basic.html",
+      "bytes": 903185,
+      "sha256": "906b9b4a5eb85c41f8754196424d4574bd04a8e0e650df61a00b5d1e4abc4036",
+      "nodes": 56,
+      "edges": 78,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 70496,
+        "colors": 198
+      },
+      "offline": true
+    },
+    {
+      "id": "behavior/highlight-element/activate-relations",
+      "route": "/zh/examples/behavior/highlight-element/activate-relations/",
+      "filename": "gl6-behavior-highlight-element-activate-relations.html",
+      "bytes": 903204,
+      "sha256": "7a60ef33a239dec068c492873beab66aee537d3b685862b94b44455b82f55613",
+      "nodes": 56,
+      "edges": 78,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 70496,
+        "colors": 198
+      },
+      "offline": true
+    },
+    {
+      "id": "behavior/highlight-element/config-params",
+      "route": "/zh/examples/behavior/highlight-element/config-params/",
+      "filename": "gl6-behavior-highlight-element-config-params.html",
+      "bytes": 903193,
+      "sha256": "37149bc03d25b405c06d175778a74aacae46f5ddd75648f9e20e39f65ef0fb29",
+      "nodes": 56,
+      "edges": 78,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 72057,
+        "colors": 228
+      },
+      "offline": true
+    },
+    {
+      "id": "behavior/inner-event/basic",
+      "route": "/zh/examples/behavior/inner-event/basic/",
+      "filename": "gl6-behavior-inner-event-basic.html",
+      "bytes": 902957,
+      "sha256": "165b10e48558c18552c85ef58513222f3d723d01966866a5d743af62ec2fcae7",
+      "nodes": 2,
+      "edges": 1,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 54716,
+        "colors": 35
+      },
+      "offline": true
+    },
+    {
+      "id": "behavior/select/click",
+      "route": "/zh/examples/behavior/select/click/",
+      "filename": "gl6-behavior-select-click.html",
+      "bytes": 903186,
+      "sha256": "28d320ec125422ee2a40919b25788b4f85482e474790540280de55df4b25f299",
+      "nodes": 5,
+      "edges": 6,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 20424,
+        "colors": 25
+      },
+      "offline": true
+    },
+    {
+      "id": "behavior/select/brush",
+      "route": "/zh/examples/behavior/select/brush/",
+      "filename": "gl6-behavior-select-brush.html",
+      "bytes": 903225,
+      "sha256": "bcaf4e204e0891baba777c63b1121dc39a827f42d3110c6f5578aaaf1d2cab8f",
+      "nodes": 54,
+      "edges": 78,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 87170,
+        "colors": 214
+      },
+      "offline": true
+    },
+    {
+      "id": "behavior/select/brush-combo",
+      "route": "/zh/examples/behavior/select/brush-combo/",
+      "filename": "gl6-behavior-select-brush-combo.html",
+      "bytes": 903230,
+      "sha256": "a08ad42a10e39144efd34e2e891184ea58964aac29eaa8f9c272e5175f8f4724",
+      "nodes": 7,
+      "edges": 9,
+      "combos": 2,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 182923,
+        "colors": 117
+      },
+      "offline": true
+    },
+    {
+      "id": "behavior/select/lasso",
+      "route": "/zh/examples/behavior/select/lasso/",
+      "filename": "gl6-behavior-select-lasso.html",
+      "bytes": 903231,
+      "sha256": "5ece87c163d9dd0f06711d024e6cee880958a7b66641776b55941b5b19ace50a",
+      "nodes": 54,
+      "edges": 78,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 87170,
+        "colors": 214
+      },
+      "offline": true
+    },
+    {
+      "id": "behavior/update-label/update",
+      "route": "/zh/examples/behavior/update-label/update/",
+      "filename": "gl6-behavior-update-label-update.html",
+      "bytes": 902984,
+      "sha256": "bd0f37225f321587c120eb84eca87c09dc354d5243465b8012e9a5408958715e",
+      "nodes": 2,
+      "edges": 1,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 13033,
+        "colors": 56
+      },
+      "offline": true
+    },
+    {
+      "id": "animation/basic/enter",
+      "route": "/zh/examples/animation/basic/enter/",
+      "filename": "gl6-animation-basic-enter.html",
+      "bytes": 903729,
+      "sha256": "206dbd2d38eebb0b11ac707d4e4e9bc11060dea5fd43b6e0addaeea006cef9e5",
+      "nodes": 16,
+      "edges": 19,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 36616,
+        "colors": 165
+      },
+      "offline": true
+    },
+    {
+      "id": "animation/basic/enter-edge-path-in",
+      "route": "/zh/examples/animation/basic/enter-edge-path-in/",
+      "filename": "gl6-animation-basic-enter-edge-path-in.html",
+      "bytes": 902640,
+      "sha256": "327e608628b3fd00dfe23f42ef0329dd0b0d1f0d2eb1567cbfaf19619b4e5eef",
+      "nodes": 2,
+      "edges": 1,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 17262,
+        "colors": 60
+      },
+      "offline": true
+    },
+    {
+      "id": "animation/basic/update",
+      "route": "/zh/examples/animation/basic/update/",
+      "filename": "gl6-animation-basic-update.html",
+      "bytes": 902998,
+      "sha256": "4a130574c20a4a5af3db1c550169fa1ed5d74b6c883d4d796fd345ddbd6fad54",
+      "nodes": 2,
+      "edges": 1,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 14896,
+        "colors": 59
+      },
+      "offline": true
+    },
+    {
+      "id": "animation/basic/exit",
+      "route": "/zh/examples/animation/basic/exit/",
+      "filename": "gl6-animation-basic-exit.html",
+      "bytes": 903730,
+      "sha256": "5f7d12b4388fe6d3cda39529305cc58d7ffd930d7c2867233825cde0c64da1f0",
+      "nodes": 16,
+      "edges": 19,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 36636,
+        "colors": 165
+      },
+      "offline": true
+    },
+    {
+      "id": "animation/basic/combo-collapse-expand",
+      "route": "/zh/examples/animation/basic/combo-collapse-expand/",
+      "filename": "gl6-animation-basic-combo-collapse-expand.html",
+      "bytes": 902447,
+      "sha256": "8b69939b50bea3790f76383c42ca2e63fa55869576b4a5f72b916b0ebdf1506a",
+      "nodes": 7,
+      "edges": 9,
+      "combos": 2,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 194524,
+        "colors": 116
+      },
+      "offline": true
+    },
+    {
+      "id": "animation/persistence/ant-line",
+      "route": "/zh/examples/animation/persistence/ant-line/",
+      "filename": "gl6-animation-persistence-ant-line.html",
+      "bytes": 903020,
+      "sha256": "2c846ceb9dd0c26931b657cd1bf3c0dcf0a9fde9a0aa33eb7859d753d9b9d426",
+      "nodes": 7,
+      "edges": 9,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 25219,
+        "colors": 69
+      },
+      "offline": true
+    },
+    {
+      "id": "animation/persistence/fly-marker",
+      "route": "/zh/examples/animation/persistence/fly-marker/",
+      "filename": "gl6-animation-persistence-fly-marker.html",
+      "bytes": 903584,
+      "sha256": "b4ca4014ac503682e1433353272d56aaa076247d8db229d3e080fe3c4f228f0d",
+      "nodes": 3,
+      "edges": 1,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 13242,
+        "colors": 100
+      },
+      "offline": true
+    },
+    {
+      "id": "animation/persistence/breathing-circle",
+      "route": "/zh/examples/animation/persistence/breathing-circle/",
+      "filename": "gl6-animation-persistence-breathing-circle.html",
+      "bytes": 902906,
+      "sha256": "4016bc42bb9020a18fea5000f8f280d2e3b28f20d432f52dfd54704511b57a06",
+      "nodes": 12,
+      "edges": 17,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 135924,
+        "colors": 138
+      },
+      "offline": true
+    },
+    {
+      "id": "animation/persistence/ripple-circle",
+      "route": "/zh/examples/animation/persistence/ripple-circle/",
+      "filename": "gl6-animation-persistence-ripple-circle.html",
+      "bytes": 903486,
+      "sha256": "7cc9105e50abb052613f8741aa276d83f2a329449d5187b0d7094cf1181cdd7c",
+      "nodes": 24,
+      "edges": 0,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 34044,
+        "colors": 115
+      },
+      "offline": true
+    },
+    {
+      "id": "animation/viewport/zoom",
+      "route": "/zh/examples/animation/viewport/zoom/",
+      "filename": "gl6-animation-viewport-zoom.html",
+      "bytes": 902858,
+      "sha256": "99160e3970bdbd06b9e0279beb72d41a24dbcbd3fba9d19bef8ea7c46e1ced1b",
+      "nodes": 42,
+      "edges": 56,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 17046,
+        "colors": 137
+      },
+      "offline": true
+    },
+    {
+      "id": "animation/viewport/translate",
+      "route": "/zh/examples/animation/viewport/translate/",
+      "filename": "gl6-animation-viewport-translate.html",
+      "bytes": 902863,
+      "sha256": "c224d2fcc7b9a6965ba208d735baedcd46be188fbd25f4b7aa2e005a78cec88d",
+      "nodes": 42,
+      "edges": 56,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 17187,
+        "colors": 135
+      },
+      "offline": true
+    },
+    {
+      "id": "animation/viewport/rotate",
+      "route": "/zh/examples/animation/viewport/rotate/",
+      "filename": "gl6-animation-viewport-rotate.html",
+      "bytes": 902860,
+      "sha256": "78d3bce4edf95b41b93907a72cf610aba8388a37e58de2ae06f870703c4461fd",
+      "nodes": 42,
+      "edges": 56,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 17434,
+        "colors": 137
+      },
+      "offline": true
+    },
+    {
+      "id": "plugin/background/background",
+      "route": "/zh/examples/plugin/background/background/",
+      "filename": "gl6-plugin-background-background.html",
+      "bytes": 903091,
+      "sha256": "ccf4b63a3d6e6ed57d3de00debb890eabbbd6776dfafc8d6d7c3107aa81f966d",
+      "nodes": 20,
+      "edges": 31,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 580985,
+        "colors": 233
+      },
+      "offline": true
+    },
+    {
+      "id": "plugin/bubble-sets/basic",
+      "route": "/zh/examples/plugin/bubble-sets/basic/",
+      "filename": "gl6-plugin-bubble-sets-basic.html",
+      "bytes": 902799,
+      "sha256": "b58cbb2e698dc2755f22dddb230fbe57006e8c8b156a929fa69348392ba572e5",
+      "nodes": 32,
+      "edges": 45,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 230977,
+        "colors": 198
+      },
+      "offline": true
+    },
+    {
+      "id": "plugin/contextmenu/basic",
+      "route": "/zh/examples/plugin/contextmenu/basic/",
+      "filename": "gl6-plugin-contextmenu-basic.html",
+      "bytes": 903163,
+      "sha256": "a891f823c7b5d53eb1e9afa55318bc8c37043cf1b6dd421a0b8cdedc1b12eab0",
+      "nodes": 20,
+      "edges": 31,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 69378,
+        "colors": 134
+      },
+      "offline": true
+    },
+    {
+      "id": "plugin/edge-bundling/basic",
+      "route": "/zh/examples/plugin/edge-bundling/basic/",
+      "filename": "gl6-plugin-edge-bundling-basic.html",
+      "bytes": 902958,
+      "sha256": "d85e532b717d7aa5eec90ce89286d369ed54c890aeb477c9ba058d21d7b28983",
+      "nodes": 92,
+      "edges": 368,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 201854,
+        "colors": 609
+      },
+      "offline": true
+    },
+    {
+      "id": "plugin/edge-filter-lens/basic",
+      "route": "/zh/examples/plugin/edge-filter-lens/basic/",
+      "filename": "gl6-plugin-edge-filter-lens-basic.html",
+      "bytes": 908647,
+      "sha256": "e71180d845a7dcb9a77ea27ce4fac019be540ad0e34f9cc39e7c09513864bbac",
+      "nodes": 80,
+      "edges": 142,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 71738,
+        "colors": 185
+      },
+      "offline": true
+    },
+    {
+      "id": "plugin/fisheye/basic",
+      "route": "/zh/examples/plugin/fisheye/basic/",
+      "filename": "gl6-plugin-fisheye-basic.html",
+      "bytes": 902686,
+      "sha256": "8d58e64f363f4bbcd5c2b349423e3502f2ef99ab76b1fbb655d2ef843578d070",
+      "nodes": 154,
+      "edges": 283,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 91599,
+        "colors": 209
+      },
+      "offline": true
+    },
+    {
+      "id": "plugin/fisheye/custom",
+      "route": "/zh/examples/plugin/fisheye/custom/",
+      "filename": "gl6-plugin-fisheye-custom.html",
+      "bytes": 908982,
+      "sha256": "9d4c49cd1c1dbe0193685665a21459af4bd7bed1dec8f7040e9fffb88360f546",
+      "nodes": 154,
+      "edges": 283,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 98904,
+        "colors": 279
+      },
+      "offline": true
+    },
+    {
+      "id": "plugin/fullscreen/basic",
+      "route": "/zh/examples/plugin/fullscreen/basic/",
+      "filename": "gl6-plugin-fullscreen-basic.html",
+      "bytes": 902381,
+      "sha256": "ab4be2a08ef1a21f6acfacf797cfe266043cd963c7a3899a8770265016c86282",
+      "nodes": 92,
+      "edges": 134,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 106441,
+        "colors": 257
+      },
+      "offline": true
+    },
+    {
+      "id": "plugin/grid-line/basic",
+      "route": "/zh/examples/plugin/grid-line/basic/",
+      "filename": "gl6-plugin-grid-line-basic.html",
+      "bytes": 903191,
+      "sha256": "a1abadd7987a917e397472ee18e056af77211ce89f0b9b5ed0a6a5a3164829a7",
+      "nodes": 20,
+      "edges": 31,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 111396,
+        "colors": 178
+      },
+      "offline": true
+    },
+    {
+      "id": "plugin/history/basic",
+      "route": "/zh/examples/plugin/history/basic/",
+      "filename": "gl6-plugin-history-basic.html",
+      "bytes": 902740,
+      "sha256": "f40ac20d38371cd9af9a7beefac6026d35ea22d6da4f671ee0e891f4293cc7f1",
+      "nodes": 12,
+      "edges": 12,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 50960,
+        "colors": 129
+      },
+      "offline": true
+    },
+    {
+      "id": "plugin/hull/basic",
+      "route": "/zh/examples/plugin/hull/basic/",
+      "filename": "gl6-plugin-hull-basic.html",
+      "bytes": 902792,
+      "sha256": "6bff0cbcbdcf1585cc6bb9ae2ed81bb89bae6a8df2557820a9e0946da24b11e2",
+      "nodes": 32,
+      "edges": 45,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 337800,
+        "colors": 183
+      },
+      "offline": true
+    },
+    {
+      "id": "plugin/legend/basic",
+      "route": "/zh/examples/plugin/legend/basic/",
+      "filename": "gl6-plugin-legend-basic.html",
+      "bytes": 903354,
+      "sha256": "54d42aafe705891eb4f221ba38a052a95db659d0d5af72a47fff9deea31caa24",
+      "nodes": 8,
+      "edges": 8,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 32245,
+        "colors": 144
+      },
+      "offline": true
+    },
+    {
+      "id": "plugin/legend/click",
+      "route": "/zh/examples/plugin/legend/click/",
+      "filename": "gl6-plugin-legend-click.html",
+      "bytes": 903354,
+      "sha256": "42f55a04b20d751bb9d48f9ba7348884d2d9f469bae090c8516c70e295f26f3c",
+      "nodes": 24,
+      "edges": 34,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 52181,
+        "colors": 181
+      },
+      "offline": true
+    },
+    {
+      "id": "plugin/legend/style",
+      "route": "/zh/examples/plugin/legend/style/",
+      "filename": "gl6-plugin-legend-style.html",
+      "bytes": 903357,
+      "sha256": "f282012e14122cab92e91cbe40c6da17ade7c0cfb63dff03bfb8433459e0768a",
+      "nodes": 24,
+      "edges": 34,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 50633,
+        "colors": 200
+      },
+      "offline": true
+    },
+    {
+      "id": "plugin/minimap/basic",
+      "route": "/zh/examples/plugin/minimap/basic/",
+      "filename": "gl6-plugin-minimap-basic.html",
+      "bytes": 902344,
+      "sha256": "853cfb2355489a390edaddb030e02ad606cceb97fd80d3957454ff1dc1c53ed4",
+      "nodes": 85,
+      "edges": 116,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 155097,
+        "colors": 206
+      },
+      "offline": true
+    },
+    {
+      "id": "plugin/snapline/basic",
+      "route": "/zh/examples/plugin/snapline/basic/",
+      "filename": "gl6-plugin-snapline-basic.html",
+      "bytes": 902858,
+      "sha256": "cd9a9f5e08da2eed11ab2d41848661c5cbc5efb9efefb888723d2a928f080c13",
+      "nodes": 9,
+      "edges": 0,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 104225,
+        "colors": 94
+      },
+      "offline": true
+    },
+    {
+      "id": "plugin/snapline/autosnap",
+      "route": "/zh/examples/plugin/snapline/autosnap/",
+      "filename": "gl6-plugin-snapline-autosnap.html",
+      "bytes": 902866,
+      "sha256": "484dc6bed1c2294611ad7196f1443e45ba93a8d9b3755a51d5664047fd7f4719",
+      "nodes": 9,
+      "edges": 0,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 104225,
+        "colors": 94
+      },
+      "offline": true
+    },
+    {
+      "id": "plugin/timebar/time",
+      "route": "/zh/examples/plugin/timebar/time/",
+      "filename": "gl6-plugin-timebar-time.html",
+      "bytes": 904137,
+      "sha256": "a902dde41f16fcd391112d31612f7c3076243a7c11ffea5ed2c3c758e9917e2a",
+      "nodes": 49,
+      "edges": 84,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 92998,
+        "colors": 220
+      },
+      "offline": true
+    },
+    {
+      "id": "plugin/timebar/chart",
+      "route": "/zh/examples/plugin/timebar/chart/",
+      "filename": "gl6-plugin-timebar-chart.html",
+      "bytes": 904136,
+      "sha256": "3a90f7c7c6d7f16104401731d5dbdb9888d85ccfa15b831a46d0915ef36e78d4",
+      "nodes": 49,
+      "edges": 84,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 99685,
+        "colors": 225
+      },
+      "offline": true
+    },
+    {
+      "id": "plugin/toolbar/basic",
+      "route": "/zh/examples/plugin/toolbar/basic/",
+      "filename": "gl6-plugin-toolbar-basic.html",
+      "bytes": 902534,
+      "sha256": "bc886088dcb7512fa24626096db392157c31a5068290f8ed3be29a2060185a89",
+      "nodes": 20,
+      "edges": 31,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 69644,
+        "colors": 131
+      },
+      "offline": true
+    },
+    {
+      "id": "plugin/toolbar/custom",
+      "route": "/zh/examples/plugin/toolbar/custom/",
+      "filename": "gl6-plugin-toolbar-custom.html",
+      "bytes": 903108,
+      "sha256": "b30c2088f546f98358014d4eae112d2b90c261e109ffa2d5d284ae2ca1bea64b",
+      "nodes": 18,
+      "edges": 18,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 31823,
+        "colors": 140
+      },
+      "offline": true
+    },
+    {
+      "id": "plugin/tooltip/basic",
+      "route": "/zh/examples/plugin/tooltip/basic/",
+      "filename": "gl6-plugin-tooltip-basic.html",
+      "bytes": 903923,
+      "sha256": "c285e9f5e92cbf5beac1e7c83a65b7cdd2136de38e3251c097fd36c004b59315",
+      "nodes": 20,
+      "edges": 31,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 68844,
+        "colors": 130
+      },
+      "offline": true
+    },
+    {
+      "id": "plugin/tooltip/click",
+      "route": "/zh/examples/plugin/tooltip/click/",
+      "filename": "gl6-plugin-tooltip-click.html",
+      "bytes": 903926,
+      "sha256": "c085e5db54eae859f7972fa2d85b9bdc012164f6213db9270fdf28d035b95923",
+      "nodes": 20,
+      "edges": 31,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 68844,
+        "colors": 130
+      },
+      "offline": true
+    },
+    {
+      "id": "plugin/tooltip/dual",
+      "route": "/zh/examples/plugin/tooltip/dual/",
+      "filename": "gl6-plugin-tooltip-dual.html",
+      "bytes": 903973,
+      "sha256": "aceb98ffa5bd17849c1ad9d3b1323079293c955eee3745c93a52b1e4f494ff77",
+      "nodes": 20,
+      "edges": 31,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 68844,
+        "colors": 130
+      },
+      "offline": true
+    },
+    {
+      "id": "plugin/watermark/text",
+      "route": "/zh/examples/plugin/watermark/text/",
+      "filename": "gl6-plugin-watermark-text.html",
+      "bytes": 902964,
+      "sha256": "89cb99bc01bde3bfe472ffaa9e2119c74e6e90f732be453173a30473002abf5a",
+      "nodes": 20,
+      "edges": 31,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 90768,
+        "colors": 196
+      },
+      "offline": true
+    },
+    {
+      "id": "plugin/watermark/repeat",
+      "route": "/zh/examples/plugin/watermark/repeat/",
+      "filename": "gl6-plugin-watermark-repeat.html",
+      "bytes": 902963,
+      "sha256": "b99cc90ff5a1ad039c11711227a8ca278073ce41fd8e0334a8df7429281f26bc",
+      "nodes": 20,
+      "edges": 31,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 125644,
+        "colors": 308
+      },
+      "offline": true
+    },
+    {
+      "id": "transform/process-parallel-edges/bundle",
+      "route": "/zh/examples/transform/process-parallel-edges/bundle/",
+      "filename": "gl6-transform-process-parallel-edges-bundle.html",
+      "bytes": 903463,
+      "sha256": "da7da0c5d694a7ed0c1ff1e81cc443e1b1d8403f1d9b0eac5b5aadda902ed547",
+      "nodes": 3,
+      "edges": 6,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 25933,
+        "colors": 117
+      },
+      "offline": true
+    },
+    {
+      "id": "transform/process-parallel-edges/merge",
+      "route": "/zh/examples/transform/process-parallel-edges/merge/",
+      "filename": "gl6-transform-process-parallel-edges-merge.html",
+      "bytes": 903462,
+      "sha256": "0dde7c8cf7f8b8197241710c884e6df3b6c21f046e0eda69d13b49d61079bea9",
+      "nodes": 3,
+      "edges": 6,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 22396,
+        "colors": 115
+      },
+      "offline": true
+    },
+    {
+      "id": "algorithm/case/pattern-matching",
+      "route": "/zh/examples/algorithm/case/pattern-matching/",
+      "filename": "gl6-algorithm-case-pattern-matching.html",
+      "bytes": 904076,
+      "sha256": "1947035a7e57c4f9ff7cd8ebcbfa2f4bcb39b622c6a0f8add061448058097531",
+      "nodes": 18,
+      "edges": 25,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 105999,
+        "colors": 150
+      },
+      "offline": true
+    },
+    {
+      "id": "algorithm/case/shortest-path",
+      "route": "/zh/examples/algorithm/case/shortest-path/",
+      "filename": "gl6-algorithm-case-shortest-path.html",
+      "bytes": 903839,
+      "sha256": "afa8d2ab396fe0aaef674654312962d2f2126dd52b86ea95c061c250db07e8f5",
+      "nodes": 35,
+      "edges": 58,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 83372,
+        "colors": 134
+      },
+      "offline": true
+    },
+    {
+      "id": "algorithm/case/label-propagation",
+      "route": "/zh/examples/algorithm/case/label-propagation/",
+      "filename": "gl6-algorithm-case-label-propagation.html",
+      "bytes": 903463,
+      "sha256": "7d646f10e22f1cbb2b1e032cdefc228f77dd20723b2a99337a513272861b6c4e",
+      "nodes": 75,
+      "edges": 237,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 97324,
+        "colors": 282
+      },
+      "offline": true
+    },
+    {
+      "id": "algorithm/case/louvain",
+      "route": "/zh/examples/algorithm/case/louvain/",
+      "filename": "gl6-algorithm-case-louvain.html",
+      "bytes": 903459,
+      "sha256": "1139278b5259dc29eb447ff9944a37f17117f1c7ee2808f9763da7ae1aad8134",
+      "nodes": 75,
+      "edges": 237,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 98716,
+        "colors": 228
+      },
+      "offline": true
+    },
+    {
+      "id": "performance/massive-data/5000",
+      "route": "/zh/examples/performance/massive-data/5000/",
+      "filename": "gl6-performance-massive-data-5000.html",
+      "bytes": 904290,
+      "sha256": "cab50181b324ece086519257389b1227dbf7326608d897a895696c58eca26c69",
+      "nodes": 1900,
+      "edges": 3450,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 105329,
+        "colors": 366
+      },
+      "offline": true
+    },
+    {
+      "id": "performance/massive-data/20000",
+      "route": "/zh/examples/performance/massive-data/20000/",
+      "filename": "gl6-performance-massive-data-20000.html",
+      "bytes": 904294,
+      "sha256": "62dde2b8c1ef93ab2b508bfed4e26ef44b2bdb61aa2bb6048a964379e8a9f490",
+      "nodes": 8750,
+      "edges": 11250,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 119023,
+        "colors": 381
+      },
+      "offline": true
+    },
+    {
+      "id": "performance/massive-data/60000",
+      "route": "/zh/examples/performance/massive-data/60000/",
+      "filename": "gl6-performance-massive-data-60000.html",
+      "bytes": 904294,
+      "sha256": "19a4613f56d642088d076436ce97b07822a08208878b82d1e74cd0b3e02d417d",
+      "nodes": 55001,
+      "edges": 5030,
+      "combos": 0,
+      "renderer": "gl6",
+      "screen": {
+        "width": 1056,
+        "height": 742,
+        "changed": 128332,
+        "colors": 344
+      },
+      "offline": true
+    }
+  ],
+  "failed": [],
+  "finished": "2026-12-14T08:03:20.083Z"
+}

@@ -1,0 +1,245 @@
+{
+  "replays": 5,
+  "warmupMs": 1500,
+  "sampleTimeoutMs": 43350000,
+  "date": "2026-12-13T13:28:37.436Z",
+  "platform": "darwin 27.2.0",
+  "cpu": "Apple M4",
+  "memory": 17179869184,
+  "ms": 30000,
+  "runs": 1,
+  "dpr": 1,
+  "adaptive": false,
+  "results": [
+    {
+      "case": "C",
+      "engine": "webgl",
+      "run": 0,
+      "errors": [],
+      "initial": {
+        "constructorMs": 284.09999990463257,
+        "renderMs": 1078511.799999714,
+        "paintMs": 12689235.299999714,
+        "heapDeltaMiB": 1633,
+        "layers": [
+          [
+            1920,
+            1080,
+            "webgl2"
+          ],
+          [
+            1920,
+            1080,
+            "webgl2"
+          ],
+          [
+            1920,
+            1080,
+            "webgl2"
+          ],
+          [
+            1920,
+            1080,
+            "webgl2"
+          ]
+        ],
+        "probe": [
+          64.6875,
+          54.57142857142857
+        ],
+        "labels": 300
+      },
+      "hit": {
+        "lastHit": "n0",
+        "overCount": 1
+      },
+      "hostMsToProbe": 12927379,
+      "pixels": {
+        "width": 1920,
+        "height": 1080,
+        "ink": 1658832,
+        "red": 287,
+        "probeColor": [
+          229,
+          55,
+          71
+        ]
+      },
+      "valid": true,
+      "frame": {
+        "samples": 2,
+        "median": 863198.8000000007,
+        "p95": 863198.8000000007,
+        "max": 863198.8000000007
+      },
+      "api": {
+        "samples": 2,
+        "median": 774728.3999996185,
+        "p95": 774728.3999996185,
+        "max": 774728.3999996185
+      },
+      "toNextRAF": {
+        "samples": 2,
+        "median": 1646460.5,
+        "p95": 1646460.5,
+        "max": 1646460.5
+      },
+      "heapMiB": 1842,
+      "endPosition": [
+        1242.885731934707,
+        813.111218251682,
+        0
+      ],
+      "zoom": 1,
+      "offset": [
+        -0.00006103515625,
+        0
+      ],
+      "additionalWindows": [
+        {
+          "engine": "webgl",
+          "case": "C",
+          "frame": {
+            "samples": 2,
+            "median": 852232.5999999978,
+            "p95": 852232.5999999978,
+            "max": 852232.5999999978
+          },
+          "api": {
+            "samples": 2,
+            "median": 769121.2999997139,
+            "p95": 769121.2999997139,
+            "max": 769121.2999997139
+          },
+          "toNextRAF": {
+            "samples": 2,
+            "median": 1633418.6999998093,
+            "p95": 1633418.6999998093,
+            "max": 1633418.6999998093
+          },
+          "heapMiB": 2041,
+          "endPosition": [
+            1176.4722993705977,
+            830.4919027478359,
+            0
+          ],
+          "zoom": 1,
+          "offset": [
+            -0.00006103515625,
+            0
+          ]
+        },
+        {
+          "engine": "webgl",
+          "case": "C",
+          "frame": {
+            "samples": 2,
+            "median": 850299.3000000007,
+            "p95": 850299.3000000007,
+            "max": 850299.3000000007
+          },
+          "api": {
+            "samples": 2,
+            "median": 763905.8000001907,
+            "p95": 763905.8000001907,
+            "max": 763905.8000001907
+          },
+          "toNextRAF": {
+            "samples": 2,
+            "median": 1630529.9000000954,
+            "p95": 1630529.9000000954,
+            "max": 1630529.9000000954
+          },
+          "heapMiB": 2256,
+          "endPosition": [
+            815.1176999674634,
+            788.7411994569692,
+            0
+          ],
+          "zoom": 1,
+          "offset": [
+            -0.00006103515625,
+            0
+          ]
+        },
+        {
+          "engine": "webgl",
+          "case": "C",
+          "frame": {
+            "samples": 2,
+            "median": 859765.6000000015,
+            "p95": 859765.6000000015,
+            "max": 859765.6000000015
+          },
+          "api": {
+            "samples": 2,
+            "median": 763845,
+            "p95": 763845,
+            "max": 763845
+          },
+          "toNextRAF": {
+            "samples": 2,
+            "median": 1639728.5,
+            "p95": 1639728.5,
+            "max": 1639728.5
+          },
+          "heapMiB": 2430,
+          "endPosition": [
+            1073.6064984592442,
+            839.9980211276488,
+            0
+          ],
+          "zoom": 1,
+          "offset": [
+            -0.00006103515625,
+            0
+          ]
+        },
+        {
+          "engine": "webgl",
+          "case": "C",
+          "frame": {
+            "samples": 2,
+            "median": 834016.5999999978,
+            "p95": 834016.5999999978,
+            "max": 834016.5999999978
+          },
+          "api": {
+            "samples": 2,
+            "median": 757658,
+            "p95": 757658,
+            "max": 757658
+          },
+          "toNextRAF": {
+            "samples": 2,
+            "median": 1632392.4000000954,
+            "p95": 1632392.4000000954,
+            "max": 1632392.4000000954
+          },
+          "heapMiB": 2921,
+          "endPosition": [
+            1278.0955016541002,
+            799.4211602727996,
+            0
+          ],
+          "zoom": 1,
+          "offset": [
+            -0.00006103515625,
+            0
+          ]
+        }
+      ]
+    }
+  ],
+  "sha256": {
+    ".temp/g6.js": "f5fdee3181298c957b35e81418447f138a63ed162d89247a7ff39455f29dc8ab",
+    "bench/data.mjs": "ae0c5852dc35576c0e7d8adf1f11ac538ac6ccb7d174eaba13de48e89c06782e",
+    "bench/page.mjs": "a115e7dc9e4a3963590bf606b87af3eb179d5e86d892e73737147c2ab038db5c"
+  },
+  "browser": "158.0.8127.109",
+  "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+    "texture": 16384,
+    "dpr": 1
+  }
+}

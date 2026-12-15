@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>GL6 · 图可视化工作台</title>
+    <link rel="icon" href="data:," />
+    <link href="./lab.css" rel="stylesheet" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="./index.html" aria-label="GL6 示例首页">
+        <svg width="34" height="36" viewBox="0 0 36 36" aria-hidden="true">
+          <g
+            stroke="currentColor"
+            stroke-width="3"
+            fill="none"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M28 8 17 3 4 11v14l13 8 13-8v-8H17M4 11l13 6v16" />
+          </g>
+          <g fill="currentColor">
+            <circle cx="17" cy="3" r="3" />
+            <circle cx="4" cy="11" r="3" />
+            <circle cx="17" cy="17" r="3" />
+            <circle cx="17" cy="33" r="3" />
+            <circle cx="30" cy="17" r="3" />
+          </g>
+        </svg>
+        <b>GL6</b><span class="version">v0.1.0</span>
+      </a>
+      <nav aria-label="图示例" id="scenes"></nav>
+      <div class="actions">
+        <a class="run gallery-link" href="gallery/index.html" aria-label="图表示例" title="图表示例">
+          <svg
+            width="17"
+            height="17"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+          >
+            <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" /></svg
+          ><span>图表示例</span>
+        </a>
+        <a class="run" href="playground.html" aria-label="导入数据" title="导入数据">
+          <svg
+            width="17"
+            height="17"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 15V3m-5 5 5-5 5 5M4 15v5h16v-5" /></svg
+          ><span>导入数据</span>
+        </a>
+        <a class="run" href="analysis.html" aria-label="路网分析" title="路网分析"
+          ><svg
+            width="17"
+            height="17"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+          >
+            <path d="M5 16V9m7 7V4m7 12v-5M3 20h18" stroke-linecap="round" /></svg
+          ><span>路网分析</span></a
+        ><a class="run" href="stress.html" title="大图测试"><i data-icon="gauge"></i><span>大图测试</span></a>
+        <button id="theme" class="icon" aria-label="切换深浅主题" title="切换深浅主题">
+          <i data-icon="moon"></i>
+        </button>
+        <button class="primary" id="export"><i data-icon="download"></i>导出 PNG</button>
+      </div>
+    </header>
+    <main>
+      <section class="work">
+        <div class="toolbar">
+          <div class="tools" id="tools">
+            <button
+              class="icon active"
+              data-tool="move"
+              aria-pressed="true"
+              title="选择与拖动"
+              aria-label="选择与拖动"
+            >
+              <i data-icon="cursor"></i>
+            </button>
+            <button class="icon" data-tool="brush" aria-pressed="false" title="框选" aria-label="框选">
+              <i data-icon="brush"></i>
+            </button>
+            <button class="icon" data-tool="lasso" aria-pressed="false" title="套索" aria-label="套索">
+              <i data-icon="lasso"></i>
+            </button>
+            <button class="icon" data-tool="link" aria-pressed="false" title="拖动连线" aria-label="拖动连线">
+              <i data-icon="edge"></i>
+            </button>
+            <span class="sep"></span>
+            <button class="icon" id="undo" title="撤销" aria-label="撤销"><i data-icon="undo"></i></button>
+            <button class="icon" id="redo" title="重做" aria-label="重做"><i data-icon="redo"></i></button>
+          </div>
+          <label class="layout"
+            ><i data-icon="layout"></i
+            ><select id="layout" aria-label="图布局"></select
+          ></label>
+          <label class="search"
+            ><i data-icon="search"></i
+            ><input
+              id="search"
+              type="search"
+              placeholder="搜索节点"
+              autocomplete="off"
+              aria-label="搜索节点"
+            /><kbd>/</kbd></label
+          >
+          <div id="suggestions" hidden></div>
+        </div>
+        <div class="stage">
+          <div id="graph"></div>
+          <div class="tagline">
+            <h1 id="sceneTitle"></h1>
+            <div id="counts"></div>
+          </div>
+          <div id="zoom" class="floating">
+            <button class="icon" id="out" title="缩小" aria-label="缩小"><i data-icon="minus"></i></button>
+            <button id="scale" title="恢复 100%">100%</button>
+            <button class="icon" id="in" title="放大" aria-label="放大"><i data-icon="plus"></i></button>
+            <span class="sep"></span>
+            <button class="icon" id="fit" title="适应画布" aria-label="适应画布">
+              <i data-icon="fit"></i>
+            </button>
+            <button class="icon" id="reset" title="重置本场景" aria-label="重置本场景">
+              <i data-icon="reset"></i>
+            </button>
+          </div>
+          <div role="status" id="status" hidden></div>
+        </div>
+        <footer>
+          <span class="engine"><b></b> WebGL2</span><span id="stats"></span
+          ><span class="hint" id="hint"></span
+          ><button id="help" aria-label="键盘快捷键"><i data-icon="keyboard"></i></button>
+        </footer>
+      </section>
+      <aside>
+        <section class="detail">
+          <div class="aside-heading">
+            <h2 id="detailTitle">节点详情</h2>
+            <button class="icon" id="focus" title="定位到所选元素" aria-label="定位">
+              <i data-icon="focus"></i>
+            </button>
+          </div>
+          <div id="profile"></div>
+          <div id="commands"></div>
+        </section>
+        <section class="connections">
+          <h3>直接连接 <span id="degree"></span></h3>
+          <div id="neighbors"></div>
+        </section>
+        <section class="filters">
+          <h3>分类筛选 <button id="showAll">显示全部</button></h3>
+          <div id="legend"></div>
+        </section>
+        <section class="preferences">
+          <h3>显示选项</h3>
+          <label>节点标签 <input type="checkbox" id="labels" role="switch" checked /></label>
+          <label>悬停高亮邻居 <input type="checkbox" id="highlight" role="switch" checked /></label>
+          <label>缩略图 <input type="checkbox" id="map" role="switch" checked /></label>
+        </section>
+      </aside>
+    </main>
+    <dialog id="guide">
+      <div class="aside-heading">
+        <h2>快捷操作</h2>
+        <button class="icon" id="close" aria-label="关闭"><i data-icon="close"></i></button>
+      </div>
+      <p>画布获得焦点后可以使用编辑快捷键。按住 Shift 点击节点可多选，右键打开菜单。</p>
+      <dl>
+        <dt>框选 / 套索</dt>
+        <dd>Shift / Alt + 拖动</dd>
+        <dt>复制 / 粘贴 / 创建副本</dt>
+        <dd>⌘ 或 Ctrl + C / V / D</dd>
+        <dt>创建组合 / 解散组合</dt>
+        <dd>⌘ 或 Ctrl + G / Shift + G</dd>
+        <dt>撤销 / 重做</dt>
+        <dd>⌘ 或 Ctrl + Z / Shift + Z</dd>
+        <dt>移动所选元素</dt>
+        <dd>方向键 · Shift 加速</dd>
+        <dt>删除已选 / 取消</dt>
+        <dd>Delete / Esc</dd>
+        <dt>搜索节点</dt>
+        <dd>/</dd>
+      </dl>
+    </dialog>
+    <script src="../dist/gl6.min.js"></script>
+    <script src="./startup.js"></script>
+    <script src="./lab.js"></script>
+  </body>
+</html>

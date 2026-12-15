@@ -1,0 +1,717 @@
+import type { Bounds, GraphOptions, Part } from '../types.js';
+import type { Camera } from '../core/camera.js';
+import { box, clamp, fail, findOption, finite, padding } from '../core/util.js';
+import { isGradient } from './color.js';
+import { getExtension } from '../core/registry.js';
+import {
+  anchor,
+  isSimple,
+  pathAt,
+  polygon,
+  portMargin,
+  portPosition,
+  simplePath,
+  type Link,
+  type Vertex,
+} from './geometry.js';
+import { Stream, type Page } from './device.js';
+import type { Scene } from './scene.js';
+import RBush from 'rbush';
+
+type Ctx = CanvasRenderingContext2D;
+type Painter = (ctx: Ctx) => void;
+type ImageRecord = {
+  image: HTMLImageElement;
+  promise: Promise<void>;
+  ready: boolean;
+  error: boolean;
+  cancel?: () => void;
+};
+export class Images {
+  private cache = new Map<string, ImageRecord>();
+  private alive = true;
+  constructor(private refresh: () => void) {}
+  get(src?: string) {
+    if (!src || !this.alive) return;
+    let rec = this.cache.get(src);
+    if (!rec) {
+      const image = new Image();
+      image.crossOrigin = 'anonymous';
+      rec = { image, promise: Promise.resolve(), ready: false, error: false };
+      this.cache.set(src, rec);
+      rec.promise = new Promise((resolve) => {
+        rec!.cancel = () => {
+          image.onload = image.onerror = null;
+          if (!rec!.ready && !rec!.error) image.removeAttribute('src');
+          resolve();
+        };
+        image.onload = () => {
+          rec!.ready = true;
+          resolve();
+          if (this.alive) this.refresh();
+        };
+        image.onerror = () => {
+          rec!.error = true;
+          resolve();
+          if (this.alive) this.refresh();
+        };
+      });
+      image.src = src;
+    }
+    return rec.ready ? rec.image : undefined;
+  }
+  retain(scene: Scene, options: GraphOptions) {
+    if (!this.cache.size) return;
+    const urls = new Set<string>();
+    for (const plugin of options.plugins || []) {
+      if (typeof plugin === 'string' || plugin.enable === false) continue;
+      if (plugin.type === 'background' || plugin.type === 'watermark') {
+        const url = plugin.image ?? plugin.src;
+        if (url) urls.add(url);
+      }
+    }
+    const visit = (parts?: Part[]) => {
+      for (const part of parts || []) {
+        if (part.type === 'image' && part.src) urls.add(part.src);
+        if (part.children) visit(part.children);
+      }
+    };
+    for (const v of scene.vertices.values()) {
+      const { src, img, iconSrc, icon, parts } = v.style;
+      if (src || img) urls.add((src || img)!);
+      if (icon !== false && iconSrc) urls.add(iconSrc);
+      if (parts) visit(parts);
+    }
+    for (const [key, entry] of this.cache)
+      if (!urls.has(key)) {
+        entry.cancel?.();
+        this.cache.delete(key);
+      }
+  }
+  async ready() {
+    await Promise.all([...this.cache.values()].map((it) => it.promise));
+  }
+  errors() {
+    return [...this.cache].filter(([, v]) => v.error).map(([key]) => key.slice(0, 160));
+  }
+  destroy() {
+    this.alive = false;
+    for (const record of this.cache.values()) record.cancel?.();
+    this.cache.clear();
+  }
+}
+interface AtlasPage extends Page {
+  ctx: Ctx;
+  x: number;
+  y: number;
+  row: number;
+  rows: number[];
+}
+interface Tile {
+  page: AtlasPage;
+  uv: [number, number, number, number];
+}
+interface Sprite {
+  key: string;
+  id: string;
+  slot: number;
+  dx: number;
+  dy: number;
+  width: number;
+  height: number;
+  rotation: number;
+  opacity: number;
+  label: boolean;
+  priority: number;
+  paint: Painter;
+}
+function round(ctx: Ctx, x: number, y: number, w: number, h: number, r: number) {
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, Math.max(0, r));
+}
+function drawPart(ctx: Ctx, p: Part, images: Images, options: GraphOptions) {
+  if (p.type === 'html') return;
+  const { x = 0, y = 0, width = 0, height = 0 } = p;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = p.fill || '#25364a';
+  ctx.strokeStyle = p.stroke || '#25364a';
+  ctx.lineWidth = p.lineWidth ?? 1;
+  const extension = getExtension('shape', p.type, options);
+  if (extension) extension(ctx, p);
+  else if (p.type === 'group') {
+    for (const part of p.children || []) drawPart(ctx, part, images, options);
+  } else if (p.type === 'text' || p.type === 'label' || p.type === 'badge') {
+    ctx.font = p.font || '12px sans-serif';
+    ctx.textAlign = p.align || 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(p.text || '', 0, 0, width || 1e5);
+  } else if (p.type === 'image') {
+    const image = images.get(p.src);
+    if (image) ctx.drawImage(image, -width / 2, -height / 2, width, height);
+  } else {
+    const path = new Path2D(p.path || '');
+    if (p.type === 'circle') path.arc(0, 0, p.r ?? width / 2, 0, Math.PI * 2);
+    if (p.type === 'rect') path.roundRect(-width / 2, -height / 2, width, height, p.radius || 0);
+    if (p.type === 'ellipse') path.ellipse(0, 0, width / 2, height / 2, 0, 0, Math.PI * 2);
+    if (p.points) {
+      for (const [i, [px, py]] of p.points.entries()) i === 0 ? path.moveTo(px, py) : path.lineTo(px, py);
+      if (p.type === 'polygon') path.closePath();
+    }
+    if (p.fill) ctx.fill(path);
+    if (p.stroke) ctx.stroke(path);
+  }
+  ctx.restore();
+}
+function gradient(ctx: Ctx, value: string, w: number, h: number) {
+  const parts = value
+    .slice(value.indexOf('(') + 1, -1)
+    .split(/,(?![^()]*\))/)
+    .map((s) => s.trim());
+  let paint: CanvasGradient;
+  if (value.startsWith('linear')) {
+    const angle = ((parts[0]?.endsWith('deg') ? parseFloat(parts.shift()!) : 180) * Math.PI) / 180;
+    const dx = Math.sin(angle),
+      dy = -Math.cos(angle),
+      r = (Math.abs(dx) * w + Math.abs(dy) * h) / 2;
+    paint = ctx.createLinearGradient(-dx * r, -dy * r, dx * r, dy * r);
+  } else {
+    const center = /^(?:circle|ellipse)?\s*at\s+([\d.]+)%\s+([\d.]+)%$/.exec(parts[0]);
+    const x = center ? (Number(center[1]) / 100 - 0.5) * w : 0,
+      y = center ? (Number(center[2]) / 100 - 0.5) * h : 0;
+    if (center || parts[0] === 'circle' || parts[0] === 'ellipse') parts.shift();
+    paint = ctx.createRadialGradient(x, y, 0, x, y, Math.max(w, h) / 2);
+  }
+  if (parts.length < 2) fail('Expected at least two gradient color stops');
+  for (const [i, stop] of parts.entries()) {
+    const match = /\s+([\d.]+)%$/.exec(stop);
+    const offset = match ? clamp(Number(match[1]) / 100, 0, 1) : i / (parts.length - 1);
+    paint.addColorStop(offset, match ? stop.slice(0, match.index) : stop);
+  }
+  return paint;
+}
+function outline(ctx: Ctx, v: Vertex) {
+  const { w, h } = v;
+  ctx.beginPath();
+  if (v.shape === 'donut') ctx.arc(0, 0, Math.min(w, h) / 2, 0, Math.PI * 2);
+  else if (v.kind === 0) ctx.ellipse(0, 0, w / 2, h / 2, 0, 0, Math.PI * 2);
+  else if (v.kind === 2) {
+    ctx.moveTo(0, -h / 2);
+    ctx.lineTo(w / 2, 0);
+    ctx.lineTo(0, h / 2);
+    ctx.lineTo(-w / 2, 0);
+    ctx.closePath();
+  } else if (isSimple(v.shape)) ctx.roundRect(-w / 2, -h / 2, w, h, Math.max(0, finite(v.style.radius)));
+  else {
+    for (const [x, y] of polygon(v)) ctx.lineTo(x, y);
+    ctx.closePath();
+  }
+}
+function outerHalo(v: Vertex) {
+  return v.style.halo && !isSimple(v.shape) ? Math.max(0, finite(v.style.haloLineWidth, 5)) : 0;
+}
+function drawDecor(ctx: Ctx, v: Vertex, images: Images, options: GraphOptions) {
+  const { style: s, w, h, x, y } = v;
+  const src = s.src ?? s.img;
+  const image = images.get(src);
+  const fill = isGradient(s.fill) ? gradient(ctx, s.fill!, w, h) : s.fill || 'transparent';
+  // Non-analytic shapes share their actual outline with the halo. Erase the
+  // inner half of the stroke so transparent fills and donut holes stay clear.
+  const halo = outerHalo(v);
+  if (halo) {
+    ctx.save();
+    outline(ctx, v);
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = halo * 2 + Math.max(0, finite(s.lineWidth));
+    ctx.globalAlpha = finite(s.haloStrokeOpacity, 0.22);
+    ctx.strokeStyle = s.haloStroke || s.stroke || fill;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillStyle = '#000';
+    ctx.fill();
+    ctx.restore();
+  }
+  if (v.shape === 'donut') {
+    const attrs = s.donutAttrs || [{ value: 1, color: s.fill }];
+    const total = attrs.reduce((n, d) => n + Math.max(0, d.value), 0) || 1;
+    const outer = Math.min(w, h) / 2;
+    const inner = clamp(
+      typeof s.innerR === 'string' ? (parseFloat(s.innerR) * outer) / 100 : finite(s.innerR, outer * 0.6),
+      0,
+      outer,
+    );
+    let start = -Math.PI / 2;
+    ctx.save();
+    ctx.globalAlpha = finite(s.fillOpacity, 1);
+    for (const a of attrs) {
+      const end = start + (2 * Math.PI * Math.max(a.value, 0)) / total;
+      ctx.beginPath();
+      ctx.arc(0, 0, outer, start, end);
+      ctx.arc(0, 0, inner, end, start, true);
+      ctx.closePath();
+      ctx.fillStyle = a.color || fill;
+      ctx.fill();
+      start = end;
+    }
+    if (s.stroke && s.lineWidth) {
+      outline(ctx, v);
+      ctx.globalAlpha = finite(s.strokeOpacity, 1);
+      ctx.lineWidth = s.lineWidth;
+      ctx.strokeStyle = s.stroke;
+      ctx.stroke();
+    }
+    ctx.restore();
+  } else if (!isSimple(v.shape) || isGradient(s.fill)) {
+    outline(ctx, v);
+    ctx.save();
+    ctx.globalAlpha = finite(s.fillOpacity, 1);
+    ctx.fillStyle = fill;
+    ctx.fill();
+    if (!isSimple(v.shape) && s.stroke && s.lineWidth) {
+      ctx.globalAlpha = finite(s.strokeOpacity, 1);
+      ctx.lineWidth = s.lineWidth;
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = s.stroke;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  ctx.save();
+  if (s.clipPath) ctx.clip(new Path2D(s.clipPath));
+  if (image) {
+    ctx.save();
+    outline(ctx, v);
+    ctx.clip();
+    ctx.drawImage(image, -w / 2, -h / 2, w, h);
+    ctx.restore();
+  }
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  if (s.icon !== false) {
+    const icon = images.get(s.iconSrc);
+    const iw = s.iconWidth ?? w * 0.58,
+      ih = s.iconHeight ?? h * 0.58;
+    if (icon) ctx.drawImage(icon, -iw / 2, -ih / 2, iw, ih);
+    if (s.iconText) {
+      ctx.fillStyle = s.iconFill || '#fff';
+      ctx.font =
+        String(s.iconFontWeight || 500) +
+        ' ' +
+        (s.iconFontSize ?? Math.min(w, h) * 0.43) +
+        'px ' +
+        (s.iconFontFamily || 'sans-serif');
+      ctx.fillText(String(s.iconText), 0, 0, w);
+    }
+  }
+  for (const part of s.parts || []) drawPart(ctx, part, images, options);
+  ctx.restore();
+  if (s.port !== false)
+    for (const [i, p] of (s.ports || []).entries()) {
+      const loc = portPosition(v, p.key ?? String(i))!;
+      ctx.beginPath();
+      ctx.arc(loc[0] - x, loc[1] - y, p.r ?? s.portR ?? 4, 0, Math.PI * 2);
+      ctx.fillStyle = p.fill ?? s.portFill ?? '#fff';
+      ctx.fill();
+      ctx.lineWidth = p.lineWidth ?? finite(s.portLineWidth, 1.5);
+      ctx.strokeStyle = p.stroke ?? s.portStroke ?? s.stroke ?? '#537ccc';
+      ctx.stroke();
+    }
+  if (s.badge !== false)
+    for (const badge of s.badges || []) {
+      const [dx, dy] = anchor(badge.placement || 'right-top', w, h);
+      const x = dx + (badge.offsetX || 0),
+        y = dy + (badge.offsetY || 0);
+      const size = badge.fontSize || 10,
+        text = String(badge.text ?? '');
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '600 ' + size + 'px sans-serif';
+      const height = size + 6,
+        width = Math.max(height, ctx.measureText(text).width + 8);
+      round(ctx, x - width / 2, y - height / 2, width, height, height / 2);
+      ctx.fillStyle = badge.backgroundFill || '#e34d59';
+      ctx.fill();
+      ctx.fillStyle = badge.fill || '#fff';
+      ctx.fillText(text, x, y);
+    }
+}
+function lines(ctx: Ctx, text: string, width: number, wrap: boolean, max: number) {
+  const result: string[] = [];
+  let overflow = false;
+  outer: for (const paragraph of text.split('\n')) {
+    if (result.length >= max) {
+      overflow = true;
+      break;
+    }
+    if (ctx.measureText(paragraph).width <= width) {
+      result.push(paragraph);
+      continue;
+    }
+    let line = '';
+    for (const char of paragraph) {
+      if (line && ctx.measureText(line + char).width > width) {
+        result.push(line);
+        line = '';
+        if (!wrap || result.length >= max) {
+          overflow = true;
+          break outer;
+        }
+      }
+      line += char;
+    }
+    if (line) result.push(line);
+  }
+  if (overflow && result.length) {
+    const last = Array.from(result.pop()!);
+    while (last.length && ctx.measureText(last.join('') + '…').width > width) last.pop();
+    result.push(last.join('') + '…');
+  }
+  return result;
+}
+
+export class Atlas {
+  pages: AtlasPage[] = [];
+  private tiles = new Map<string, Tile>();
+  private measure = document.createElement('canvas').getContext('2d')!;
+  private revision = -1;
+  private candidates: Sprite[] = [];
+  private lastView = '';
+  private rasterScale = 2;
+  private limit = 4;
+  private size = 1024;
+  labels = 0;
+  labelCandidates = 0;
+  dropped = 0;
+
+  constructor(private images: Images) {}
+  clear() {
+    this.pages = [];
+    this.tiles.clear();
+    this.candidates = [];
+    this.revision = -1;
+    this.lastView = '';
+  }
+  private page() {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = this.size;
+    const page: AtlasPage = {
+      canvas,
+      ctx: canvas.getContext('2d')!,
+      x: 1,
+      y: 1,
+      row: 0,
+      rows: [],
+      changed: true,
+      sprites: new Stream(12),
+    };
+    this.pages.push(page);
+    return page;
+  }
+  private tile(item: Sprite): Tile | undefined {
+    const existing = this.tiles.get(item.key);
+    if (existing) return existing;
+    const scale = Math.min(this.rasterScale, (this.size - 4) / Math.max(item.width, item.height));
+    const w = Math.ceil(item.width * scale),
+      h = Math.ceil(item.height * scale);
+    let page = this.pages.at(-1) ?? this.page();
+    if (page.x + w + 1 > this.size) {
+      page.x = 1;
+      page.y += page.row + 2;
+      page.row = 0;
+    }
+    if (page.y + h + 1 > this.size) {
+      if (this.pages.length >= this.limit) return;
+      page = this.page();
+    }
+    const { x, y, ctx } = page;
+    const size = this.size;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y, w, h);
+    ctx.clip();
+    ctx.translate(x + w / 2, y + h / 2);
+    ctx.scale(w / item.width, h / item.height);
+    item.paint(ctx);
+    ctx.restore();
+    page.x += w + 2;
+    page.row = Math.max(h, page.row);
+    page.changed = true;
+    const tile: Tile = { page, uv: [x / size, y / size, (x + w) / size, (y + h) / size] };
+    this.tiles.set(item.key, tile);
+    return tile;
+  }
+  private label(v: Vertex | Link, options: GraphOptions) {
+    const s = v.style,
+      text = String(s.labelText);
+    const fontSize = s.labelFontSize ?? 12;
+    const font = (s.labelFontWeight || 400) + ' ' + fontSize + 'px ' + (s.labelFontFamily || 'sans-serif');
+    this.measure.font = font;
+    const lineHeight = finite(s.labelLineHeight, fontSize * 1.25);
+    const maxWidth =
+      typeof s.labelMaxWidth === 'string'
+        ? (parseFloat(s.labelMaxWidth) * (v.type === 'edge' ? 160 : v.w)) / 100
+        : (s.labelMaxWidth ?? Infinity);
+    const content = lines(this.measure, text, maxWidth, !!s.labelWordWrap, s.labelMaxLines ?? Infinity);
+    const [t, r, b, l] = padding(s.labelPadding ?? (s.labelBackground ? [2, 5] : 0));
+    const width = Math.ceil(
+      Math.max(...content.map((str) => this.measure.measureText(str).width), 1) + l + r + 3,
+    );
+    const height = Math.ceil(Math.max(1, content.length) * lineHeight + t + b + 2);
+    let dx = s.labelOffsetX ?? 0,
+      dy = s.labelOffsetY ?? 0,
+      rotation = (finite(s.labelRotation) * Math.PI) / 180;
+    if (v.type === 'edge') {
+      const p = pathAt(
+        v.path ?? simplePath(v),
+        s.labelPlacement === 'start' ? 0.1 : s.labelPlacement === 'end' ? 0.9 : finite(s.labelPlacement, 0.5),
+      );
+      dx += p.x;
+      dy += p.y;
+      if (s.labelAutoRotate) rotation += p.angle + (Math.cos(p.angle) < 0 ? Math.PI : 0);
+    } else {
+      const radial = findOption(options.transforms, 'place-radial-labels');
+      if (radial) {
+        const [cx, cy] = radial.center || [0, 0];
+        const angle = Math.atan2(v.y - cy, v.x - cx);
+        dx += (Math.cos(angle) * (v.w + width + 8)) / 2;
+        dy += (Math.sin(angle) * (v.h + width + 8)) / 2;
+        rotation += angle + (Math.cos(angle) < 0 ? Math.PI : 0);
+      } else {
+        const p = s.labelPlacement ?? (s.collapsed ? 'center' : 'bottom');
+        if (typeof p === 'string' && p !== 'start' && p !== 'end') {
+          const [a, b] = anchor(p, v.w + width + 4, v.h + height + 4);
+          dx += a;
+          dy += b;
+        }
+      }
+    }
+    const bg = s.labelBackgroundFill || '#fff',
+      fill = s.labelFill || '#27364c';
+    this.candidates.push({
+      key: JSON.stringify([
+        content,
+        font,
+        width,
+        height,
+        lineHeight,
+        l,
+        r,
+        t,
+        b,
+        s.labelBackground,
+        bg,
+        fill,
+      ]),
+      id: v.id,
+      slot: v.type === 'edge' ? -1 : v.slot,
+      dx,
+      dy,
+      width,
+      height,
+      rotation,
+      opacity: finite(s.opacity, 1),
+      label: true,
+      priority: v.selected ? Infinity : finite(s.labelPriority, v.type === 'edge' ? -1 : 0),
+      paint: (ctx) => {
+        if (s.labelBackground) {
+          round(ctx, -width / 2, -height / 2, width, height, 4);
+          ctx.fillStyle = bg;
+          ctx.fill();
+        }
+        ctx.fillStyle = fill;
+        ctx.font = font;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        content.forEach((str, i) =>
+          ctx.fillText(str, (l - r) / 2, (i - (content.length - 1) / 2) * lineHeight + (t - b) / 2),
+        );
+      },
+    });
+  }
+  private collect(scene: Scene, options: GraphOptions) {
+    this.images.retain(scene, options);
+    this.candidates = [];
+    this.labelCandidates = 0;
+    const labels = (item: Vertex | Link) => {
+      if (item.style.label !== false && item.style.labelText != null && item.style.labelText !== '') {
+        this.label(item, options);
+        this.labelCandidates++;
+      }
+    };
+    for (const v of scene.vertices.values()) {
+      const s = v.style;
+      if (
+        !isSimple(v.shape) ||
+        isGradient(s.fill) ||
+        s.src ||
+        s.img ||
+        s.badges?.length ||
+        s.iconText ||
+        s.iconSrc ||
+        s.parts?.length ||
+        s.ports?.length
+      ) {
+        const margin = Math.max(
+          3,
+          finite(s.lineWidth) + outerHalo(v) + 1,
+          s.badges?.length ? 28 : 0,
+          s.ports?.length ? portMargin(v) : 0,
+        );
+        const { x: _x, y: _y, ...style } = s;
+        const key =
+          'd' +
+          JSON.stringify([v.shape, v.w, v.h, style], (key, val) => (key === 'innerHTML' ? undefined : val));
+        this.candidates.push({
+          key,
+          id: v.id,
+          slot: v.slot,
+          dx: 0,
+          dy: 0,
+          width: v.w + margin * 2,
+          height: v.h + margin * 2,
+          opacity: finite(s.opacity, 1),
+          rotation: 0,
+          label: false,
+          priority: Infinity,
+          paint: (ctx) => drawDecor(ctx, v, this.images, options),
+        });
+      }
+      labels(v);
+    }
+    for (const link of scene.links.values()) labels(link);
+    this.candidates.sort((a, b) => Number(a.label) - Number(b.label) || b.priority - a.priority);
+  }
+  prepare(scene: Scene, camera: Camera, dpr: number, options: GraphOptions, moving = false) {
+    const adapt = findOption(options.behaviors, 'auto-adapt-label');
+    const optimize = moving && findOption(options.behaviors, 'optimize-viewport-transform');
+    const scale = clamp(Math.pow(2, Math.round(Math.log2(camera.zoom * dpr))), 2, 4);
+    const size = clamp(Math.floor(options.atlasSize ?? 1024), 256, 4096);
+    if (size !== this.size || scale !== this.rasterScale) {
+      this.clear();
+      this.size = size;
+      this.rasterScale = scale;
+    }
+    this.limit = clamp(options.maxAtlasPages ?? 8, 1, 64);
+    const dirty = this.revision !== scene.spriteRevision;
+    if (dirty) {
+      this.collect(scene, options);
+      this.revision = scene.spriteRevision;
+    }
+    const dynamic = adapt || this.labelCandidates > (options.labelBudget ?? 2000) || this.dropped > 0;
+    const key = [
+      !!optimize,
+      dynamic
+        ? [
+            camera.x,
+            camera.y,
+            camera.zoom,
+            camera.rotation,
+            camera.width,
+            camera.height,
+            scene.revision,
+          ].join(',')
+        : '',
+    ].join(';');
+    if (!dirty && this.lastView === key) return this.pages;
+    this.lastView = key;
+    const selected: Sprite[] = [],
+      index = new RBush<Bounds>();
+    this.labels = 0;
+    this.dropped = 0;
+    const budget = options.labelBudget ?? 2000;
+    for (const item of this.candidates) {
+      if (optimize && optimize.hideEdges !== false && item.slot < 0) continue;
+      const vertex = scene.vertices.get(item.id);
+      const wx = (item.slot < 0 ? 0 : vertex!.x) + item.dx,
+        wy = (item.slot < 0 ? 0 : vertex!.y) + item.dy;
+      const c = Math.abs(Math.cos(item.rotation)),
+        s = Math.abs(Math.sin(item.rotation));
+      const w = c * item.width + s * item.height,
+        h = s * item.width + c * item.height;
+
+      if (dynamic) {
+        const [x, y] = camera.screen([wx, wy]);
+        const rect = box(x, y, w * camera.zoom, h * camera.zoom);
+        if (rect.maxX < 0 || rect.maxY < 0 || rect.minX > camera.width || rect.minY > camera.height) continue;
+        if (item.label) {
+          if (
+            item.priority !== Infinity &&
+            adapt &&
+            (index.collides(rect) || camera.zoom < finite(adapt.minZoom, 0.15))
+          )
+            continue;
+          index.insert(rect);
+        }
+      }
+      if (item.label) {
+        if (item.priority !== Infinity && (optimize || this.labels >= budget)) continue;
+        this.labels++;
+      }
+      selected.push(item);
+    }
+    // Repack once on eviction so that previously offscreen labels cannot monopolize a full atlas.
+    let remaining = 0,
+      shown = 0;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      if (attempt) {
+        this.pages = [];
+        this.tiles.clear();
+      }
+      for (const page of this.pages) page.rows = [];
+      const oldCount = this.tiles.size;
+      remaining = 0;
+      shown = 0;
+      for (const item of selected) {
+        const tile = this.tile(item);
+        if (!tile) {
+          remaining++;
+          continue;
+        }
+        if (item.label) shown++;
+        tile.page.rows.push(
+          item.slot,
+          item.slot < 0 ? item.dx - scene.origin[0] : item.dx,
+          item.slot < 0 ? item.dy - scene.origin[1] : item.dy,
+          item.rotation,
+          item.width,
+          item.height,
+          item.opacity,
+          0,
+          ...tile.uv,
+        );
+      }
+      if (!remaining || !oldCount) break;
+    }
+    this.labels = shown;
+    this.dropped = remaining;
+    for (const page of this.pages) {
+      page.sprites.reset(page.rows.length / 12);
+      page.sprites.data.set(page.rows);
+    }
+    return this.pages;
+  }
+  overall(scene: Scene, options: GraphOptions) {
+    // Text and parts follow slots on the GPU. Compute their world-space bounds only for fit/export.
+    if (this.revision !== scene.spriteRevision) this.collect(scene, options);
+    const bounds = { ...scene.bounds() };
+    for (const item of this.candidates) {
+      const vertex = scene.vertices.get(item.id);
+      const x = (vertex?.x ?? 0) + item.dx,
+        y = (vertex?.y ?? 0) + item.dy;
+      const c = Math.abs(Math.cos(item.rotation)),
+        s = Math.abs(Math.sin(item.rotation));
+      const w = (c * item.width + s * item.height) / 2,
+        h = (s * item.width + c * item.height) / 2;
+      bounds.minX = Math.min(bounds.minX, x - w);
+      bounds.maxX = Math.max(bounds.maxX, x + w);
+      bounds.minY = Math.min(bounds.minY, y - h);
+      bounds.maxY = Math.max(bounds.maxY, y + h);
+    }
+    return bounds;
+  }
+  assertComplete() {
+    if (this.dropped)
+      fail('Atlas capacity exceeded. Increase atlasSize or maxAtlasPages, or reduce visible content.');
+  }
+}

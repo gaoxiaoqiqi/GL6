@@ -1,0 +1,5 @@
+
+> gl6@0.1.0 test:verification
+> node tests/verification-view.mjs
+
+Verified raw records, example tables, compatibility differences, interactive filters, narrow viewport and offline launch

@@ -1,0 +1,470 @@
+
+> gl6@0.1.0 test:unit
+> node --test tests/*.test.mjs
+
+TAP version 13
+# Subtest: weighted paths, direction, self-loops, disconnection and validation
+ok 1 - weighted paths, direction, self-loops, disconnection and validation
+  ---
+  duration_ms: 1.04275
+  type: 'test'
+  ...
+# Subtest: hop depth, induced edges and PageRank with a dangling node
+ok 2 - hop depth, induced edges and PageRank with a dangling node
+  ---
+  duration_ms: 0.370333
+  type: 'test'
+  ...
+# Subtest: visible snapshots use expanded or collapsed endpoints without changing source data
+ok 3 - visible snapshots use expanded or collapsed endpoints without changing source data
+  ---
+  duration_ms: 3.841625
+  type: 'test'
+  ...
+# Subtest: seeded weighted paths match a Floyd–Warshall reference on cyclic multigraphs
+ok 4 - seeded weighted paths match a Floyd–Warshall reference on cyclic multigraphs
+  ---
+  duration_ms: 22.695625
+  type: 'test'
+  ...
+# Subtest: seeded clustering separates two connected cliques and an isolate, honoring weights and self-loops
+ok 5 - seeded clustering separates two connected cliques and an isolate, honoring weights and self-loops
+  ---
+  duration_ms: 1.203459
+  type: 'test'
+  ...
+# Subtest: matching uses edge types, direction, distinct parallel edges and self loops
+ok 6 - matching uses edge types, direction, distinct parallel edges and self loops
+  ---
+  duration_ms: 1.408
+  type: 'test'
+  ...
+# Subtest: triangle pattern assignments match exhaustive enumeration in directed and undirected random graphs
+ok 7 - triangle pattern assignments match exhaustive enumeration in directed and undirected random graphs
+  ---
+  duration_ms: 5.743333
+  type: 'test'
+  ...
+# Subtest: raw IDs, indexed queries and shallow record isolation
+ok 8 - raw IDs, indexed queries and shallow record isolation
+  ---
+  duration_ms: 1.686625
+  type: 'test'
+  ...
+# Subtest: invalid batches leave all indexes unmodified
+ok 9 - invalid batches leave all indexes unmodified
+  ---
+  duration_ms: 0.839125
+  type: 'test'
+  ...
+# Subtest: callbacks, hierarchical queries, detached children and late tree data
+ok 10 - callbacks, hierarchical queries, detached children and late tree data
+  ---
+  duration_ms: 4.051333
+  type: 'test'
+  ...
+# Subtest: nested combo proxies refer to current data and preserve original ids
+ok 11 - nested combo proxies refer to current data and preserve original ids
+  ---
+  duration_ms: 3.165834
+  type: 'test'
+  ...
+# Subtest: CSS coordinate round trip, anchored zoom, rotation and fit
+ok 12 - CSS coordinate round trip, anchored zoom, rotation and fit
+  ---
+  duration_ms: 1.494042
+  type: 'test'
+  ...
+# Subtest: style precedence, visibility and state composition
+ok 13 - style precedence, visibility and state composition
+  ---
+  duration_ms: 1.866167
+  type: 'test'
+  ...
+# Subtest: registration, custom drawing semantics, common event helpers
+ok 14 - registration, custom drawing semantics, common event helpers
+  ---
+  duration_ms: 0.675375
+  type: 'test'
+  ...
+# Subtest: parallel links, self loops, direct links and spatial queries
+ok 15 - parallel links, self loops, direct links and spatial queries
+  ---
+  duration_ms: 0.70875
+  type: 'test'
+  ...
+# Subtest: style input, queries, and update patches cannot mutate nested model arrays
+ok 16 - style input, queries, and update patches cannot mutate nested model arrays
+  ---
+  duration_ms: 0.457375
+  type: 'test'
+  ...
+# Subtest: editor aligns, distributes, groups, duplicates internal edges and replays
+ok 17 - editor aligns, distributes, groups, duplicates internal edges and replays
+  ---
+  duration_ms: 7.865167
+  type: 'test'
+  ...
+# Subtest: a failed edit batch rolls back and does not become a history entry
+ok 18 - a failed edit batch rolls back and does not become a history entry
+  ---
+  duration_ms: 0.633875
+  type: 'test'
+  ...
+# Subtest: grouping siblings retains the common parent, ungrouping promotes them back
+ok 19 - grouping siblings retains the common parent, ungrouping promotes them back
+  ---
+  duration_ms: 0.49525
+  type: 'test'
+  ...
+# Subtest: history replays atomic changes and grouped transactions, truncates redo
+ok 20 - history replays atomic changes and grouped transactions, truncates redo
+  ---
+  duration_ms: 5.824667
+  type: 'test'
+  ...
+# Subtest: custom plugins, behaviors, transforms, themes and keyed updates
+ok 21 - custom plugins, behaviors, transforms, themes and keyed updates
+  ---
+  duration_ms: 0.923958
+  type: 'test'
+  ...
+# Subtest: all built-in shape types have hit regions and all path types are pickable
+ok 22 - all built-in shape types have hit regions and all path types are pickable
+  ---
+  duration_ms: 2.257417
+  type: 'test'
+  ...
+# Subtest: avoidance routing, fixed screen size, mapping and palette
+ok 23 - avoidance routing, fixed screen size, mapping and palette
+  ---
+  duration_ms: 0.831375
+  type: 'test'
+  ...
+# Subtest: diagnoseOptions reports unsupported fields and strict mode rejects them before mount
+ok 24 - diagnoseOptions reports unsupported fields and strict mode rejects them before mount
+  ---
+  duration_ms: 0.645083
+  type: 'test'
+  ...
+# Subtest: malformed removals cannot detach a live node or drop unrelated edges
+ok 25 - malformed removals cannot detach a live node or drop unrelated edges
+  ---
+  duration_ms: 6.139834
+  type: 'test'
+  ...
+# Subtest: lifecycle events expose snapshots, tolerate absent lists, and preserve derived edge IDs
+ok 26 - lifecycle events expose snapshots, tolerate absent lists, and preserve derived edge IDs
+  ---
+  duration_ms: 1.757166
+  type: 'test'
+  ...
+# Subtest: history filters and inspected commands cannot mutate live data, undo or redo
+ok 27 - history filters and inspected commands cannot mutate live data, undo or redo
+  ---
+  duration_ms: 0.692125
+  type: 'test'
+  ...
+# Subtest: moving both endpoints carries routed bends, including hidden Combo members and self-loops
+ok 28 - moving both endpoints carries routed bends, including hidden Combo members and self-loops
+  ---
+  duration_ms: 1.764
+  type: 'test'
+  ...
+# Subtest: translating a route retains layout ownership while user bends remain manual
+ok 29 - translating a route retains layout ownership while user bends remain manual
+  ---
+  duration_ms: 21.681125
+  type: 'test'
+  ...
+# Subtest: a viewport snapshot restores its world center across sizes, rotation and zoom limits
+ok 30 - a viewport snapshot restores its world center across sizes, rotation and zoom limits
+  ---
+  duration_ms: 0.823209
+  type: 'test'
+  ...
+# Subtest: layout grid computes finite, nontrivial coordinates
+ok 31 - layout grid computes finite, nontrivial coordinates
+  ---
+  duration_ms: 18.94775
+  type: 'test'
+  ...
+# Subtest: layout circular computes finite, nontrivial coordinates
+ok 32 - layout circular computes finite, nontrivial coordinates
+  ---
+  duration_ms: 1.8655
+  type: 'test'
+  ...
+# Subtest: layout concentric computes finite, nontrivial coordinates
+ok 33 - layout concentric computes finite, nontrivial coordinates
+  ---
+  duration_ms: 0.821208
+  type: 'test'
+  ...
+# Subtest: layout force computes finite, nontrivial coordinates
+ok 34 - layout force computes finite, nontrivial coordinates
+  ---
+  duration_ms: 3.371333
+  type: 'test'
+  ...
+# Subtest: layout d3-force computes finite, nontrivial coordinates
+ok 35 - layout d3-force computes finite, nontrivial coordinates
+  ---
+  duration_ms: 3.077625
+  type: 'test'
+  ...
+# Subtest: layout radial computes finite, nontrivial coordinates
+ok 36 - layout radial computes finite, nontrivial coordinates
+  ---
+  duration_ms: 2.120792
+  type: 'test'
+  ...
+# Subtest: layout dagre computes finite, nontrivial coordinates
+ok 37 - layout dagre computes finite, nontrivial coordinates
+  ---
+  duration_ms: 6.288292
+  type: 'test'
+  ...
+# Subtest: layout antv-dagre computes finite, nontrivial coordinates
+ok 38 - layout antv-dagre computes finite, nontrivial coordinates
+  ---
+  duration_ms: 4.787708
+  type: 'test'
+  ...
+# Subtest: layout fruchterman computes finite, nontrivial coordinates
+ok 39 - layout fruchterman computes finite, nontrivial coordinates
+  ---
+  duration_ms: 2.502667
+  type: 'test'
+  ...
+# Subtest: layout mds computes finite, nontrivial coordinates
+ok 40 - layout mds computes finite, nontrivial coordinates
+  ---
+  duration_ms: 1.933791
+  type: 'test'
+  ...
+# Subtest: layout compact-box computes finite, nontrivial coordinates
+ok 41 - layout compact-box computes finite, nontrivial coordinates
+  ---
+  duration_ms: 1.001125
+  type: 'test'
+  ...
+# Subtest: layout indented computes finite, nontrivial coordinates
+ok 42 - layout indented computes finite, nontrivial coordinates
+  ---
+  duration_ms: 0.38575
+  type: 'test'
+  ...
+# Subtest: layout mindmap computes finite, nontrivial coordinates
+ok 43 - layout mindmap computes finite, nontrivial coordinates
+  ---
+  duration_ms: 0.395417
+  type: 'test'
+  ...
+# Subtest: layout dendrogram computes finite, nontrivial coordinates
+ok 44 - layout dendrogram computes finite, nontrivial coordinates
+  ---
+  duration_ms: 0.274125
+  type: 'test'
+  ...
+# Subtest: layout snake computes finite, nontrivial coordinates
+ok 45 - layout snake computes finite, nontrivial coordinates
+  ---
+  duration_ms: 0.307084
+  type: 'test'
+  ...
+# Subtest: layout fishbone computes finite, nontrivial coordinates
+ok 46 - layout fishbone computes finite, nontrivial coordinates
+  ---
+  duration_ms: 0.31325
+  type: 'test'
+  ...
+# Subtest: layout random computes finite, nontrivial coordinates
+ok 47 - layout random computes finite, nontrivial coordinates
+  ---
+  duration_ms: 0.169042
+  type: 'test'
+  ...
+# Subtest: layout force-atlas2 computes finite, nontrivial coordinates
+ok 48 - layout force-atlas2 computes finite, nontrivial coordinates
+  ---
+  duration_ms: 1.169375
+  type: 'test'
+  ...
+# Subtest: layout combo-combined computes finite, nontrivial coordinates
+ok 49 - layout combo-combined computes finite, nontrivial coordinates
+  ---
+  duration_ms: 0.628125
+  type: 'test'
+  ...
+# Subtest: async cancellation and version guards never resurrect stale geometry
+ok 50 - async cancellation and version guards never resurrect stale geometry
+  ---
+  duration_ms: 0.37
+  type: 'test'
+  ...
+# Subtest: layout pipeline and filter preserve unrelated positions
+ok 51 - layout pipeline and filter preserve unrelated positions
+  ---
+  duration_ms: 0.745792
+  type: 'test'
+  ...
+# Subtest: dagre respects node sizes, rank direction and polyline controls
+ok 52 - dagre respects node sizes, rank direction and polyline controls
+  ---
+  duration_ms: 4.252041
+  type: 'test'
+  ...
+# Subtest: tree collapse relayout preserves the anchor and lazy children
+ok 53 - tree collapse relayout preserves the anchor and lazy children
+  ---
+  duration_ms: 1.588208
+  type: 'test'
+  ...
+# Subtest: preventOverlap separates symmetric MDS projections and deep fishbone branches
+ok 54 - preventOverlap separates symmetric MDS projections and deep fishbone branches
+  ---
+  duration_ms: 41.531875
+  type: 'test'
+  ...
+# Subtest: force layouts separate identical starting coordinates reproducibly
+ok 55 - force layouts separate identical starting coordinates reproducibly
+  ---
+  duration_ms: 3.367167
+  type: 'test'
+  ...
+# Subtest: combo layout repositions interleaved nodes with or without initial coordinates
+ok 56 - combo layout repositions interleaved nodes with or without initial coordinates
+  ---
+  duration_ms: 6.514833
+  type: 'test'
+  ...
+# Subtest: combo inner and outer layouts use hierarchy and projected edges, preserving collapse offsets
+ok 57 - combo inner and outer layouts use hierarchy and projected edges, preserving collapse offsets
+  ---
+  duration_ms: 3.782875
+  type: 'test'
+  ...
+# Subtest: a collapsed parent carries nested empty combos through a layout
+ok 58 - a collapsed parent carries nested empty combos through a layout
+  ---
+  duration_ms: 0.246042
+  type: 'test'
+  ...
+# Subtest: fixed-seed mixed nested layouts keep siblings separate and all visible children inside their groups
+ok 59 - fixed-seed mixed nested layouts keep siblings separate and all visible children inside their groups
+  ---
+  duration_ms: 69.917875
+  type: 'test'
+  ...
+# Subtest: an explicit circular radius wins over automatic spacing and small items can leave a large obstacle
+ok 60 - an explicit circular radius wins over automatic spacing and small items can leave a large obstacle
+  ---
+  duration_ms: 0.498709
+  type: 'test'
+  ...
+# Subtest: radial compact-box keeps the first rank outside the root and preserves equal radii in every direction
+ok 61 - radial compact-box keeps the first rank outside the root and preserves equal radii in every direction
+  ---
+  duration_ms: 5.351209
+  type: 'test'
+  ...
+# Subtest: radial compact-box handles mixed card sizes, crowded arcs, chains and multiple roots
+ok 62 - radial compact-box handles mixed card sizes, crowded arcs, chains and multiple roots
+  ---
+  duration_ms: 3.02925
+  type: 'test'
+  ...
+# Subtest: radial dendrogram keeps the first rank outside the root and preserves equal radii in every direction
+ok 63 - radial dendrogram keeps the first rank outside the root and preserves equal radii in every direction
+  ---
+  duration_ms: 3.670667
+  type: 'test'
+  ...
+# Subtest: radial dendrogram handles mixed card sizes, crowded arcs, chains and multiple roots
+ok 64 - radial dendrogram handles mixed card sizes, crowded arcs, chains and multiple roots
+  ---
+  duration_ms: 3.320875
+  type: 'test'
+  ...
+# Subtest: filtered layout stages preserve separate routes, and later edits own their control points
+ok 65 - filtered layout stages preserve separate routes, and later edits own their control points
+  ---
+  duration_ms: 1.263292
+  type: 'test'
+  ...
+# Subtest: a plain edge can acquire a port and follow later endpoint moves
+ok 66 - a plain edge can acquire a port and follow later endpoint moves
+  ---
+  duration_ms: 5.884666
+  type: 'test'
+  ...
+# Subtest: moving an unrelated obstacle updates an orthogonal route in both directions
+ok 67 - moving an unrelated obstacle updates an orthogonal route in both directions
+  ---
+  duration_ms: 1.575125
+  type: 'test'
+  ...
+# Subtest: consumer event removal leaves history and editor bindings intact
+ok 68 - consumer event removal leaves history and editor bindings intact
+  ---
+  duration_ms: 1.582334
+  type: 'test'
+  ...
+# Subtest: wide ports can be picked outside a node after incremental changes
+ok 69 - wide ports can be picked outside a node after incremental changes
+  ---
+  duration_ms: 0.366834
+  type: 'test'
+  ...
+# Subtest: consumer off cannot prevent cancellation of a stale asynchronous layout
+ok 70 - consumer off cannot prevent cancellation of a stale asynchronous layout
+  ---
+  duration_ms: 0.536417
+  type: 'test'
+  ...
+# Subtest: seeded incremental edits agree with a fresh rebuild of geometry, hits and display attributes
+ok 71 - seeded incremental edits agree with a fresh rebuild of geometry, hits and display attributes
+  ---
+  duration_ms: 85.218459
+  type: 'test'
+  ...
+# Subtest: parallel merge follows visibility and reversed arrowheads without rewriting original edges
+ok 72 - parallel merge follows visibility and reversed arrowheads without rewriting original edges
+  ---
+  duration_ms: 0.745334
+  type: 'test'
+  ...
+# Subtest: rectangular loops have orthogonal segments, and a dash offset reaches GPU instance data
+ok 73 - rectangular loops have orthogonal segments, and a dash offset reaches GPU instance data
+  ---
+  duration_ms: 0.362667
+  type: 'test'
+  ...
+# Subtest: label-only size lock does not lock the node body
+ok 74 - label-only size lock does not lock the node body
+  ---
+  duration_ms: 0.509125
+  type: 'test'
+  ...
+# Subtest: cubic-radial approaches each endpoint on the intervening ring, even when the root is offset
+ok 75 - cubic-radial approaches each endpoint on the intervening ring, even when the root is offset
+  ---
+  duration_ms: 0.527042
+  type: 'test'
+  ...
+# Subtest: terminal arrow size is independent of curve tessellation and constrained by whole-path length
+ok 76 - terminal arrow size is independent of curve tessellation and constrained by whole-path length
+  ---
+  duration_ms: 0.594584
+  type: 'test'
+  ...
+1..76
+# tests 76
+# suites 0
+# pass 76
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 272.02825

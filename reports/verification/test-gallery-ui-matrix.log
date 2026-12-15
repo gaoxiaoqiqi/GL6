@@ -1,0 +1,119 @@
+
+> gl6@0.1.0 test:gallery:ui:matrix
+> node tests/gallery-ui-matrix.mjs
+
+Checking gallery interactions in chrome
+PASS catalog order, thumbnails, group jump and responsive columns
+PASS keyboard search, bilingual aliases, sidebar filtering and browser back
+PASS G6-style HTTP paths, history, offline local documentation and reference link
+PASS CodeMirror, edited HTML roundtrip, multi-file editing, failure recovery and reset
+PASS edited files survive switching HTTP language, navigation and Markdown export
+PASS split pane resize, focus mode, mobile navigation and run
+PASS theme switch preserves model and viewport, zoom via mouse wheel
+PASS tree editor folds, adds, renames, reparents, removes and restores a branch
+PASS fund-flow hit areas, nested subgraph expansion and parent cleanup
+PASS organization detail zoom and branch closure
+PASS dagre and nested layout direction, layout-specific controls
+PASS worker re-run, custom GPU solver with readback and standalone download
+PASS drag and pin a force node, clear its fixed coordinates
+PASS draw edge by dragging or clicking, custom style and undo/redo
+PASS select neighbors, shift multiselect, brush combos only, hit custom parts
+PASS vertical scrolling rejects horizontal wheel motion, label hover updates
+PASS history, legend filters, contextual actions and histogram time range
+PASS parallel edge merge and separation preserve input
+PASS weighted path endpoints, subgraph matching and community labels
+PASS React state, GL6 bounds and independent exported card
+PASS embedded G2 activity and bar charts redraw on refresh
+PASS 3D camera orbit, ray-based selection and independent solar scene
+PASS large datasets switch between catalog and reference counts
+PASS persistent animations pause, resume and update their visible data
+PASS edge reveal, interpolated states and fold animations finish in the correct state
+PASS local layout radius, six solvers and same-instance data replacement
+PASS node ports, movable polyline control points and custom endpoint geometry
+PASS custom combo button follows collapse, expanded visibility and viewport zoom
+PASS hull membership, hover summary, pinned details and click-away dismissal
+PASS toolbar adds and undoes, exported PNG contains the rendered drawing
+PASS navigation preview drops work only during motion and fixed labels keep screen size
+PASS drag HTML, React and G2 nodes while preserving clicks, local state and zoom
+PASS lens radius, distortion, drag position and endpoint filters
+PASS native arrow controls change both ends, survive a drag and export all marker types
+PASS radial tree folds preserve anchors, leaf spacing and the label origin
+PASS investor focus locks one-hop relationships, shows rounds and restores the overview
+Gallery UI 36 passed and 0 failed
+Checking gallery interactions in firefox
+PASS catalog order, thumbnails, group jump and responsive columns
+PASS keyboard search, bilingual aliases, sidebar filtering and browser back
+PASS G6-style HTTP paths, history, offline local documentation and reference link
+PASS CodeMirror, edited HTML roundtrip, multi-file editing, failure recovery and reset
+PASS edited files survive switching HTTP language, navigation and Markdown export
+PASS split pane resize, focus mode, mobile navigation and run
+PASS theme switch preserves model and viewport, zoom via mouse wheel
+PASS tree editor folds, adds, renames, reparents, removes and restores a branch
+PASS fund-flow hit areas, nested subgraph expansion and parent cleanup
+PASS organization detail zoom and branch closure
+PASS dagre and nested layout direction, layout-specific controls
+PASS worker re-run, custom GPU solver with readback and standalone download
+PASS drag and pin a force node, clear its fixed coordinates
+PASS draw edge by dragging or clicking, custom style and undo/redo
+PASS select neighbors, shift multiselect, brush combos only, hit custom parts
+PASS vertical scrolling rejects horizontal wheel motion, label hover updates
+PASS history, legend filters, contextual actions and histogram time range
+PASS parallel edge merge and separation preserve input
+PASS weighted path endpoints, subgraph matching and community labels
+PASS React state, GL6 bounds and independent exported card
+PASS embedded G2 activity and bar charts redraw on refresh
+PASS 3D camera orbit, ray-based selection and independent solar scene
+PASS large datasets switch between catalog and reference counts
+PASS persistent animations pause, resume and update their visible data
+PASS edge reveal, interpolated states and fold animations finish in the correct state
+PASS local layout radius, six solvers and same-instance data replacement
+PASS node ports, movable polyline control points and custom endpoint geometry
+PASS custom combo button follows collapse, expanded visibility and viewport zoom
+PASS hull membership, hover summary, pinned details and click-away dismissal
+PASS toolbar adds and undoes, exported PNG contains the rendered drawing
+PASS navigation preview drops work only during motion and fixed labels keep screen size
+PASS drag HTML, React and G2 nodes while preserving clicks, local state and zoom
+PASS lens radius, distortion, drag position and endpoint filters
+PASS native arrow controls change both ends, survive a drag and export all marker types
+PASS radial tree folds preserve anchors, leaf spacing and the label origin
+PASS investor focus locks one-hop relationships, shows rounds and restores the overview
+Gallery UI 36 passed and 0 failed
+Checking gallery interactions in webkit
+PASS catalog order, thumbnails, group jump and responsive columns
+PASS keyboard search, bilingual aliases, sidebar filtering and browser back
+PASS G6-style HTTP paths, history, offline local documentation and reference link
+PASS CodeMirror, edited HTML roundtrip, multi-file editing, failure recovery and reset
+PASS edited files survive switching HTTP language, navigation and Markdown export
+PASS split pane resize, focus mode, mobile navigation and run
+PASS theme switch preserves model and viewport, zoom via mouse wheel
+PASS tree editor folds, adds, renames, reparents, removes and restores a branch
+PASS fund-flow hit areas, nested subgraph expansion and parent cleanup
+PASS organization detail zoom and branch closure
+PASS dagre and nested layout direction, layout-specific controls
+PASS worker re-run, custom GPU solver with readback and standalone download
+PASS drag and pin a force node, clear its fixed coordinates
+PASS draw edge by dragging or clicking, custom style and undo/redo
+PASS select neighbors, shift multiselect, brush combos only, hit custom parts
+PASS vertical scrolling rejects horizontal wheel motion, label hover updates
+PASS history, legend filters, contextual actions and histogram time range
+PASS parallel edge merge and separation preserve input
+PASS weighted path endpoints, subgraph matching and community labels
+PASS React state, GL6 bounds and independent exported card
+PASS embedded G2 activity and bar charts redraw on refresh
+PASS 3D camera orbit, ray-based selection and independent solar scene
+PASS large datasets switch between catalog and reference counts
+PASS persistent animations pause, resume and update their visible data
+PASS edge reveal, interpolated states and fold animations finish in the correct state
+PASS local layout radius, six solvers and same-instance data replacement
+PASS node ports, movable polyline control points and custom endpoint geometry
+PASS custom combo button follows collapse, expanded visibility and viewport zoom
+PASS hull membership, hover summary, pinned details and click-away dismissal
+PASS toolbar adds and undoes, exported PNG contains the rendered drawing
+PASS navigation preview drops work only during motion and fixed labels keep screen size
+PASS drag HTML, React and G2 nodes while preserving clicks, local state and zoom
+PASS lens radius, distortion, drag position and endpoint filters
+PASS native arrow controls change both ends, survive a drag and export all marker types
+PASS radial tree folds preserve anchors, leaf spacing and the label origin
+PASS investor focus locks one-hop relationships, shows rounds and restores the overview
+Gallery UI 36 passed and 0 failed
+Gallery UI matrix passed 108 executions in 3 browsers

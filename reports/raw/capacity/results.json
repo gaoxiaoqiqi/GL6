@@ -1,0 +1,1079 @@
+{
+  "replays": 1,
+  "warmupMs": 1500,
+  "sampleTimeoutMs": 100000,
+  "date": "2026-12-14T07:39:21.769Z",
+  "platform": "darwin 27.2.0",
+  "cpu": "Apple M4",
+  "memory": 17179869184,
+  "ms": 10000,
+  "runs": 3,
+  "dpr": 1,
+  "adaptive": false,
+  "results": [
+    {
+      "case": "E25",
+      "engine": "gl6",
+      "run": 0,
+      "errors": [],
+      "initial": {
+        "constructorMs": 52.200000286102295,
+        "renderMs": 182.2000002861023,
+        "paintMs": 182.90000009536743,
+        "heapDeltaMiB": 57,
+        "layers": [
+          [
+            1920,
+            1080,
+            "webgl2"
+          ]
+        ],
+        "probe": [
+          64.18604651162791,
+          54.1025641025641
+        ],
+        "labels": 30
+      },
+      "hit": {
+        "lastHit": "n0",
+        "overCount": 1,
+        "stats": {
+          "drawCalls": 3,
+          "uploadedBytes": 12598560,
+          "bufferBytes": 7601440,
+          "textureBytes": 4997120,
+          "renderedEdges": 75000,
+          "renderedSegments": 75000,
+          "sceneMs": 97.59999990463257,
+          "atlasMs": 15.200000286102295,
+          "submitMs": 8.5,
+          "overlayMs": 0.09999990463256836,
+          "droppedSprites": 0,
+          "domMounted": 0,
+          "domTotal": 0,
+          "frameMs": 121.40000009536743,
+          "renderedFrames": 1,
+          "nodes": 25000,
+          "edges": 75000,
+          "combos": 0,
+          "labels": 30,
+          "labelCandidates": 30,
+          "fullBuilds": 1,
+          "partialUpdates": 0
+        }
+      },
+      "hostMsToProbe": 205,
+      "pixels": {
+        "width": 1920,
+        "height": 1080,
+        "ink": 1644717,
+        "red": 338,
+        "probeColor": [
+          229,
+          55,
+          71
+        ]
+      },
+      "valid": true,
+      "frame": {
+        "samples": 601,
+        "median": 16.699999999999818,
+        "p95": 16.700000000000728,
+        "max": 16.80000000000109
+      },
+      "api": {
+        "samples": 601,
+        "median": 0.09999990463256836,
+        "p95": 0.20000028610229492,
+        "max": 0.3000001907348633
+      },
+      "toNextRAF": {
+        "samples": 601,
+        "median": 16.699999809265137,
+        "p95": 18.199999809265137,
+        "max": 18.700000286102295
+      },
+      "heapMiB": 58,
+      "stats": {
+        "drawCalls": 3,
+        "uploadedBytes": 0,
+        "bufferBytes": 7601440,
+        "textureBytes": 4997120,
+        "renderedEdges": 75000,
+        "renderedSegments": 75000,
+        "sceneMs": 0,
+        "atlasMs": 0,
+        "submitMs": 0,
+        "overlayMs": 0,
+        "droppedSprites": 0,
+        "domMounted": 0,
+        "domTotal": 0,
+        "frameMs": 0,
+        "renderedFrames": 1385,
+        "nodes": 25000,
+        "edges": 75000,
+        "combos": 0,
+        "labels": 30,
+        "labelCandidates": 30,
+        "fullBuilds": 1,
+        "partialUpdates": 0
+      },
+      "endPosition": [
+        64.18604651162791,
+        54.1025641025641
+      ],
+      "zoom": 0.9513826955487739,
+      "offset": [
+        27.558432474231555,
+        42.177153314925626
+      ]
+    },
+    {
+      "case": "E25",
+      "engine": "gl6",
+      "run": 1,
+      "errors": [],
+      "initial": {
+        "constructorMs": 50.30000019073486,
+        "renderMs": 178.5,
+        "paintMs": 179.10000038146973,
+        "heapDeltaMiB": 58,
+        "layers": [
+          [
+            1920,
+            1080,
+            "webgl2"
+          ]
+        ],
+        "probe": [
+          64.18604651162791,
+          54.1025641025641
+        ],
+        "labels": 30
+      },
+      "hit": {
+        "lastHit": "n0",
+        "overCount": 1,
+        "stats": {
+          "drawCalls": 3,
+          "uploadedBytes": 12598560,
+          "bufferBytes": 7601440,
+          "textureBytes": 4997120,
+          "renderedEdges": 75000,
+          "renderedSegments": 75000,
+          "sceneMs": 101.90000009536743,
+          "atlasMs": 14.5,
+          "submitMs": 6,
+          "overlayMs": 0.09999990463256836,
+          "droppedSprites": 0,
+          "domMounted": 0,
+          "domTotal": 0,
+          "frameMs": 122.5,
+          "renderedFrames": 1,
+          "nodes": 25000,
+          "edges": 75000,
+          "combos": 0,
+          "labels": 30,
+          "labelCandidates": 30,
+          "fullBuilds": 1,
+          "partialUpdates": 0
+        }
+      },
+      "hostMsToProbe": 200,
+      "pixels": {
+        "width": 1920,
+        "height": 1080,
+        "ink": 1644717,
+        "red": 338,
+        "probeColor": [
+          229,
+          55,
+          71
+        ]
+      },
+      "valid": true,
+      "frame": {
+        "samples": 601,
+        "median": 16.699999999999818,
+        "p95": 16.799999999999272,
+        "max": 16.80000000000109
+      },
+      "api": {
+        "samples": 601,
+        "median": 0.09999990463256836,
+        "p95": 0.20000028610229492,
+        "max": 0.40000009536743164
+      },
+      "toNextRAF": {
+        "samples": 601,
+        "median": 16.699999809265137,
+        "p95": 18.200000286102295,
+        "max": 18.800000190734863
+      },
+      "heapMiB": 58,
+      "stats": {
+        "drawCalls": 3,
+        "uploadedBytes": 0,
+        "bufferBytes": 7601440,
+        "textureBytes": 4997120,
+        "renderedEdges": 75000,
+        "renderedSegments": 75000,
+        "sceneMs": 0,
+        "atlasMs": 0,
+        "submitMs": 0,
+        "overlayMs": 0,
+        "droppedSprites": 0,
+        "domMounted": 0,
+        "domTotal": 0,
+        "frameMs": 0,
+        "renderedFrames": 1385,
+        "nodes": 25000,
+        "edges": 75000,
+        "combos": 0,
+        "labels": 30,
+        "labelCandidates": 30,
+        "fullBuilds": 1,
+        "partialUpdates": 0
+      },
+      "endPosition": [
+        64.18604651162791,
+        54.1025641025641
+      ],
+      "zoom": 0.9513834410062839,
+      "offset": [
+        27.560177192749055,
+        42.17467806729627
+      ]
+    },
+    {
+      "case": "E25",
+      "engine": "gl6",
+      "run": 2,
+      "errors": [],
+      "initial": {
+        "constructorMs": 53.19999980926514,
+        "renderMs": 177.59999990463257,
+        "paintMs": 178.2999997138977,
+        "heapDeltaMiB": 57,
+        "layers": [
+          [
+            1920,
+            1080,
+            "webgl2"
+          ]
+        ],
+        "probe": [
+          64.18604651162791,
+          54.1025641025641
+        ],
+        "labels": 30
+      },
+      "hit": {
+        "lastHit": "n0",
+        "overCount": 1,
+        "stats": {
+          "drawCalls": 3,
+          "uploadedBytes": 12598560,
+          "bufferBytes": 7601440,
+          "textureBytes": 4997120,
+          "renderedEdges": 75000,
+          "renderedSegments": 75000,
+          "sceneMs": 99.09999990463257,
+          "atlasMs": 12.700000286102295,
+          "submitMs": 6.299999713897705,
+          "overlayMs": 0.3000001907348633,
+          "droppedSprites": 0,
+          "domMounted": 0,
+          "domTotal": 0,
+          "frameMs": 118.40000009536743,
+          "renderedFrames": 1,
+          "nodes": 25000,
+          "edges": 75000,
+          "combos": 0,
+          "labels": 30,
+          "labelCandidates": 30,
+          "fullBuilds": 1,
+          "partialUpdates": 0
+        }
+      },
+      "hostMsToProbe": 203,
+      "pixels": {
+        "width": 1920,
+        "height": 1080,
+        "ink": 1644717,
+        "red": 338,
+        "probeColor": [
+          229,
+          55,
+          71
+        ]
+      },
+      "valid": true,
+      "frame": {
+        "samples": 601,
+        "median": 16.699999999999818,
+        "p95": 16.799999999999272,
+        "max": 16.80000000000109
+      },
+      "api": {
+        "samples": 601,
+        "median": 0.09999990463256836,
+        "p95": 0.20000028610229492,
+        "max": 0.3000001907348633
+      },
+      "toNextRAF": {
+        "samples": 601,
+        "median": 16.699999809265137,
+        "p95": 18.40000009536743,
+        "max": 18.799999713897705
+      },
+      "heapMiB": 58,
+      "stats": {
+        "drawCalls": 3,
+        "uploadedBytes": 0,
+        "bufferBytes": 7601440,
+        "textureBytes": 4997120,
+        "renderedEdges": 75000,
+        "renderedSegments": 75000,
+        "sceneMs": 0,
+        "atlasMs": 0,
+        "submitMs": 0.09999990463256836,
+        "overlayMs": 0,
+        "droppedSprites": 0,
+        "domMounted": 0,
+        "domTotal": 0,
+        "frameMs": 0.09999990463256836,
+        "renderedFrames": 1383,
+        "nodes": 25000,
+        "edges": 75000,
+        "combos": 0,
+        "labels": 30,
+        "labelCandidates": 30,
+        "fullBuilds": 1,
+        "partialUpdates": 0
+      },
+      "endPosition": [
+        64.18604651162791,
+        54.1025641025641
+      ],
+      "zoom": 0.9513826955487739,
+      "offset": [
+        27.558432474231555,
+        42.177153314925626
+      ]
+    },
+    {
+      "case": "E50",
+      "engine": "gl6",
+      "run": 0,
+      "errors": [],
+      "initial": {
+        "constructorMs": 116,
+        "renderMs": 356.80000019073486,
+        "paintMs": 357.90000009536743,
+        "heapDeltaMiB": 111,
+        "layers": [
+          [
+            1920,
+            1080,
+            "webgl2"
+          ]
+        ],
+        "probe": [
+          62.96052631578947,
+          52.90909090909091
+        ],
+        "labels": 30
+      },
+      "hit": {
+        "lastHit": "n0",
+        "overCount": 1,
+        "stats": {
+          "drawCalls": 3,
+          "uploadedBytes": 21001376,
+          "bufferBytes": 15201440,
+          "textureBytes": 5799936,
+          "renderedEdges": 150000,
+          "renderedSegments": 150000,
+          "sceneMs": 209.09999990463257,
+          "atlasMs": 16.700000286102295,
+          "submitMs": 8.299999713897705,
+          "overlayMs": 0.20000028610229492,
+          "droppedSprites": 0,
+          "domMounted": 0,
+          "domTotal": 0,
+          "frameMs": 234.30000019073486,
+          "renderedFrames": 1,
+          "nodes": 50000,
+          "edges": 150000,
+          "combos": 0,
+          "labels": 30,
+          "labelCandidates": 30,
+          "fullBuilds": 1,
+          "partialUpdates": 0
+        }
+      },
+      "hostMsToProbe": 398,
+      "pixels": {
+        "width": 1920,
+        "height": 1080,
+        "ink": 1682199,
+        "red": 327,
+        "probeColor": [
+          229,
+          55,
+          71
+        ]
+      },
+      "valid": true,
+      "frame": {
+        "samples": 309,
+        "median": 33.29999999999927,
+        "p95": 66.60000000000036,
+        "max": 66.70000000000073
+      },
+      "api": {
+        "samples": 309,
+        "median": 0.09999990463256836,
+        "p95": 0.20000028610229492,
+        "max": 0.40000009536743164
+      },
+      "toNextRAF": {
+        "samples": 309,
+        "median": 30.700000286102295,
+        "p95": 63.299999713897705,
+        "max": 70.5
+      },
+      "heapMiB": 129,
+      "stats": {
+        "drawCalls": 3,
+        "uploadedBytes": 0,
+        "bufferBytes": 15201440,
+        "textureBytes": 5799936,
+        "renderedEdges": 150000,
+        "renderedSegments": 150000,
+        "sceneMs": 0,
+        "atlasMs": 0,
+        "submitMs": 0.09999990463256836,
+        "overlayMs": 0,
+        "droppedSprites": 0,
+        "domMounted": 0,
+        "domTotal": 0,
+        "frameMs": 0.09999990463256836,
+        "renderedFrames": 721,
+        "nodes": 50000,
+        "edges": 150000,
+        "combos": 0,
+        "labels": 30,
+        "labelCandidates": 30,
+        "fullBuilds": 1,
+        "partialUpdates": 0
+      },
+      "endPosition": [
+        62.96052631578947,
+        52.90909090909091
+      ],
+      "zoom": 0.9513834410062839,
+      "offset": [
+        27.560177192749055,
+        42.17467806729615
+      ]
+    },
+    {
+      "case": "E50",
+      "engine": "gl6",
+      "run": 1,
+      "errors": [],
+      "initial": {
+        "constructorMs": 111.09999990463257,
+        "renderMs": 355.09999990463257,
+        "paintMs": 356.09999990463257,
+        "heapDeltaMiB": 111,
+        "layers": [
+          [
+            1920,
+            1080,
+            "webgl2"
+          ]
+        ],
+        "probe": [
+          62.96052631578947,
+          52.90909090909091
+        ],
+        "labels": 30
+      },
+      "hit": {
+        "lastHit": "n0",
+        "overCount": 1,
+        "stats": {
+          "drawCalls": 3,
+          "uploadedBytes": 21001376,
+          "bufferBytes": 15201440,
+          "textureBytes": 5799936,
+          "renderedEdges": 150000,
+          "renderedSegments": 150000,
+          "sceneMs": 215.7999997138977,
+          "atlasMs": 15.400000095367432,
+          "submitMs": 7,
+          "overlayMs": 0,
+          "droppedSprites": 0,
+          "domMounted": 0,
+          "domTotal": 0,
+          "frameMs": 238.19999980926514,
+          "renderedFrames": 1,
+          "nodes": 50000,
+          "edges": 150000,
+          "combos": 0,
+          "labels": 30,
+          "labelCandidates": 30,
+          "fullBuilds": 1,
+          "partialUpdates": 0
+        }
+      },
+      "hostMsToProbe": 388,
+      "pixels": {
+        "width": 1920,
+        "height": 1080,
+        "ink": 1682199,
+        "red": 327,
+        "probeColor": [
+          229,
+          55,
+          71
+        ]
+      },
+      "valid": true,
+      "frame": {
+        "samples": 306,
+        "median": 33.29999999999927,
+        "p95": 66.69999999999891,
+        "max": 66.79999999999927
+      },
+      "api": {
+        "samples": 306,
+        "median": 0.10000038146972656,
+        "p95": 0.2999997138977051,
+        "max": 0.40000009536743164
+      },
+      "toNextRAF": {
+        "samples": 306,
+        "median": 30.59999990463257,
+        "p95": 64.7999997138977,
+        "max": 74
+      },
+      "heapMiB": 130,
+      "stats": {
+        "drawCalls": 3,
+        "uploadedBytes": 0,
+        "bufferBytes": 15201440,
+        "textureBytes": 5799936,
+        "renderedEdges": 150000,
+        "renderedSegments": 150000,
+        "sceneMs": 0,
+        "atlasMs": 0,
+        "submitMs": 0,
+        "overlayMs": 0,
+        "droppedSprites": 0,
+        "domMounted": 0,
+        "domTotal": 0,
+        "frameMs": 0,
+        "renderedFrames": 713,
+        "nodes": 50000,
+        "edges": 150000,
+        "combos": 0,
+        "labels": 30,
+        "labelCandidates": 30,
+        "fullBuilds": 1,
+        "partialUpdates": 0
+      },
+      "endPosition": [
+        62.96052631578947,
+        52.90909090909091
+      ],
+      "zoom": 0.9513834410062839,
+      "offset": [
+        27.560177192749055,
+        42.17467806729627
+      ]
+    },
+    {
+      "case": "E50",
+      "engine": "gl6",
+      "run": 2,
+      "errors": [],
+      "initial": {
+        "constructorMs": 115.30000019073486,
+        "renderMs": 347.80000019073486,
+        "paintMs": 348.90000009536743,
+        "heapDeltaMiB": 112,
+        "layers": [
+          [
+            1920,
+            1080,
+            "webgl2"
+          ]
+        ],
+        "probe": [
+          62.96052631578947,
+          52.90909090909091
+        ],
+        "labels": 30
+      },
+      "hit": {
+        "lastHit": "n0",
+        "overCount": 1,
+        "stats": {
+          "drawCalls": 3,
+          "uploadedBytes": 21001376,
+          "bufferBytes": 15201440,
+          "textureBytes": 5799936,
+          "renderedEdges": 150000,
+          "renderedSegments": 150000,
+          "sceneMs": 206.90000009536743,
+          "atlasMs": 14.299999713897705,
+          "submitMs": 5.5,
+          "overlayMs": 0.20000028610229492,
+          "droppedSprites": 0,
+          "domMounted": 0,
+          "domTotal": 0,
+          "frameMs": 226.90000009536743,
+          "renderedFrames": 1,
+          "nodes": 50000,
+          "edges": 150000,
+          "combos": 0,
+          "labels": 30,
+          "labelCandidates": 30,
+          "fullBuilds": 1,
+          "partialUpdates": 0
+        }
+      },
+      "hostMsToProbe": 389,
+      "pixels": {
+        "width": 1920,
+        "height": 1080,
+        "ink": 1682199,
+        "red": 327,
+        "probeColor": [
+          229,
+          55,
+          71
+        ]
+      },
+      "valid": true,
+      "frame": {
+        "samples": 309,
+        "median": 33.29999999999927,
+        "p95": 66.60000000000036,
+        "max": 66.80000000000018
+      },
+      "api": {
+        "samples": 309,
+        "median": 0.10000038146972656,
+        "p95": 0.20000028610229492,
+        "max": 1.3999996185302734
+      },
+      "toNextRAF": {
+        "samples": 309,
+        "median": 30.40000009536743,
+        "p95": 62.19999980926514,
+        "max": 76.30000019073486
+      },
+      "heapMiB": 130,
+      "stats": {
+        "drawCalls": 3,
+        "uploadedBytes": 0,
+        "bufferBytes": 15201440,
+        "textureBytes": 5799936,
+        "renderedEdges": 150000,
+        "renderedSegments": 150000,
+        "sceneMs": 0,
+        "atlasMs": 0,
+        "submitMs": 0,
+        "overlayMs": 0,
+        "droppedSprites": 0,
+        "domMounted": 0,
+        "domTotal": 0,
+        "frameMs": 0,
+        "renderedFrames": 713,
+        "nodes": 50000,
+        "edges": 150000,
+        "combos": 0,
+        "labels": 30,
+        "labelCandidates": 30,
+        "fullBuilds": 1,
+        "partialUpdates": 0
+      },
+      "endPosition": [
+        62.96052631578947,
+        52.90909090909091
+      ],
+      "zoom": 0.9516424936655531,
+      "offset": [
+        28.162545411464166,
+        41.32984184689799
+      ]
+    },
+    {
+      "case": "E75",
+      "engine": "gl6",
+      "run": 0,
+      "errors": [],
+      "initial": {
+        "constructorMs": 242.80000019073486,
+        "renderMs": 575.1999998092651,
+        "paintMs": 576.1999998092651,
+        "heapDeltaMiB": 149,
+        "layers": [
+          [
+            1920,
+            1080,
+            "webgl2"
+          ]
+        ],
+        "probe": [
+          62.41935483870968,
+          52.37623762376238
+        ],
+        "labels": 30
+      },
+      "hit": {
+        "lastHit": "n0",
+        "overCount": 1,
+        "stats": {
+          "drawCalls": 3,
+          "uploadedBytes": 29404192,
+          "bufferBytes": 22801440,
+          "textureBytes": 6602752,
+          "renderedEdges": 225000,
+          "renderedSegments": 225000,
+          "sceneMs": 293,
+          "atlasMs": 17.800000190734863,
+          "submitMs": 15.599999904632568,
+          "overlayMs": 0.09999990463256836,
+          "droppedSprites": 0,
+          "domMounted": 0,
+          "domTotal": 0,
+          "frameMs": 326.5,
+          "renderedFrames": 1,
+          "nodes": 75000,
+          "edges": 225000,
+          "combos": 0,
+          "labels": 30,
+          "labelCandidates": 30,
+          "fullBuilds": 1,
+          "partialUpdates": 0
+        }
+      },
+      "hostMsToProbe": 619,
+      "pixels": {
+        "width": 1920,
+        "height": 1080,
+        "ink": 1701495,
+        "red": 307,
+        "probeColor": [
+          229,
+          55,
+          71
+        ]
+      },
+      "valid": true,
+      "frame": {
+        "samples": 205,
+        "median": 50,
+        "p95": 83.40000000000146,
+        "max": 116.69999999999982
+      },
+      "api": {
+        "samples": 205,
+        "median": 0.10000038146972656,
+        "p95": 0.20000028610229492,
+        "max": 0.3000001907348633
+      },
+      "toNextRAF": {
+        "samples": 205,
+        "median": 48.60000038146973,
+        "p95": 90.69999980926514,
+        "max": 118.7000002861023
+      },
+      "heapMiB": 194,
+      "stats": {
+        "drawCalls": 3,
+        "uploadedBytes": 0,
+        "bufferBytes": 22801440,
+        "textureBytes": 6602752,
+        "renderedEdges": 225000,
+        "renderedSegments": 225000,
+        "sceneMs": 0,
+        "atlasMs": 0,
+        "submitMs": 0,
+        "overlayMs": 0,
+        "droppedSprites": 0,
+        "domMounted": 0,
+        "domTotal": 0,
+        "frameMs": 0,
+        "renderedFrames": 479,
+        "nodes": 75000,
+        "edges": 225000,
+        "combos": 0,
+        "labels": 30,
+        "labelCandidates": 30,
+        "fullBuilds": 1,
+        "partialUpdates": 0
+      },
+      "endPosition": [
+        62.41935483870968,
+        52.37623762376238
+      ],
+      "zoom": 0.9515106655349208,
+      "offset": [
+        27.85698991341772,
+        41.756087456412594
+      ]
+    },
+    {
+      "case": "E75",
+      "engine": "gl6",
+      "run": 1,
+      "errors": [],
+      "initial": {
+        "constructorMs": 222.7999997138977,
+        "renderMs": 549.5999999046326,
+        "paintMs": 550.5999999046326,
+        "heapDeltaMiB": 149,
+        "layers": [
+          [
+            1920,
+            1080,
+            "webgl2"
+          ]
+        ],
+        "probe": [
+          62.41935483870968,
+          52.37623762376238
+        ],
+        "labels": 30
+      },
+      "hit": {
+        "lastHit": "n0",
+        "overCount": 1,
+        "stats": {
+          "drawCalls": 3,
+          "uploadedBytes": 29404192,
+          "bufferBytes": 22801440,
+          "textureBytes": 6602752,
+          "renderedEdges": 225000,
+          "renderedSegments": 225000,
+          "sceneMs": 291.59999990463257,
+          "atlasMs": 17.100000381469727,
+          "submitMs": 12.099999904632568,
+          "overlayMs": 0.09999990463256836,
+          "droppedSprites": 0,
+          "domMounted": 0,
+          "domTotal": 0,
+          "frameMs": 320.90000009536743,
+          "renderedFrames": 1,
+          "nodes": 75000,
+          "edges": 225000,
+          "combos": 0,
+          "labels": 30,
+          "labelCandidates": 30,
+          "fullBuilds": 1,
+          "partialUpdates": 0
+        }
+      },
+      "hostMsToProbe": 603,
+      "pixels": {
+        "width": 1920,
+        "height": 1080,
+        "ink": 1701495,
+        "red": 307,
+        "probeColor": [
+          229,
+          55,
+          71
+        ]
+      },
+      "valid": true,
+      "frame": {
+        "samples": 194,
+        "median": 50,
+        "p95": 100,
+        "max": 116.69999999999982
+      },
+      "api": {
+        "samples": 194,
+        "median": 0.10000038146972656,
+        "p95": 0.20000028610229492,
+        "max": 0.39999961853027344
+      },
+      "toNextRAF": {
+        "samples": 194,
+        "median": 50.09999990463257,
+        "p95": 98.69999980926514,
+        "max": 122.2999997138977
+      },
+      "heapMiB": 193,
+      "stats": {
+        "drawCalls": 3,
+        "uploadedBytes": 0,
+        "bufferBytes": 22801440,
+        "textureBytes": 6602752,
+        "renderedEdges": 225000,
+        "renderedSegments": 225000,
+        "sceneMs": 0,
+        "atlasMs": 0,
+        "submitMs": 0.09999990463256836,
+        "overlayMs": 0,
+        "droppedSprites": 0,
+        "domMounted": 0,
+        "domTotal": 0,
+        "frameMs": 0.09999990463256836,
+        "renderedFrames": 459,
+        "nodes": 75000,
+        "edges": 225000,
+        "combos": 0,
+        "labels": 30,
+        "labelCandidates": 30,
+        "fullBuilds": 1,
+        "partialUpdates": 0
+      },
+      "endPosition": [
+        62.41935483870968,
+        52.37623762376238
+      ],
+      "zoom": 0.9516433039599743,
+      "offset": [
+        28.164417251032877,
+        41.32724380562617
+      ]
+    },
+    {
+      "case": "E75",
+      "engine": "gl6",
+      "run": 2,
+      "errors": [],
+      "initial": {
+        "constructorMs": 218.19999980926514,
+        "renderMs": 566,
+        "paintMs": 566.8999996185303,
+        "heapDeltaMiB": 150,
+        "layers": [
+          [
+            1920,
+            1080,
+            "webgl2"
+          ]
+        ],
+        "probe": [
+          62.41935483870968,
+          52.37623762376238
+        ],
+        "labels": 30
+      },
+      "hit": {
+        "lastHit": "n0",
+        "overCount": 1,
+        "stats": {
+          "drawCalls": 3,
+          "uploadedBytes": 29404192,
+          "bufferBytes": 22801440,
+          "textureBytes": 6602752,
+          "renderedEdges": 225000,
+          "renderedSegments": 225000,
+          "sceneMs": 310.09999990463257,
+          "atlasMs": 18.5,
+          "submitMs": 12.5,
+          "overlayMs": 0.20000028610229492,
+          "droppedSprites": 0,
+          "domMounted": 0,
+          "domTotal": 0,
+          "frameMs": 341.30000019073486,
+          "renderedFrames": 1,
+          "nodes": 75000,
+          "edges": 225000,
+          "combos": 0,
+          "labels": 30,
+          "labelCandidates": 30,
+          "fullBuilds": 1,
+          "partialUpdates": 0
+        }
+      },
+      "hostMsToProbe": 608,
+      "pixels": {
+        "width": 1920,
+        "height": 1080,
+        "ink": 1701495,
+        "red": 307,
+        "probeColor": [
+          229,
+          55,
+          71
+        ]
+      },
+      "valid": true,
+      "frame": {
+        "samples": 200,
+        "median": 50,
+        "p95": 100,
+        "max": 116.70000000000027
+      },
+      "api": {
+        "samples": 200,
+        "median": 0.10000038146972656,
+        "p95": 0.20000028610229492,
+        "max": 0.3000001907348633
+      },
+      "toNextRAF": {
+        "samples": 200,
+        "median": 48.799999713897705,
+        "p95": 96.40000009536743,
+        "max": 124.69999980926514
+      },
+      "heapMiB": 194,
+      "stats": {
+        "drawCalls": 3,
+        "uploadedBytes": 0,
+        "bufferBytes": 22801440,
+        "textureBytes": 6602752,
+        "renderedEdges": 225000,
+        "renderedSegments": 225000,
+        "sceneMs": 0,
+        "atlasMs": 0,
+        "submitMs": 0,
+        "overlayMs": 0,
+        "droppedSprites": 0,
+        "domMounted": 0,
+        "domTotal": 0,
+        "frameMs": 0,
+        "renderedFrames": 467,
+        "nodes": 75000,
+        "edges": 225000,
+        "combos": 0,
+        "labels": 30,
+        "labelCandidates": 30,
+        "fullBuilds": 1,
+        "partialUpdates": 0
+      },
+      "endPosition": [
+        62.41935483870968,
+        52.37623762376238
+      ],
+      "zoom": 0.9513841866589722,
+      "offset": [
+        27.56192230306211,
+        42.172202444909054
+      ]
+    }
+  ],
+  "sha256": {
+    "dist/gl6.min.js": "822cc052e6fb47c69aaa668943b3e3d0aa7dd1bf42ad9431f1766855253b072d",
+    "bench/data.mjs": "ae0c5852dc35576c0e7d8adf1f11ac538ac6ccb7d174eaba13de48e89c06782e",
+    "bench/page.mjs": "a115e7dc9e4a3963590bf606b87af3eb179d5e86d892e73737147c2ab038db5c"
+  },
+  "browser": "158.0.8127.109",
+  "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+    "texture": 16384,
+    "dpr": 1
+  }
+}

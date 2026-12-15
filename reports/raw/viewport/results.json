@@ -1,0 +1,415 @@
+{
+  "started": "2026-12-14T07:41:14.402Z",
+  "hashes": {
+    "dist/gl6.min.js": "822cc052e6fb47c69aaa668943b3e3d0aa7dd1bf42ad9431f1766855253b072d",
+    "bench/data.mjs": "ae0c5852dc35576c0e7d8adf1f11ac538ac6ccb7d174eaba13de48e89c06782e",
+    "bench/page.mjs": "a115e7dc9e4a3963590bf606b87af3eb179d5e86d892e73737147c2ab038db5c",
+    "bench/viewport.mjs": "5fa39e331333a15a63a9b85bb347f17d111a1d4d94c36871efee943e13efa81e",
+    "bench/viewport-check.mjs": "86150d6343c1fa0395203f1a403bfaa295d11fa007b16233b20013ac1a361ab4"
+  },
+  "ms": 30000,
+  "runs": 5,
+  "warmup": 1500,
+  "width": 1920,
+  "height": 1080,
+  "dpr": 1,
+  "results": [
+    {
+      "name": "B",
+      "run": 0,
+      "order": [
+        "paired",
+        "combined"
+      ],
+      "t": 517,
+      "images": {
+        "paired": "505512f2fc2492997a823102fae0bd1e64a9c85740ad7d7b1c59dd85e226304a",
+        "combined": "505512f2fc2492997a823102fae0bd1e64a9c85740ad7d7b1c59dd85e226304a"
+      },
+      "windows": {
+        "paired": {
+          "operations": 1801,
+          "elapsed": 30015.5,
+          "draws": 3602,
+          "median": 16.69999999999891,
+          "p95": 16.700000000000728,
+          "max": 16.80000000000291,
+          "nodes": 10000,
+          "edges": 30000,
+          "labels": 300,
+          "dropped": 0
+        },
+        "combined": {
+          "operations": 1801,
+          "elapsed": 30015.4,
+          "draws": 1801,
+          "median": 16.69999999999709,
+          "p95": 16.700000000004366,
+          "max": 16.80000000000291,
+          "nodes": 10000,
+          "edges": 30000,
+          "labels": 300,
+          "dropped": 0
+        }
+      }
+    },
+    {
+      "name": "B",
+      "run": 1,
+      "order": [
+        "combined",
+        "paired"
+      ],
+      "t": 1480,
+      "images": {
+        "paired": "0c414ed0c549c053e442988df42ae45e19cf6baabb0c8f5ef9a90574752dd952",
+        "combined": "0c414ed0c549c053e442988df42ae45e19cf6baabb0c8f5ef9a90574752dd952"
+      },
+      "windows": {
+        "combined": {
+          "operations": 1801,
+          "elapsed": 30015.4,
+          "draws": 1801,
+          "median": 16.69999999999891,
+          "p95": 16.700000000000728,
+          "max": 16.80000000000291,
+          "nodes": 10000,
+          "edges": 30000,
+          "labels": 300,
+          "dropped": 0
+        },
+        "paired": {
+          "operations": 1801,
+          "elapsed": 30015.4,
+          "draws": 3602,
+          "median": 16.69999999999709,
+          "p95": 16.700000000004366,
+          "max": 16.80000000000291,
+          "nodes": 10000,
+          "edges": 30000,
+          "labels": 300,
+          "dropped": 0
+        }
+      }
+    },
+    {
+      "name": "B",
+      "run": 2,
+      "order": [
+        "paired",
+        "combined"
+      ],
+      "t": 3111,
+      "images": {
+        "paired": "7037e2a951ffb5df235d7e18a4bc3e8fcdc6a13404aeaed15e3e32d6dc14bd36",
+        "combined": "7037e2a951ffb5df235d7e18a4bc3e8fcdc6a13404aeaed15e3e32d6dc14bd36"
+      },
+      "windows": {
+        "paired": {
+          "operations": 1801,
+          "elapsed": 30015.4,
+          "draws": 3602,
+          "median": 16.699999999999818,
+          "p95": 16.799999999999272,
+          "max": 16.80000000000291,
+          "nodes": 10000,
+          "edges": 30000,
+          "labels": 300,
+          "dropped": 0
+        },
+        "combined": {
+          "operations": 1801,
+          "elapsed": 30015.5,
+          "draws": 1801,
+          "median": 16.69999999999709,
+          "p95": 16.799999999995634,
+          "max": 16.80000000000291,
+          "nodes": 10000,
+          "edges": 30000,
+          "labels": 300,
+          "dropped": 0
+        }
+      }
+    },
+    {
+      "name": "B",
+      "run": 3,
+      "order": [
+        "combined",
+        "paired"
+      ],
+      "t": 7211,
+      "images": {
+        "paired": "3f3c4da83885e02a8450cc451dab2d1f6c19d3a5969300060aaf8f9b8aa86007",
+        "combined": "3f3c4da83885e02a8450cc451dab2d1f6c19d3a5969300060aaf8f9b8aa86007"
+      },
+      "windows": {
+        "combined": {
+          "operations": 1801,
+          "elapsed": 30015.4,
+          "draws": 1801,
+          "median": 16.699999999999818,
+          "p95": 16.799999999999272,
+          "max": 16.80000000000291,
+          "nodes": 10000,
+          "edges": 30000,
+          "labels": 300,
+          "dropped": 0
+        },
+        "paired": {
+          "operations": 1801,
+          "elapsed": 30015.4,
+          "draws": 3602,
+          "median": 16.69999999999709,
+          "p95": 16.700000000004366,
+          "max": 16.80000000000291,
+          "nodes": 10000,
+          "edges": 30000,
+          "labels": 300,
+          "dropped": 0
+        }
+      }
+    },
+    {
+      "name": "B",
+      "run": 4,
+      "order": [
+        "paired",
+        "combined"
+      ],
+      "t": 15003,
+      "images": {
+        "paired": "4015a27e053013cdc18a035f3d8b76a4e5f938b2c5428d36f85201ce07ee983b",
+        "combined": "4015a27e053013cdc18a035f3d8b76a4e5f938b2c5428d36f85201ce07ee983b"
+      },
+      "windows": {
+        "paired": {
+          "operations": 1801,
+          "elapsed": 30015.5,
+          "draws": 3602,
+          "median": 16.69999999999891,
+          "p95": 16.700000000000728,
+          "max": 16.80000000000291,
+          "nodes": 10000,
+          "edges": 30000,
+          "labels": 300,
+          "dropped": 0
+        },
+        "combined": {
+          "operations": 1801,
+          "elapsed": 30015.4,
+          "draws": 1801,
+          "median": 16.69999999999709,
+          "p95": 16.700000000004366,
+          "max": 16.80000000000291,
+          "nodes": 10000,
+          "edges": 30000,
+          "labels": 300,
+          "dropped": 0
+        }
+      }
+    },
+    {
+      "name": "E",
+      "run": 0,
+      "order": [
+        "paired",
+        "combined"
+      ],
+      "t": 517,
+      "images": {
+        "paired": "a8227f6b9564ceb58496eb57356c60a1e2aecd505566d0988e314f038dabda20",
+        "combined": "a8227f6b9564ceb58496eb57356c60a1e2aecd505566d0988e314f038dabda20"
+      },
+      "windows": {
+        "paired": {
+          "operations": 418,
+          "elapsed": 30015.5,
+          "draws": 836,
+          "median": 83.29999999999927,
+          "p95": 149.90000000000146,
+          "max": 150.10000000000036,
+          "nodes": 100000,
+          "edges": 300000,
+          "labels": 30,
+          "dropped": 0
+        },
+        "combined": {
+          "operations": 930,
+          "elapsed": 30032.200000000004,
+          "draws": 930,
+          "median": 33.299999999995634,
+          "p95": 66.60000000000582,
+          "max": 66.80000000000291,
+          "nodes": 100000,
+          "edges": 300000,
+          "labels": 30,
+          "dropped": 0
+        }
+      }
+    },
+    {
+      "name": "E",
+      "run": 1,
+      "order": [
+        "combined",
+        "paired"
+      ],
+      "t": 1480,
+      "images": {
+        "paired": "ee30b8b82f93082a075c6747860d80117162a815a709dd78b0775922d3b83115",
+        "combined": "ee30b8b82f93082a075c6747860d80117162a815a709dd78b0775922d3b83115"
+      },
+      "windows": {
+        "combined": {
+          "operations": 929,
+          "elapsed": 30032.2,
+          "draws": 929,
+          "median": 33.29999999999927,
+          "p95": 66.59999999999945,
+          "max": 66.80000000000291,
+          "nodes": 100000,
+          "edges": 300000,
+          "labels": 30,
+          "dropped": 0
+        },
+        "paired": {
+          "operations": 418,
+          "elapsed": 30032.1,
+          "draws": 836,
+          "median": 66.69999999999709,
+          "p95": 133.40000000000146,
+          "max": 150.09999999999854,
+          "nodes": 100000,
+          "edges": 300000,
+          "labels": 30,
+          "dropped": 0
+        }
+      }
+    },
+    {
+      "name": "E",
+      "run": 2,
+      "order": [
+        "paired",
+        "combined"
+      ],
+      "t": 3111,
+      "images": {
+        "paired": "b2bf041de30071c8e8c0c2a4023821bb8ec240d97da11dda4b7c08eecd0045df",
+        "combined": "b2bf041de30071c8e8c0c2a4023821bb8ec240d97da11dda4b7c08eecd0045df"
+      },
+      "windows": {
+        "paired": {
+          "operations": 411,
+          "elapsed": 30082.2,
+          "draws": 822,
+          "median": 66.70000000000073,
+          "p95": 150,
+          "max": 166.59999999999854,
+          "nodes": 100000,
+          "edges": 300000,
+          "labels": 30,
+          "dropped": 0
+        },
+        "combined": {
+          "operations": 922,
+          "elapsed": 30048.800000000003,
+          "draws": 922,
+          "median": 33.299999999995634,
+          "p95": 66.69999999999709,
+          "max": 66.80000000000291,
+          "nodes": 100000,
+          "edges": 300000,
+          "labels": 30,
+          "dropped": 0
+        }
+      }
+    },
+    {
+      "name": "E",
+      "run": 3,
+      "order": [
+        "combined",
+        "paired"
+      ],
+      "t": 7211,
+      "images": {
+        "paired": "4e424efe6fc39ae6aa8137a1787416e5d9f443098ded0c460eb1b67186204117",
+        "combined": "4e424efe6fc39ae6aa8137a1787416e5d9f443098ded0c460eb1b67186204117"
+      },
+      "windows": {
+        "combined": {
+          "operations": 928,
+          "elapsed": 30048.8,
+          "draws": 928,
+          "median": 33.29999999999927,
+          "p95": 66.60000000000218,
+          "max": 83.29999999999927,
+          "nodes": 100000,
+          "edges": 300000,
+          "labels": 30,
+          "dropped": 0
+        },
+        "paired": {
+          "operations": 412,
+          "elapsed": 30098.9,
+          "draws": 824,
+          "median": 83.29999999999563,
+          "p95": 150,
+          "max": 166.70000000000437,
+          "nodes": 100000,
+          "edges": 300000,
+          "labels": 30,
+          "dropped": 0
+        }
+      }
+    },
+    {
+      "name": "E",
+      "run": 4,
+      "order": [
+        "paired",
+        "combined"
+      ],
+      "t": 15003,
+      "images": {
+        "paired": "f2724bf7e6689a954dd0457825b355a54b889d093b79eb5b0eadcabac0393e8b",
+        "combined": "f2724bf7e6689a954dd0457825b355a54b889d093b79eb5b0eadcabac0393e8b"
+      },
+      "windows": {
+        "paired": {
+          "operations": 405,
+          "elapsed": 30015.5,
+          "draws": 810,
+          "median": 66.70000000000073,
+          "p95": 150,
+          "max": 166.69999999999982,
+          "nodes": 100000,
+          "edges": 300000,
+          "labels": 30,
+          "dropped": 0
+        },
+        "combined": {
+          "operations": 919,
+          "elapsed": 30015.399999999994,
+          "draws": 919,
+          "median": 33.299999999995634,
+          "p95": 66.60000000000582,
+          "max": 66.80000000000291,
+          "nodes": 100000,
+          "edges": 300000,
+          "labels": 30,
+          "dropped": 0
+        }
+      }
+    }
+  ],
+  "browser": "158.0.8127.109",
+  "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+    "texture": 16384,
+    "dpr": 1
+  },
+  "finished": "2026-12-14T07:51:57.905Z"
+}

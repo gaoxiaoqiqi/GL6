@@ -1,0 +1,20 @@
+{
+  "name": "layouts",
+  "env": {
+    "BROWSER": "chrome",
+    "DPR": 1,
+    "RUNS": 5,
+    "MS": 30000,
+    "WARMUP": 1500,
+    "REPLAYS": 1,
+    "ADAPTIVE": 0,
+    "TIMEOUT": 90000,
+    "ALLOW_FAILURES": "",
+    "N": 127,
+    "OUT": "layouts"
+  },
+  "started": "2026-12-13T08:01:33.681Z",
+  "elapsedMs": 6377,
+  "code": 0,
+  "complete": true
+}

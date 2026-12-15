@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>GL6 最小示例</title>
+  <style>
+    body {
+      font: 14px system-ui;
+      max-width: 900px;
+      margin: 6vh auto;
+      padding: 0 12px;
+    }
+    #graph {
+      width: 100%;
+      height: 420px;
+      border: 1px solid #dae2ef;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+  </style>
+  <h1>三个节点，两条边</h1>
+  <p>拖动节点、滚轮缩放、点击选中。<a href="./index.html">打开交互工作台</a></p>
+  <div id="graph"></div>
+  <script src="../dist/gl6.min.js"></script>
+  <script src="./startup.js"></script>
+  <script>
+    const graph = new GL6.Graph({
+      container: 'graph',
+      autoResize: true,
+      autoFit: 'center',
+      data: {
+        nodes: [
+          { id: 'a', style: { x: 0, y: 80, labelText: '订单' } },
+          { id: 'b', style: { x: 160, y: 0, labelText: '支付', fill: '#16a085' } },
+          { id: 'c', style: { x: 160, y: 160, labelText: '库存', fill: '#9462d8' } },
+        ],
+        edges: [
+          { source: 'a', target: 'b' },
+          { source: 'a', target: 'c' },
+        ],
+      },
+      node: { style: { size: 40 } },
+      edge: { style: { endArrow: true, lineWidth: 2 } },
+      plugins: ['tooltip', 'grid-line'],
+      behaviors: ['drag-canvas', 'zoom-canvas', 'drag-element', 'click-select'],
+    });
+    graph.render().catch((error) => {
+      if (!showGL6SetupProblem(error)) throw error;
+    });
+  </script>
+</html>

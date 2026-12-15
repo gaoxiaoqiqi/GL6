@@ -1,0 +1,13 @@
+{
+  "scene": "D",
+  "engine": "webgl",
+  "windows": 5,
+  "includesWarmup": true,
+  "includesTrace": false,
+  "image": "D-webgl-0.png",
+  "imageSha256": "918cda364bfcc8e8a66ad3b32c1acb9564d172abc27fe17587c63800dd12f66f",
+  "beforeWindows": "2026-12-13T22:44:29.145Z",
+  "checkpointSha256": "7e7700232fa508de80c8412aebb9a525caf1384eb287ec4096dc84111e20b74d",
+  "afterWindows": "2026-12-13T22:56:05.737Z",
+  "elapsedMs": 696592
+}

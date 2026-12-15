@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; img-src data: blob:; connect-src 'none'"
+    />
+    <title>GL6 · 数据试验台</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="playground.css" />
+  </head>
+  <body>
+    <header>
+      <a href="index.html" class="home">← 工作台</a>
+      <h1>数据试验台</h1>
+      <div class="buttons">
+        <input id="file" type="file" accept=".json,application/json" hidden />
+        <button id="open">打开 JSON</button>
+        <button id="save">保存 JSON</button>
+        <button class="primary" id="png">导出 PNG</button>
+      </div>
+    </header>
+    <main>
+      <section class="source" id="sourcePanel">
+        <div class="bar">
+          <h2>图数据</h2>
+          <div class="buttons">
+            <button id="format">格式化</button><button id="sample">载入示例</button
+            ><button id="close" class="mobile">关闭</button>
+          </div>
+        </div>
+        <div class="editor">
+          <pre id="lines" aria-hidden="true"></pre>
+          <textarea
+            id="source"
+            aria-label="图数据 JSON"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            wrap="off"
+          ></textarea>
+        </div>
+        <div class="sourceFoot">
+          <div class="buttons">
+            <button id="read">从画布读取</button
+            ><button id="apply" class="primary" title="Ctrl / Cmd + Enter">应用数据 <kbd>↵</kbd></button>
+          </div>
+          <p id="sourceState">粘贴 GraphData 或树形 JSON，也可以拖入文件。</p>
+        </div>
+      </section>
+      <section class="work">
+        <div class="bar tools">
+          <button class="mobile" id="show">编辑数据</button>
+          <button id="add">＋ 节点</button>
+          <button id="link" aria-pressed="false">连线</button>
+          <span class="split"></span>
+          <button id="undo" aria-label="撤销" title="撤销">↶</button>
+          <button id="redo" aria-label="重做" title="重做">↷</button>
+          <div class="arrange">
+            <select id="layout" aria-label="图布局"></select
+            ><button id="arrange">重新布局</button>
+          </div>
+        </div>
+        <div id="stage">
+          <div id="graph"></div>
+          <div id="caption">
+            <b id="counts"></b>
+            <p id="guide">双击空白处新建节点，双击分支或组合折叠，Shift 拖动框选。</p>
+          </div>
+          <div class="zoom">
+            <button id="out" aria-label="缩小">−</button>
+            <span id="scale"></span>
+            <button id="in" aria-label="放大">＋</button>
+            <button id="fit">适应画布</button>
+          </div>
+          <div class="busy" id="busy" hidden>
+            <span id="busyText">正在准备图…</span><button id="cancel">取消</button>
+          </div>
+          <div id="drop" hidden>松开以打开本地 JSON</div>
+        </div>
+        <div class="properties" id="properties">
+          <span id="selected">未选择元素</span>
+          <form id="edit" hidden>
+            <input id="label" aria-label="元素标签" placeholder="输入标签" autocomplete="off" />
+            <input id="color" type="color" aria-label="元素颜色" />
+            <button class="primary" id="change">应用样式</button>
+          </form>
+          <div class="buttons">
+            <button id="group" hidden>组合</button>
+            <button id="ungroup" hidden>解组</button>
+            <button id="duplicate" hidden>复制</button>
+            <button id="delete" hidden>删除</button>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <span id="health">WebGL2</span><span id="info"></span><span>本地处理 · 不加载外部图片</span>
+    </footer>
+    <div id="message" role="status" hidden></div>
+    <script src="../dist/gl6.min.js"></script>
+    <script src="./startup.js"></script>
+    <script src="./playground.js"></script>
+  </body>
+</html>

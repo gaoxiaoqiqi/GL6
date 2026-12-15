@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <link href="./lab.css" rel="stylesheet" />
+    <title>GL6 · 路网分析</title>
+    <style>
+      header {
+        gap: 18px;
+        justify-content: flex-start;
+      }
+      header a {
+        color: var(--muted);
+      }
+      header a:hover {
+        color: var(--blue);
+      }
+      header h1 {
+        flex: 1;
+      }
+      .stage {
+        background: var(--paper);
+      }
+      .tagline {
+        pointer-events: none;
+      }
+      .tagline h2 {
+        font-size: 18px;
+      }
+      .tagline p {
+        color: var(--muted);
+        font-size: 13px;
+        margin-top: 7px;
+      }
+      aside {
+        width: auto;
+      }
+      aside section {
+        display: grid;
+        gap: 13px;
+      }
+      aside select {
+        max-width: 65%;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        padding: 5px 8px;
+        font-size: 13px;
+        background: var(--base);
+        min-width: 103px;
+      }
+      aside button {
+        font-size: 13px;
+      }
+      aside p {
+        font-size: 13px;
+        line-height: 1.8;
+        color: var(--muted);
+      }
+      #cost {
+        font-weight: 700;
+        color: var(--blue);
+        font-size: 25px;
+        line-height: 1.2;
+        font-variant-numeric: tabular-nums;
+      }
+      #route {
+        font-size: 14px;
+        line-height: 1.8;
+      }
+      .rank {
+        padding: 0;
+        display: grid;
+        gap: 4px;
+      }
+      .rank button {
+        justify-content: space-between;
+        padding: 5px 7px;
+      }
+      .rank span {
+        font:
+          12px ui-monospace,
+          monospace;
+        color: var(--blue);
+      }
+      .rank button:hover {
+        background: var(--pale);
+      }
+      .pill {
+        color: #046e63;
+        background: #e3f6ee;
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 500;
+        border-radius: 6px;
+        padding: 5px 9px;
+      }
+      .gl6-timebar input {
+        accent-color: var(--blue);
+        width: min(240px, 48vw);
+      }
+      .gl6-timebar output {
+        min-width: 54px;
+        text-align: center;
+      }
+      #mode {
+        max-width: 98px;
+      }
+      @media (max-width: 800px) {
+        header {
+          height: 60px;
+          gap: 9px;
+          padding: 0 12px;
+        }
+        aside section {
+          align-content: start;
+        }
+        aside label {
+          min-height: 30px;
+        }
+        .gl6-toolbar {
+          top: auto !important;
+          bottom: 68px !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="./index.html">← 工作台</a><span class="sep"></span>
+      <h1>路网分析</h1>
+      <span class="pill">模拟数据</span><button id="fit" class="primary">适应画布</button>
+    </header>
+    <main>
+      <section class="work">
+        <div class="stage">
+          <div id="graph"></div>
+          <div class="tagline">
+            <h2>南川市 · 轨道交通</h2>
+            <p id="counts"></p>
+          </div>
+        </div>
+        <footer>
+          <span class="engine"><b></b>WebGL2</span><span>点击车站切换起点，按住 Shift 点击设置终点</span>
+        </footer>
+      </section>
+      <aside>
+        <section>
+          <h2>行程规划</h2>
+          <label
+            >分析方式<select id="mode">
+              <option value="route">最短时间</option>
+              <option value="near">两站以内</option>
+              <option value="rank">中心性</option>
+            </select></label
+          >
+          <label>起点<select id="from"></select></label>
+          <label>终点<select id="to"></select></label>
+          <p>下方时间轴控制线路开通的年份，计算结果会随可见线路变化。</p>
+        </section>
+        <section aria-live="polite">
+          <h3 id="heading">推荐路线</h3>
+          <div id="cost"></div>
+          <div id="route"></div>
+          <p id="note"></p>
+        </section>
+        <section>
+          <h3>视觉分析</h3>
+          <label
+            >路径轮廓<select id="hull">
+              <option value="">关闭</option>
+              <option value="hull">凸包</option>
+              <option value="bubble-sets">气泡集合</option>
+            </select></label
+          >
+          <label
+            >局部观察<select id="lens">
+              <option value="">关闭</option>
+              <option value="fisheye">鱼眼</option>
+              <option value="edge-filter-lens">边过滤镜</option>
+            </select></label
+          >
+          <label>边捆绑<input id="bundle" type="checkbox" role="switch" /></label>
+        </section>
+        <section>
+          <h3>PageRank 前五名</h3>
+          <div class="rank" id="ranking"></div>
+          <p>线路按表中顺序指定方向计算排名。行程规划与邻域探索均允许双向通行。</p>
+        </section>
+      </aside>
+    </main>
+    <script src="../dist/gl6.min.js"></script>
+    <script src="./startup.js"></script>
+    <script src="./analysis.js"></script>
+  </body>
+</html>

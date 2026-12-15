@@ -1,0 +1,7 @@
+
+> gl6@0.1.0 test:compat
+> node tests/compat.mjs
+
+Verified 99 Graph methods and 107 built-in names against @antv/g6
+API 99 checks 60 differences 1
+focusedAfterRotation [ 309.226, 111.131 ] [ 400, 300 ]

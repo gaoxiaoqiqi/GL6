@@ -1,0 +1,228 @@
+{
+  "id": "org",
+  "data": {
+    "name": "产品团队"
+  },
+  "type": "rect",
+  "style": {
+    "size": [
+      118,
+      46
+    ],
+    "radius": 10,
+    "fill": "#3156bf",
+    "labelPlacement": "center",
+    "labelFontSize": 15,
+    "labelFill": "#ffffff",
+    "lineWidth": 1,
+    "stroke": "#ffffff"
+  },
+  "children": [
+    {
+      "id": "ux",
+      "data": {
+        "name": "产品与设计"
+      },
+      "type": "rect",
+      "style": {
+        "size": [
+          118,
+          46
+        ],
+        "radius": 10,
+        "fill": "#117b74",
+        "labelPlacement": "center",
+        "labelFontSize": 15,
+        "labelFill": "#ffffff",
+        "lineWidth": 1,
+        "stroke": "#ffffff"
+      },
+      "children": [
+        {
+          "id": "research",
+          "data": {
+            "name": "用户研究"
+          },
+          "type": "rect",
+          "style": {
+            "size": [
+              118,
+              46
+            ],
+            "radius": 10,
+            "fill": "#f2f6ff",
+            "labelPlacement": "center",
+            "labelFontSize": 15,
+            "labelFill": "#22458d",
+            "lineWidth": 1,
+            "stroke": "#c2d5f6"
+          }
+        },
+        {
+          "id": "prototype",
+          "data": {
+            "name": "交互设计"
+          },
+          "type": "rect",
+          "style": {
+            "size": [
+              118,
+              46
+            ],
+            "radius": 10,
+            "fill": "#f2f6ff",
+            "labelPlacement": "center",
+            "labelFontSize": 15,
+            "labelFill": "#22458d",
+            "lineWidth": 1,
+            "stroke": "#c2d5f6"
+          }
+        }
+      ]
+    },
+    {
+      "id": "engineering",
+      "data": {
+        "name": "研发"
+      },
+      "type": "rect",
+      "style": {
+        "size": [
+          118,
+          46
+        ],
+        "radius": 10,
+        "fill": "#117b74",
+        "labelPlacement": "center",
+        "labelFontSize": 15,
+        "labelFill": "#ffffff",
+        "lineWidth": 1,
+        "stroke": "#ffffff"
+      },
+      "children": [
+        {
+          "id": "web",
+          "data": {
+            "name": "前端"
+          },
+          "type": "rect",
+          "style": {
+            "size": [
+              118,
+              46
+            ],
+            "radius": 10,
+            "fill": "#f2f6ff",
+            "labelPlacement": "center",
+            "labelFontSize": 15,
+            "labelFill": "#22458d",
+            "lineWidth": 1,
+            "stroke": "#c2d5f6"
+          }
+        },
+        {
+          "id": "services",
+          "data": {
+            "name": "后端"
+          },
+          "type": "rect",
+          "style": {
+            "size": [
+              118,
+              46
+            ],
+            "radius": 10,
+            "fill": "#f2f6ff",
+            "labelPlacement": "center",
+            "labelFontSize": 15,
+            "labelFill": "#22458d",
+            "lineWidth": 1,
+            "stroke": "#c2d5f6"
+          }
+        },
+        {
+          "id": "qa",
+          "data": {
+            "name": "测试"
+          },
+          "type": "rect",
+          "style": {
+            "size": [
+              118,
+              46
+            ],
+            "radius": 10,
+            "fill": "#f2f6ff",
+            "labelPlacement": "center",
+            "labelFontSize": 15,
+            "labelFill": "#22458d",
+            "lineWidth": 1,
+            "stroke": "#c2d5f6"
+          }
+        }
+      ]
+    },
+    {
+      "id": "operations",
+      "data": {
+        "name": "运营"
+      },
+      "type": "rect",
+      "style": {
+        "size": [
+          118,
+          46
+        ],
+        "radius": 10,
+        "fill": "#117b74",
+        "labelPlacement": "center",
+        "labelFontSize": 15,
+        "labelFill": "#ffffff",
+        "lineWidth": 1,
+        "stroke": "#ffffff"
+      },
+      "children": [
+        {
+          "id": "data",
+          "data": {
+            "name": "数据分析"
+          },
+          "type": "rect",
+          "style": {
+            "size": [
+              118,
+              46
+            ],
+            "radius": 10,
+            "fill": "#f2f6ff",
+            "labelPlacement": "center",
+            "labelFontSize": 15,
+            "labelFill": "#22458d",
+            "lineWidth": 1,
+            "stroke": "#c2d5f6"
+          }
+        },
+        {
+          "id": "growth",
+          "data": {
+            "name": "用户增长"
+          },
+          "type": "rect",
+          "style": {
+            "size": [
+              118,
+              46
+            ],
+            "radius": 10,
+            "fill": "#f2f6ff",
+            "labelPlacement": "center",
+            "labelFontSize": 15,
+            "labelFill": "#22458d",
+            "lineWidth": 1,
+            "stroke": "#c2d5f6"
+          }
+        }
+      ]
+    }
+  ]
+}

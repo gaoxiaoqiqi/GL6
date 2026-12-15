@@ -1,0 +1,6 @@
+
+> gl6@0.1.0 format:check
+> prettier --check src scripts bench/*.mjs bench/viewer.js bench/viewer.css tests examples/*.js examples/*.css examples/*.html catalog/src catalog/ui catalog/scripts
+
+Checking formatting...
+All matched files use Prettier code style!

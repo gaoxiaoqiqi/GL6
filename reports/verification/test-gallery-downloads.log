@@ -1,0 +1,15 @@
+
+> gl6@0.1.0 test:gallery:downloads
+> node tests/gallery-downloads.mjs
+
+PASS HTTP and offline 20/182 layout/force-directed/atlas2
+PASS HTTP and offline 40/182 layout/dendrogram/basic
+PASS HTTP and offline 60/182 layout/fruchterman/basic
+PASS HTTP and offline 80/182 element/node/html
+PASS HTTP and offline 100/182 element/label/word-wrap
+PASS HTTP and offline 120/182 behavior/create-edge/by-click
+PASS HTTP and offline 140/182 animation/basic/combo-collapse-expand
+PASS HTTP and offline 160/182 plugin/legend/click
+PASS HTTP and offline 180/182 performance/massive-data/5000
+PASS HTTP and offline 182/182 performance/massive-data/60000
+Standalone checks 182 passed and 0 failed
