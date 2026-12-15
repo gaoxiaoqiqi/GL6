@@ -10,28 +10,27 @@
     search = $('#search'),
     info = $('#info');
   const messages = {
-    announcement: [
-      'GL6 图可视化示例库 · 直接修改源码，运行并下载独立网页。',
-      'GL6 graph examples · Edit, run and download a standalone page.',
-    ],
-    start: ['使用指南 →', 'Get started →'],
-    dismiss: ['关闭公告', 'Dismiss'],
     menu: ['切换目录', 'Menu'],
-    find: ['搜索…', 'Search…'],
+    find: ['搜索示例和文档', 'Search examples & docs'],
     docs: ['文档', 'Docs'],
-    examples: ['图表示例', 'Examples'],
-    lab: ['工作台', 'Workbench'],
+    examples: ['示例', 'Examples'],
+    demos: ['演示', 'Demos'],
+    lab: ['交互工作台', 'Workbench'],
+    labShort: ['六种场景，邻居、折叠、框选与撤销', 'Six scenes, neighbours, collapse, undo'],
     playground: ['数据试验台', 'Playground'],
-    migration: ['兼容说明', 'Migration'],
-    performance: ['性能报告', 'Performance'],
-    testing: ['验收记录', 'Tests'],
-    licenses: ['第三方声明', 'Third-party licenses'],
+    playgroundShort: ['拖入自己的 JSON 试用', 'Try it with your own JSON'],
+    analysis: ['路网分析', 'Network analysis'],
+    analysisShort: ['最短路径、PageRank 与时间轴', 'Shortest paths, PageRank, timeline'],
+    stress: ['大图测试', 'Stress test'],
+    stressShort: ['1,000 至 100,000 个节点', '1,000 to 100,000 nodes'],
+    theme: ['切换深浅主题', 'Toggle dark mode'],
     language: ['English', '中文'],
     origin: ['打开 G6 参考目录', 'Open G6 reference'],
     close: ['关闭', 'Close'],
     keys: ['↑ ↓ 选择　Enter 打开　Esc 取消', '↑ ↓ Select　Enter Open　Esc Cancel'],
     empty: ['没有找到匹配的示例', 'No matches'],
     filter: ['搜索名称或路径…', 'Search by name or path…'],
+    railFind: ['筛选示例…', 'Filter examples…'],
     loading: ['示例加载中…', 'Loading example…'],
     reset: ['恢复本例全部文件', 'Reset all files'],
     copy: ['复制当前文件', 'Copy file'],
@@ -41,7 +40,7 @@
     download: ['下载独立 HTML', 'Download HTML'],
     preview: ['返回预览', 'Preview'],
     code: ['查看源码', 'View source'],
-    markdown: ['查看 Markdown', 'View Markdown'],
+    markdown: ['Markdown', 'Markdown'],
     expand: ['展开或收起源码', 'Toggle source panel'],
     original: ['G6 原例', 'G6 original'],
     all: ['全部示例', 'All examples'],
@@ -57,45 +56,75 @@
     autoOff: ['自动运行已关闭', 'Auto-run off'],
     prev: ['上一个示例', 'Previous example'],
     next: ['下一个示例', 'Next example'],
-    heroEyebrow: ['WebGL2 · TypeScript · G6 5.x 风格 API', 'WebGL2 · TypeScript · G6 5.x-style API'],
-    heroTitle: ['在浏览器里流畅地画关系图', 'Fast, interactive graphs in the browser'],
+    heroBadge: ['WebGL2 渲染 · G6 5.x 风格 API', 'WebGL2 renderer · G6 5.x-style API'],
+    heroTitle: ['让关系数据\n流畅地动起来', 'Graphs that stay\nfast and fluid'],
     heroLead: [
-      'GL6 用 WebGL2 绘制二维图，沿用 G6 的数据、配置和方法名。下面每个示例都能在线修改、运行，并下载为独立网页。',
-      'GL6 draws 2D graphs with WebGL2 and keeps G6’s data, options and method names. Every example below can be edited, run and downloaded as a standalone page.',
+      'GL6 用 WebGL2 绘制二维关系图，提供 TypeScript 类型和 G6 风格的数据、配置与方法名。从三个节点到十万节点，同一套 API。',
+      'GL6 renders 2D graphs with WebGL2, ships TypeScript types and keeps G6-style data, options and method names. One API from three nodes to a hundred thousand.',
     ],
     quickStart: ['快速开始', 'Get started'],
     browse: ['浏览示例', 'Browse examples'],
     copyInstall: ['复制安装命令', 'Copy install command'],
+    liveCaption: [
+      '这是一张实时的 GL6 图：拖动节点、滚轮缩放',
+      'This is a live GL6 graph: drag a node, scroll to zoom',
+    ],
+    featuresTitle: ['一套 API，覆盖从展示到编辑', 'One API from display to editing'],
+    f1: ['WebGL2 渲染', 'WebGL2 rendering'],
+    f1t: [
+      '批量上传、增量更新与视口裁剪。大图测试可在 1,000 至 100,000 个节点之间切换。',
+      'Batched uploads, incremental updates and viewport culling. The stress test scales from 1,000 to 100,000 nodes.',
+    ],
+    f2: ['G6 风格 API', 'G6-style API'],
+    f2t: [
+      '保留常见的数据、配置和方法名，并提供配置诊断与迁移说明。',
+      'Familiar data, options and method names, with option diagnostics and a migration guide.',
+    ],
+    f3: ['19 种布局', '19 layouts'],
+    f3t: [
+      '力导向、层次、树、环形、网格、组合等，可在 Worker 中运行。',
+      'Force, dagre, trees, circular, grid, combos and more, optionally in a worker.',
+    ],
+    f4: ['编辑与历史', 'Editing & history'],
+    f4t: [
+      '撤销重做、对齐吸附、拖动连线、嵌套组合与折叠。',
+      'Undo and redo, snapping, edge drawing, nested combos and folding.',
+    ],
+    f5: ['图分析', 'Graph analysis'],
+    f5t: [
+      '带权最短路径、PageRank、社区发现与模式匹配。',
+      'Weighted shortest paths, PageRank, community detection and pattern matching.',
+    ],
+    f6: ['插件与导出', 'Plugins & export'],
+    f6t: [
+      '工具栏、缩略图、提示框、图例、时间轴与 PNG 导出。',
+      'Toolbar, minimap, tooltip, legend, timebar and PNG export.',
+    ],
     statExamples: ['可编辑示例', 'editable examples'],
-    statSections: ['分类', 'categories'],
-    statGroups: ['分组', 'groups'],
     statLayouts: ['内置布局', 'built-in layouts'],
-    demos: ['完整演示', 'Full demos'],
-    labText: [
-      '六种场景的交互工作台：邻居、折叠、框选、连线与撤销。',
-      'Six scenes with neighbours, collapse, selection, linking and undo.',
+    statNodes: ['节点容量测试', 'node stress test'],
+    statDeps: ['运行时依赖 G6', 'G6 needed at runtime'],
+    demosTitle: ['完整演示', 'Full demos'],
+    demosLead: [
+      '离线可用的完整页面，使用本地脚本和模拟数据。',
+      'Complete pages that run offline with local scripts and sample data.',
     ],
-    playgroundText: [
-      '拖入自己的 JSON，试用布局、改色、组合与导出。',
-      'Drop in your own JSON to try layouts, styling, combos and export.',
+    catalogTitle: ['示例库', 'Example gallery'],
+    catalogLead: [
+      '每个示例都可以在线修改源码、立即运行，并下载为独立网页。',
+      'Edit any example in the browser, run it instantly and download it as a standalone page.',
     ],
-    analysis: ['路网分析', 'Network analysis'],
-    analysisText: [
-      '带权最短路径、PageRank、时间轴和集合轮廓。',
-      'Weighted shortest paths, PageRank, a timeline and set outlines.',
-    ],
-    stress: ['大图测试', 'Stress test'],
-    stressText: [
-      '在 1,000 至 100,000 个节点之间切换并实时更新。',
-      'Switch between 1,000 and 100,000 nodes with live updates.',
-    ],
-    categories: ['按分类浏览', 'Browse by category'],
+    allTab: ['全部', 'All'],
+    filterCards: ['筛选示例', 'Filter examples'],
+    noCards: ['没有匹配的示例，换个关键词试试。', 'No examples match. Try another keyword.'],
     onPage: ['本页内容', 'On this page'],
     previous: ['上一篇', 'Previous'],
     following: ['下一篇', 'Next'],
     groupStart: ['入门', 'Get started'],
     groupGuides: ['指南', 'Guides'],
     groupDeep: ['深入', 'In depth'],
+    docResults: ['文档', 'Docs'],
+    exampleResults: ['示例', 'Examples'],
   };
   const docGroups = [
     ['groupStart', ['README', 'gallery', 'playground']],
@@ -113,9 +142,12 @@
       'M13 7a5.5 5.5 0 0 1-.3 1.8l8.4 8.4a2.8 2.8 0 1 1-4 4L8.7 13A5.5 5.5 0 0 1 2.6 5L6 8.5l2.5-2.4L5 2.5A5.5 5.5 0 0 1 13 7Z',
     transform:
       'M9 4a3.5 3.5 0 1 0 7 0 3.5 3.5 0 0 0-7 0M2 17a3.5 3.5 0 1 0 7 0 3.5 3.5 0 0 0-7 0m13 0a3.5 3.5 0 1 0 7 0 3.5 3.5 0 0 0-7 0M4 13l4-7m13 7-4-7M9 19h6',
+    algorithm: 'M6 3v6m0 6v6M3 6h6m6 12h6M18 3l-6 6m0 0-6 6m6-6 6 6',
+    performance: 'M13 2 4 14h7l-1 8 9-12h-7Z',
+    'scene-case': 'M3 7l9-4 9 4-9 4ZM3 12l9 4 9-4M3 17l9 4 9-4',
     menu: 'M3 6h18M3 12h18M3 18h18',
     close: 'M6 6l12 12M6 18 18 6',
-    down: 'M5 9l7 7 7-7',
+    down: 'M6 9l6 6 6-6',
     search: 'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5',
     translate: 'M2 5h13m-7-3v3m4 0c-1 6-5 11-10 13m2-9c2 3 4 5 7 6m1 7 5-13 5 13m-8-4h6',
     external: 'M14 3h7v7M21 3 10 14m0-10H4v16h16v-6',
@@ -123,7 +155,7 @@
     reset: 'M4 4v6h6M4 10a8 8 0 1 1 .6 6',
     copy: 'M8 8h13v13H8ZM4 16H3V3h13v1',
     auto: 'm13 2-9 12h7l-1 8 10-13h-8Z',
-    run: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M10 8l6 4-6 4Z',
+    run: 'M7 4v16l13-8Z',
     download: 'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
     expand: 'M3 10V3h7M14 3h7v7M3 14v7h7m4 0h7v-7',
     share: 'M9 15l6-6m-5-2 3-3a5 5 0 0 1 7 7l-3 3m-3 3-3 3a5 5 0 1 1-7-7l3-3',
@@ -131,20 +163,22 @@
     prev: 'm15 5-7 7 7 7',
     next: 'm9 5 7 7-7 7',
     arrow: 'M5 12h14m-6-6 6 6-6 6',
-    lab: 'M3 4h18v12H3ZM8 20h8m-4-4v4M7 12l3-3 3 2 4-4',
-    playground: 'M12 15V3m-5 5 5-5 5 5M4 15v5h16v-5',
-    analysis: 'M5 16V9m7 7V4m7 12v-5M3 20h18',
-    stress: 'M12 14l4-4M3.3 19a10 10 0 1 1 17.4 0',
+    moon: 'M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z',
+    sun: 'M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10ZM12 1v2m0 18v2M4.2 4.2l1.4 1.4m12.8 12.8 1.4 1.4M1 12h2m18 0h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4',
+    doc: 'M14 3H6v18h12V7ZM14 3v4h4M9 13h6m-6 4h6',
+    gpu: 'M4 6h16v12H4ZM8 10h8v4H8ZM8 2v4m8-4v4M8 18v4m8-4v4',
+    api: 'm7 8-4 4 4 4m10-8 4 4-4 4M14 4l-4 16',
+    edit: 'M4 20h4L19 9l-4-4L4 16ZM13 7l4 4',
+    chart: 'M4 20V10m6 10V4m6 16v-8m4 8H2',
+    puzzle: 'M4 7h4a2 2 0 1 1 4 0h4v4a2 2 0 1 1 0 4v4h-4a2 2 0 1 0-4 0H4v-4a2 2 0 1 0 0-4Z',
   };
-  icons['scene-case'] = icons.algorithm = icons.feature;
-  icons.performance = icons.layout;
   const icon = (type, size = 16) =>
     '<svg width="' +
     size +
     '" height="' +
     size +
-    '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' +
-    icons[type] +
+    '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' +
+    (icons[type] || icons.feature) +
     '"/></svg>';
   const safe = (value) =>
     String(value)
@@ -237,6 +271,7 @@
       $('#status').hidden = true;
     }, 2400);
   }
+  const dark = () => document.documentElement.classList.contains('dark');
   function header() {
     document.documentElement.lang = english ? 'en' : 'zh-CN';
     for (const el of $$('[data-t]')) el.textContent = t(el.dataset.t);
@@ -244,12 +279,12 @@
       el.title = t(el.dataset.tip);
       el.setAttribute('aria-label', el.title);
     }
-    for (const el of $$('[data-icon]'))
-      el.innerHTML = icon(el.dataset.icon, el.closest('header,.dialog-title') ? 18 : 16);
-    $('#version').textContent = catalog.package;
-    $('#notice').hidden = storage('notice') === '0';
+    for (const el of $$('[data-icon]')) el.innerHTML = icon(el.dataset.icon, 17);
+    $('#theme').innerHTML = icon(dark() ? 'sun' : 'moon', 17);
+    $('#version').textContent = 'v' + catalog.package;
     rail.setAttribute('aria-label', english ? 'Contents' : '目录');
     $('#find').setAttribute('aria-label', t('find'));
+    $('#find kbd').textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K';
     $('#backdrop').setAttribute('aria-label', t('close'));
     $('#query').placeholder = t('filter');
     $('#query').setAttribute('aria-label', t('filter'));
@@ -257,7 +292,7 @@
     $('#toggle-rail').setAttribute('aria-expanded', String(document.body.classList.contains('rail-open')));
   }
   function toggleRail(open) {
-    if (open && innerWidth > 980) return;
+    if (open && innerWidth > 980 && body.dataset.mode !== 'gallery') return;
     const closing = !open && document.body.classList.contains('rail-open');
     document.body.classList.toggle('rail-open', open);
     $('#backdrop').hidden = !open;
@@ -275,6 +310,8 @@
         ['#/docs/api', 'API'],
         ['../index.html', t('lab')],
         ['../playground.html', t('playground')],
+        ['../analysis.html', t('analysis')],
+        ['../stress.html', t('stress')],
       ]
         .map(([url, text]) => '<a href="' + url + '" class="navitem">' + text + '</a>')
         .join('') +
@@ -300,99 +337,175 @@
       el.setAttribute('href', href(path));
     }
   }
+  // Leave room for the catalog's sticky filter bar when it is present.
   function jump(el) {
-    main.scrollTop = el.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop - 32;
+    if (!el) return;
+    const bar = $('.catalog-bar', main);
+    const offset = bar && el.closest('.catalog') ? bar.offsetHeight + 24 : 32;
+    main.scrollTop =
+      el.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop - offset;
   }
-  // Decorative network drawn once per render; seeded so the picture is stable between visits.
-  function heroArt() {
-    let seed = 7;
+  // The home graph runs the same GL6 bundle as the examples, loaded only when the home page is shown.
+  let runtime;
+  function loadRuntime() {
+    if (window.GL6) return Promise.resolve(window.GL6);
+    runtime ||= asset('core').then(
+      () =>
+        new Promise((resolve, reject) => {
+          const url = URL.createObjectURL(new Blob([window.GL6Sources.core], { type: 'text/javascript' }));
+          const el = document.createElement('script');
+          el.src = url;
+          el.onload = () => {
+            URL.revokeObjectURL(url);
+            resolve(window.GL6);
+          };
+          el.onerror = reject;
+          document.head.append(el);
+        }),
+    );
+    return runtime;
+  }
+  function heroData() {
+    let seed = 11;
     const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
-    const hubs = [
-      [250, 170, '#305dd6'],
-      [120, 92, '#159c81'],
-      [390, 88, '#7359cc'],
-      [110, 270, '#e08a2c'],
-      [392, 272, '#d0587e'],
-    ];
+    const colors = ['#4f7cff', '#22c3a6', '#9a5cff', '#ff9d42', '#ff5c8a', '#38bdf8'];
+    const names = english
+      ? ['Platform', 'Orders', 'Users', 'Catalog', 'Security', 'Data']
+      : ['平台', '交易', '用户', '商品', '安全', '数据'];
     const nodes = [],
       edges = [];
-    hubs.forEach(([x, y, color], h) => {
-      nodes.push({ x, y, r: h ? 11 : 16, color, hub: true });
-      if (h) edges.push([0, nodes.length - 1, color]);
-      const n = h ? 5 : 0;
-      for (let i = 0; i < n; i++) {
-        const a = (i / n) * Math.PI * 2 + rand() * 0.8 + h;
-        const d = 46 + rand() * 26;
-        nodes.push({ x: x + Math.cos(a) * d, y: y + Math.sin(a) * d * 0.85, r: 4 + rand() * 2.5, color });
-        edges.push([nodes.findIndex((p) => p.x === x && p.y === y), nodes.length - 1, color]);
+    colors.forEach((color, c) => {
+      const hub = 'h' + c;
+      const angle = (c / colors.length) * Math.PI * 2;
+      nodes.push({
+        id: hub,
+        data: { hub: true, color, name: names[c] },
+        style: { x: Math.cos(angle) * 220, y: Math.sin(angle) * 160 },
+      });
+      if (c) edges.push({ id: 'e' + edges.length, source: 'h0', target: hub, data: { color, strong: true } });
+      const size = c ? 13 + Math.floor(rand() * 8) : 10;
+      for (let i = 0; i < size; i++) {
+        const id = 'n' + c + '-' + i;
+        nodes.push({
+          id,
+          data: { color },
+          style: { x: Math.cos(angle) * 220 + rand() * 80 - 40, y: Math.sin(angle) * 160 + rand() * 80 - 40 },
+        });
+        const anchor = i > 3 && rand() < 0.25 ? 'n' + c + '-' + Math.floor(rand() * i) : hub;
+        edges.push({ id: 'e' + edges.length, source: anchor, target: id, data: { color } });
       }
     });
-    for (let i = 0; i < 6; i++) {
-      const a = 1 + Math.floor(rand() * (nodes.length - 1)),
-        b = 1 + Math.floor(rand() * (nodes.length - 1));
-      if (nodes[a].color !== nodes[b].color) edges.push([a, b, '#9fb0cc', true]);
+    for (let i = 0; i < 9; i++) {
+      const a = nodes[1 + Math.floor(rand() * (nodes.length - 1))],
+        b = nodes[1 + Math.floor(rand() * (nodes.length - 1))];
+      if (a.data.color !== b.data.color)
+        edges.push({
+          id: 'e' + edges.length,
+          source: a.id,
+          target: b.id,
+          data: { color: '#7c8db5', cross: true },
+        });
     }
-    return (
-      '<svg class="hero-art" viewBox="0 0 500 350" aria-hidden="true">' +
-      edges
-        .map(
-          ([a, b, color, dashed], i) =>
-            '<line x1="' +
-            nodes[a].x.toFixed(1) +
-            '" y1="' +
-            nodes[a].y.toFixed(1) +
-            '" x2="' +
-            nodes[b].x.toFixed(1) +
-            '" y2="' +
-            nodes[b].y.toFixed(1) +
-            '" stroke="' +
-            color +
-            '"' +
-            (dashed ? ' class="dashed"' : ' style="--d:' + ((i * 0.37) % 3).toFixed(2) + 's"') +
-            '/>',
-        )
-        .join('') +
-      nodes
-        .map(
-          (n, i) =>
-            '<circle cx="' +
-            n.x.toFixed(1) +
-            '" cy="' +
-            n.y.toFixed(1) +
-            '" r="' +
-            n.r.toFixed(1) +
-            '" fill="' +
-            (n.hub ? n.color : 'white') +
-            '" stroke="' +
-            n.color +
-            '"' +
-            (n.hub ? ' class="hub" style="--d:' + (i * 0.4).toFixed(1) + 's"' : '') +
-            '/>',
-        )
-        .join('') +
-      '</svg>'
-    );
+    return { nodes, edges };
   }
-  function hero() {
-    const sections = catalog.sections.length,
-      groups = catalog.sections.reduce((n, s) => n + s.groups.length, 0),
-      layouts = catalog.sections.find((s) => s.key === 'layout');
+  async function heroGraph(container, ticket) {
+    try {
+      const GL6 = await loadRuntime();
+      if (ticket !== serial || !container.isConnected) return null;
+      const graph = new GL6.Graph({
+        container,
+        autoResize: true,
+        autoFit: 'view',
+        padding: 28,
+        background: '#0b1020',
+        theme: 'dark',
+        data: heroData(),
+        layout: {
+          type: 'd3-force',
+          animation: true,
+          iterations: 260,
+          link: { distance: 40, strength: 0.8 },
+          manyBody: { strength: -55 },
+          collide: { radius: 15 },
+        },
+        node: {
+          style: {
+            size: (d) => (d.data.hub ? 34 : 11),
+            fill: (d) => (d.data.hub ? d.data.color : '#0b1020'),
+            stroke: (d) => (d.data.hub ? '#ffffff' : d.data.color),
+            lineWidth: (d) => (d.data.hub ? 2.5 : 2),
+            halo: (d) => !!d.data.hub,
+            haloStroke: (d) => d.data.color,
+            haloLineWidth: 14,
+            haloStrokeOpacity: 0.28,
+            labelText: (d) => (d.data.hub ? d.data.name : ''),
+            labelFill: '#dbe4ff',
+            labelFontSize: 13,
+            labelFontWeight: 600,
+          },
+          state: { active: { lineWidth: 3, halo: true, haloLineWidth: 10 } },
+        },
+        edge: {
+          style: {
+            stroke: (d) => d.data.color,
+            strokeOpacity: (d) => (d.data.cross ? 0.35 : d.data.strong ? 0.75 : 0.45),
+            lineWidth: (d) => (d.data.strong ? 2 : 1.1),
+            lineDash: (d) => (d.data.cross ? [4, 4] : 0),
+          },
+          state: { active: { strokeOpacity: 1, lineWidth: 2.2 } },
+        },
+        behaviors: [
+          'drag-canvas',
+          'zoom-canvas',
+          'drag-element-force',
+          { type: 'hover-activate', degree: 1 },
+        ],
+      });
+      await graph.render();
+      container.classList.add('ready');
+      return graph;
+    } catch (error) {
+      console.warn('GL6 home graph', error);
+      container.classList.add('failed');
+      return null;
+    }
+  }
+  function home() {
     const install = 'npm install ./gl6-' + catalog.package + '.tgz';
-    const tile = (url, key, text, iconName) =>
-      '<a class="tile" href="' +
+    const feature = (key, iconName, url) =>
+      '<a class="feature" href="' +
       url +
-      '"><span class="tile-icon">' +
+      '"><span class="feature-icon">' +
       icon(iconName, 20) +
       '</span><strong>' +
       t(key) +
       '</strong><span>' +
-      t(text) +
+      t(key + 't') +
+      '</span></a>';
+    const demo = (url, key, image) =>
+      '<a class="demo" href="' +
+      url +
+      '"><span class="demo-shot"><img loading="lazy" src="' +
+      image +
+      '" alt=""></span><strong>' +
+      t(key) +
+      icon('arrow', 15) +
+      '</strong><span>' +
+      t(key + 'Short') +
       '</span></a>';
     return (
-      '<div class="hero"><div class="hero-copy"><span class="eyebrow">' +
-      t('heroEyebrow') +
-      '</span><h1>' +
-      t('heroTitle') +
+      '<div class="landing"><div class="hero"><div class="hero-glow" aria-hidden="true"></div><div class="hero-copy"><a class="badge" href="' +
+      href('docs/README') +
+      '"><span>v' +
+      safe(catalog.package) +
+      '</span>' +
+      t('heroBadge') +
+      icon('arrow', 13) +
+      '</a><h1>' +
+      t('heroTitle')
+        .split('\n')
+        .map((line, i) => (i ? '<span class="gradient">' + line + '</span>' : line + '<br>'))
+        .join('') +
       '</h1><p>' +
       t('heroLead') +
       '</p><div class="hero-actions"><a class="button primary" href="' +
@@ -400,9 +513,7 @@
       '">' +
       t('quickStart') +
       icon('arrow', 16) +
-      '</a><button type="button" class="button" data-goto="' +
-      catalog.sections[0].key +
-      '">' +
+      '</a><button type="button" class="button ghost" data-goto="catalog">' +
       t('browse') +
       '</button></div><button type="button" class="install" id="install" title="' +
       t('copyInstall') +
@@ -410,144 +521,207 @@
       safe(install) +
       '</code>' +
       icon('copy', 15) +
-      '</button></div>' +
-      heroArt() +
-      '</div><dl class="stats"><div><dt>' +
+      '</button></div><figure class="hero-visual"><div class="window-bar"><i></i><i></i><i></i><span>graph.render()</span></div><div id="hero-graph"></div><figcaption>' +
+      t('liveCaption') +
+      '</figcaption></figure></div><dl class="stats"><div><dt>' +
       rows.length +
       '</dt><dd>' +
       t('statExamples') +
-      '</dd></div><div><dt>' +
-      sections +
-      '</dt><dd>' +
-      t('statSections') +
-      '</dd></div><div><dt>' +
-      groups +
-      '</dt><dd>' +
-      t('statGroups') +
-      '</dd></div><div><dt>' +
-      (layouts ? 19 : '—') +
-      '</dt><dd>' +
+      '</dd></div><div><dt>19</dt><dd>' +
       t('statLayouts') +
-      '</dd></div></dl><div class="tiles" aria-label="' +
-      t('demos') +
-      '">' +
-      tile('../index.html', 'lab', 'labText', 'lab') +
-      tile('../playground.html', 'playground', 'playgroundText', 'playground') +
-      tile('../analysis.html', 'analysis', 'analysisText', 'analysis') +
-      tile('../stress.html', 'stress', 'stressText', 'stress') +
-      '</div><div class="chips"><span>' +
-      t('categories') +
-      '</span>' +
-      catalog.sections
-        .map(
-          (section) =>
-            '<button type="button" data-goto="' +
-            section.key +
-            '">' +
-            icon(section.key, 14) +
-            title(section) +
-            '</button>',
-        )
-        .join('') +
-      '</div>'
+      '</dd></div><div><dt>100k</dt><dd>' +
+      t('statNodes') +
+      '</dd></div><div><dt>0</dt><dd>' +
+      t('statDeps') +
+      '</dd></div></dl><div class="block"><h2 class="block-title">' +
+      t('featuresTitle') +
+      '</h2><div class="features">' +
+      feature('f1', 'gpu', href('docs/architecture')) +
+      feature('f2', 'api', href('docs/migration')) +
+      feature('f3', 'layout', href('docs/extensions')) +
+      feature('f4', 'edit', href('scene-case/tree-graph/mindmap')) +
+      feature('f5', 'chart', href('algorithm/case/louvain')) +
+      feature('f6', 'puzzle', href('plugin/toolbar/custom')) +
+      '</div></div><div class="block"><h2 class="block-title">' +
+      t('demosTitle') +
+      '</h2><p class="block-lead">' +
+      t('demosLead') +
+      '</p><div class="demos">' +
+      demo('../index.html', 'lab', '../../docs/workbench.png') +
+      demo('../playground.html', 'playground', '../../docs/playground.png') +
+      demo('../analysis.html', 'analysis', '../../docs/analysis.png') +
+      demo('../stress.html', 'stress', './thumbs/performance-massive-data-60000.jpg') +
+      '</div></div></div>'
     );
   }
   function list() {
     const railHtml = [],
-      html = [hero()];
+      html = [home()];
+    html.push(
+      '<div class="catalog" id="catalog"><div class="catalog-head"><h2 class="block-title">' +
+        t('catalogTitle') +
+        '</h2><p class="block-lead">' +
+        t('catalogLead') +
+        '</p></div><div class="catalog-bar"><label class="card-filter">' +
+        icon('search', 15) +
+        '<input id="card-filter" type="search" autocomplete="off" aria-label="' +
+        t('filterCards') +
+        '" placeholder="' +
+        t('filterCards') +
+        '"><span id="card-count">' +
+        rows.length +
+        '</span></label><div class="tabs" role="tablist">' +
+        catalog.sections
+          .map(
+            (section) =>
+              '<button type="button" class="tab" data-jump="' +
+              section.key +
+              '">' +
+              icon(section.key, 14) +
+              title(section) +
+              '</button>',
+          )
+          .join('') +
+        '</div><div class="groups"></div></div>',
+    );
     for (const section of catalog.sections) {
       const groups = section.groups,
         items = groups.flatMap((g) => g.items);
       railHtml.push(
-        '<div class="rail-section"><button class="navitem" data-jump="' +
+        '<div class="rail-section"><button class="navitem" data-rail="' +
           section.key +
-          '" aria-expanded="false">' +
+          '">' +
           icon(section.key, 16) +
           title(section) +
-          arrow +
-          '</button><div class="sub" hidden>',
+          '</button></div>',
       );
       html.push(
         '<section id="' +
           section.key +
-          '"><h2>' +
-          icon(section.key, 22) +
-          '<span>' +
+          '"><h2><span class="section-icon">' +
+          icon(section.key, 18) +
+          '</span><span>' +
           title(section) +
-          '</span>' +
-          '<small>' +
+          '</span><small>' +
           count(items.length) +
           '</small></h2>',
       );
       for (const group of groups) {
         const key = section.key + '-' + group.key;
-        railHtml.push('<button class="navitem" data-jump="' + key + '">' + title(group) + '</button>');
         html.push(
-          '<h3 id="' +
+          '<div class="group" data-group="' +
+            key +
+            '"><h3 id="' +
             key +
             '">' +
             title(group) +
             '<small>' +
-            count(group.items.length) +
+            group.items.length +
             '</small></h3><div class="cards">',
         );
         for (const item of group.items) {
           const row = paths.get([section.key, group.key, item.slug].join('/'));
           html.push(
-            '<a class="card" href="' +
+            '<a class="card" data-index="' +
+              row.index +
+              '" href="' +
               href(row.id) +
               '"><span class="thumb"><img loading="lazy" width="640" height="400" src="' +
               thumb(row) +
-              '" alt=""></span><span>' +
+              '" alt=""></span><span class="card-title">' +
               title(item) +
               '<i class="go">' +
               icon('arrow', 15) +
               '</i></span></a>',
           );
         }
-        html.push('</div>');
+        html.push('</div></div>');
       }
-      railHtml.push('</div></div>');
       html.push('</section>');
     }
+    html.push('<p class="no-cards" hidden>' + t('noCards') + '</p></div>');
     rail.innerHTML = mobileNav() + railHtml.join('');
     main.innerHTML = html.join('');
     main.scrollTop = listPosition;
-    document.title = t('examples') + ' · GL6';
-    const links = $$('.rail-section>button', rail);
+    document.title = 'GL6 · ' + t('examples');
+    const tabs = $$('.tab', main);
     const sections = $$('section', main);
+    const groupsBar = $('.groups', main);
     let active;
+    const showGroups = (index) => {
+      const section = catalog.sections[index];
+      groupsBar.innerHTML = section.groups
+        .map(
+          (group) =>
+            '<button type="button" class="pill" data-jump="' +
+            section.key +
+            '-' +
+            group.key +
+            '">' +
+            title(group) +
+            '</button>',
+        )
+        .join('');
+    };
     const track = () => {
       let current = 0;
-      const y = main.getBoundingClientRect().top + 80;
-      for (let i = 1; i < sections.length; i++) if (sections[i].getBoundingClientRect().top < y) current = i;
-      if (main.scrollTop + main.clientHeight >= main.scrollHeight - 2) current = sections.length - 1;
+      const bar = $('.catalog-bar', main);
+      const y = bar.getBoundingClientRect().bottom + 40;
+      const visible = sections.filter((s) => !s.hidden);
+      for (const s of visible) if (s.getBoundingClientRect().top < y) current = sections.indexOf(s);
+      if (main.scrollTop + main.clientHeight >= main.scrollHeight - 2 && visible.length)
+        current = sections.indexOf(visible[visible.length - 1]);
+      bar.classList.toggle('stuck', bar.getBoundingClientRect().top <= main.getBoundingClientRect().top + 1);
       if (current === active) return;
-      links[active]?.removeAttribute('aria-current');
-      links[current].setAttribute('aria-current', 'location');
+      tabs[active]?.removeAttribute('aria-current');
+      tabs[current].setAttribute('aria-current', 'location');
+      const strip = tabs[current].parentElement;
+      strip.scrollLeft = tabs[current].offsetLeft - strip.offsetLeft - 12;
       active = current;
-      if (
-        links[current].offsetTop > rail.scrollTop + rail.clientHeight - 20 ||
-        links[current].offsetTop < rail.scrollTop
-      )
-        rail.scrollTop = links[current].offsetTop - 36;
+      showGroups(current);
     };
     track();
     main.addEventListener('scroll', track, { passive: true });
-    for (const button of $$('[data-goto]', main))
-      button.onclick = () => jump(document.getElementById(button.dataset.goto));
-    $('#install').onclick = () => copyText($('#install code').textContent);
-    for (const button of $$('[data-jump]', rail))
+    main.addEventListener('click', (e) => {
+      const button = e.target.closest('[data-jump],[data-goto]');
+      if (!button || !main.contains(button)) return;
+      jump(document.getElementById(button.dataset.jump || button.dataset.goto));
+    });
+    for (const button of $$('[data-rail]', rail))
       button.onclick = () => {
-        const sub = button.nextElementSibling;
-        if (sub?.classList.contains('sub')) {
-          button.setAttribute('aria-expanded', String(sub.hidden));
-          sub.hidden = !sub.hidden;
-          if (sub.hidden || innerWidth > 980) toggleRail(false);
-        } else toggleRail(false);
-        jump(document.getElementById(button.dataset.jump));
+        toggleRail(false);
+        jump(document.getElementById(button.dataset.rail));
       };
+    $('#install').onclick = () => copyText($('#install code').textContent);
+    const cards = $$('a.card', main);
+    $('#card-filter').oninput = (e) => {
+      const query = e.target.value;
+      let shown = 0;
+      for (const card of cards) {
+        const hit = !query.trim() || matches(rows[card.dataset.index], query);
+        card.hidden = !hit;
+        shown += hit;
+      }
+      for (const group of $$('.group', main)) group.hidden = !$('a.card:not([hidden])', group);
+      for (const section of sections) section.hidden = !$('a.card:not([hidden])', section);
+      $('#card-count').textContent = shown;
+      $('.no-cards', main).hidden = shown > 0;
+      active = undefined;
+      track();
+    };
+    const ticket = serial;
+    let graph = null,
+      gone = false;
+    const start = () =>
+      heroGraph($('#hero-graph'), ticket).then((g) => {
+        if (gone) g?.destroy();
+        else graph = g;
+      });
+    const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 60));
+    idle(start);
     cleanup = () => {
+      gone = true;
+      graph?.destroy();
       listPosition = main.scrollTop;
       main.removeEventListener('scroll', track);
     };
@@ -560,7 +734,7 @@
       '<input id="rail-query" type="search" aria-label="' +
       t('filter') +
       '" placeholder="' +
-      t('find') +
+      t('railFind') +
       '"></label>' +
       btn('collapse') +
       '</div><div id="sections"></div>';
@@ -594,7 +768,9 @@
                 (r === current ? 'aria-current="page"' : '') +
                 '><img loading="lazy" src="' +
                 thumb(r) +
-                '" alt=""></a>',
+                '" alt=""><span>' +
+                title(r.item) +
+                '</span></a>',
             )
             .join('');
           text += '</details>';
@@ -626,26 +802,64 @@
       rail.scrollTop = 0;
     };
   }
+  function docHits(query) {
+    const all = window.GL6Docs;
+    const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if (!all || !words.length) return [];
+    const hits = [];
+    for (const [id, chapter] of Object.entries(all)) {
+      const name = id === 'README' ? 'GL6 · 快速开始' : chapter.title;
+      const headings = [...chapter.html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) =>
+        m[1].replace(/<[^>]+>/g, ''),
+      );
+      for (const [i, text] of [name, ...headings].entries()) {
+        const haystack = (name + ' ' + text).toLowerCase();
+        if (words.every((w) => haystack.includes(w))) hits.push({ id, name, text, i });
+      }
+    }
+    return hits.slice(0, 6);
+  }
   function searchResults() {
     const query = $('#query').value;
     const matching = rows.filter((r) => matches(r, query));
+    const docsFound = docHits(query);
     $('#results').innerHTML =
-      matching
-        .map(
-          (r) =>
-            '<a tabindex="-1" href="' +
-            href(r.id) +
-            '"><img loading="lazy" src="' +
-            thumb(r) +
-            '" alt=""><span>' +
-            title(r.item) +
-            '<small>' +
-            title(r.section) +
-            ' / ' +
-            title(r.group) +
-            '</small></span></a>',
-        )
-        .join('') || '<p class="rail-empty">' + t('empty') + '</p>';
+      (docsFound.length
+        ? '<p class="results-label">' +
+          t('docResults') +
+          '</p>' +
+          docsFound
+            .map(
+              (d) =>
+                '<a tabindex="-1" class="doc-hit" href="' +
+                href('docs/' + d.id) +
+                '"><span class="doc-icon">' +
+                icon('doc', 18) +
+                '</span><span>' +
+                safe(d.i ? d.text : d.name) +
+                '<small>' +
+                safe(d.i ? d.name : t('docs')) +
+                '</small></span></a>',
+            )
+            .join('') +
+          (matching.length ? '<p class="results-label">' + t('exampleResults') + '</p>' : '')
+        : '') +
+        matching
+          .map(
+            (r) =>
+              '<a tabindex="-1" href="' +
+              href(r.id) +
+              '"><img loading="lazy" src="' +
+              thumb(r) +
+              '" alt=""><span>' +
+              title(r.item) +
+              '<small>' +
+              title(r.section) +
+              ' / ' +
+              title(r.group) +
+              '</small></span></a>',
+          )
+          .join('') || (docsFound.length ? '' : '<p class="rail-empty">' + t('empty') + '</p>');
     $('#results').scrollTop = 0;
     moveSearch(0, true);
   }
@@ -663,6 +877,11 @@
     search.showModal();
     searchResults();
     $('#query').focus();
+    asset('docs')
+      .then(() => {
+        if (search.open && $('#query').value) searchResults();
+      })
+      .catch(() => {});
   }
   $('#find').onclick = openSearch;
   $('#query').oninput = searchResults;
@@ -925,9 +1144,21 @@
     document.title = name + ' · ' + t('examples') + ' · GL6';
     detailRail(row);
     main.innerHTML =
-      '<section class="preview"><div class="preview-title"><h1>' +
+      '<section class="preview"><div class="preview-title"><div class="heading"><nav class="crumbs" aria-label="breadcrumb"><a href="' +
+      href('') +
+      '">' +
+      t('examples') +
+      '</a>' +
+      icon('next', 12) +
+      '<span>' +
+      title(row.section) +
+      '</span>' +
+      icon('next', 12) +
+      '<span>' +
+      title(row.group) +
+      '</span></nav><h1>' +
       title(row.item) +
-      '</h1><div>' +
+      '</h1></div><div>' +
       '<button class="text-action" id="markdown">' +
       t('markdown') +
       '</button>' +
@@ -1177,7 +1408,7 @@
     if (ticket === serial) localLinks(document);
   }
   document.addEventListener('click', (e) => {
-    if (!e.target.closest('.versions summary')) $('.versions').open = false;
+    if (!e.target.closest('.menu summary')) $('.menu').open = false;
     const a = e.target.closest('a[href]');
     if (
       !a ||
@@ -1211,7 +1442,7 @@
     if (e.isComposing) return;
     if (e.key === 'Escape') {
       toggleRail(false);
-      $('.versions').open = false;
+      $('.menu').open = false;
     }
     if (search.open || info.open || e.defaultPrevented) return;
     const typing = e.target.closest('input,textarea,[contenteditable]');
@@ -1234,9 +1465,13 @@
     if (alias) history.pushState(null, '', href(route));
     draw();
   };
-  $('#dismiss').onclick = () => {
-    storage('notice', '0');
-    $('#notice').hidden = true;
+  $('#theme').onclick = () => {
+    const on = !dark();
+    document.documentElement.classList.toggle('dark', on);
+    try {
+      localStorage.setItem('gl6:theme', on ? 'dark' : 'light');
+    } catch {}
+    $('#theme').innerHTML = icon(on ? 'sun' : 'moon', 17);
   };
   addEventListener(alias ? 'popstate' : 'hashchange', draw);
   draw();
