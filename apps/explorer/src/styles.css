@@ -667,3 +667,14 @@ table.props td {
   color: var(--muted);
   margin: 0;
 }
+.demo-box {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.demo-box .note {
+  flex-basis: 100%;
+}

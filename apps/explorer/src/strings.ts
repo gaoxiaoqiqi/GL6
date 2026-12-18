@@ -22,6 +22,14 @@ export const t = {
       'This page is served over HTTPS, so the browser only allows an encrypted connection to a remote server. Use neo4j+s:// or bolt+s://, or open the explorer over http for a local database.',
     failed: 'Could not connect: {error}',
   },
+  demo: {
+    button: 'Try it with sample data',
+    or: 'No database at hand?',
+    note: 'An invented film graph and a 450-neighbor hub, held in your browser. Everything works except the Cypher console.',
+    connected: 'Exploring the built-in sample graph. Connect to Neo4j for your own data.',
+    previewNote:
+      'This hosted preview cannot open network connections, so it only runs on the sample data. Run the explorer locally (see apps/explorer in the GL6 repo) to connect to your own Neo4j.',
+  },
   top: {
     search: 'Search nodes…',
     layout: 'Layout',

@@ -7,7 +7,9 @@ import {
   type ConnectOptions,
   type Subgraph,
   type DegreeSummary,
+  type Schema,
 } from './neo4j/source';
+import { DemoSource, DemoUnsupportedError } from './neo4j/demo';
 import { elementIdOf, formatValue, type GNode } from './neo4j/convert';
 import type { ExpandSpec } from './neo4j/cypher';
 import { store, type LabelStyle } from './store/store';
@@ -16,7 +18,7 @@ import type { Algorithm } from './analysis/algorithms';
 import type { CanvasController } from './canvas/controller';
 import { t, fmt } from './strings';
 
-export const source = new Neo4jSource();
+export let source: Neo4jSource = new Neo4jSource();
 export const MAX_CANVAS_NODES = 10000;
 
 let canvas: CanvasController | null = null;
@@ -31,6 +33,7 @@ const degreeCache = new Map<string, DegreeSummary>();
 
 function errorText(e: unknown): string {
   if (e instanceof ReadOnlyError) return t.errors.readOnly;
+  if (e instanceof DemoUnsupportedError) return e.message;
   const err = e as { code?: string; message?: string };
   if (
     err?.code === 'Neo.ClientError.Transaction.TransactionTimedOutClientConfiguration' ||
@@ -49,7 +52,7 @@ async function task<T>(message: string, fn: () => Promise<T>): Promise<T | undef
     return out;
   } catch (e) {
     if (e instanceof CancelledError) return undefined;
-    if (!(e instanceof ReadOnlyError)) console.error('[explorer]', e);
+    if (!(e instanceof ReadOnlyError) && !(e instanceof DemoUnsupportedError)) console.error('[explorer]', e);
     store.setStatus({ message: errorText(e), error: true });
     return undefined;
   }
@@ -83,19 +86,43 @@ function remember(opts: ConnectOptions) {
 
 let lastConnect: ConnectOptions | null = null;
 
+async function useSource(next: Neo4jSource) {
+  if (next === source) return;
+  await source.close();
+  next.limits = source.limits;
+  source = next;
+}
+
 export async function connect(opts: ConnectOptions) {
   store.reset();
   degreeCache.clear();
+  if (source instanceof DemoSource) await useSource(new Neo4jSource());
   const schema = await source.connect(opts);
   lastConnect = { ...opts, database: schema.database };
   remember(opts);
-  store.ensureStyles(
-    [...schema.labels].sort((a, b) => (schema.labelCounts[b] ?? 0) - (schema.labelCounts[a] ?? 0)),
-  );
+  afterConnect(schema);
   store.setStatus({
     message: fmt(t.status.connected, { version: schema.server.version, db: schema.database }),
   });
   return schema;
+}
+
+/** Explore the built-in sample graph in memory, with no database. */
+export async function connectDemo() {
+  store.reset();
+  degreeCache.clear();
+  await useSource(new DemoSource());
+  lastConnect = null;
+  const schema = await source.connect({ uri: '', user: '', password: '' });
+  afterConnect(schema);
+  store.setStatus({ message: t.demo.connected });
+  return schema;
+}
+
+function afterConnect(schema: Schema) {
+  store.ensureStyles(
+    [...schema.labels].sort((a, b) => (schema.labelCounts[b] ?? 0) - (schema.labelCounts[a] ?? 0)),
+  );
 }
 
 export async function switchDatabase(database: string) {
@@ -104,7 +131,7 @@ export async function switchDatabase(database: string) {
 }
 
 export async function disconnect() {
-  await source.close();
+  await useSource(new Neo4jSource());
   lastConnect = null;
   store.reset();
 }

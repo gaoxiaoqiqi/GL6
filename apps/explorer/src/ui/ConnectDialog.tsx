@@ -1,7 +1,10 @@
-import { useMemo, useState } from 'react';
-import { connect, recentConnections } from '../actions';
+import { useEffect, useMemo, useState } from 'react';
+import { connect, connectDemo, recentConnections } from '../actions';
 import { checkMixedContent } from '../neo4j/source';
 import { t, fmt } from '../strings';
+
+/** A hosted preview build (VITE_PREVIEW=1) cannot reach a database, so it opens on the sample graph. */
+const PREVIEW = import.meta.env.VITE_PREVIEW === '1';
 
 export function ConnectDialog() {
   const params = new URLSearchParams(location.search);
@@ -13,6 +16,23 @@ export function ConnectDialog() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const mixed = checkMixedContent(uri);
+
+  async function demo() {
+    setBusy(true);
+    setError('');
+    try {
+      await connectDemo();
+    } catch (err) {
+      setError((err as Error).message);
+      setBusy(false);
+    }
+  }
+
+  // #demo in the address opens the sample graph straight away, as in a hosted preview.
+  useEffect(() => {
+    if (PREVIEW || location.hash === '#demo' || params.has('demo')) demo();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -77,6 +97,7 @@ export function ConnectDialog() {
             onChange={(e) => setDatabase(e.target.value)}
           />
         </label>
+        {PREVIEW && <p className="warn">{t.demo.previewNote}</p>}
         {mixed && <p className="warn">{t.connect.mixedContent}</p>}
         {error && (
           <p className="error" role="alert">
@@ -87,6 +108,13 @@ export function ConnectDialog() {
           {busy ? t.connect.connecting : t.connect.submit}
         </button>
         <p className="note">{t.connect.note}</p>
+        <div className="demo-box">
+          <span>{t.demo.or}</span>
+          <button type="button" onClick={demo} disabled={busy} data-testid="demo">
+            {t.demo.button}
+          </button>
+          <p className="note">{t.demo.note}</p>
+        </div>
       </form>
     </div>
   );
