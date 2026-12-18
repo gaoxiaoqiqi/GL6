@@ -18,8 +18,7 @@
       }
       try {
         const saved = localStorage.getItem('gl6:theme');
-        if (saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches)
-          document.documentElement.classList.add('dark');
+        if (saved !== 'light') document.documentElement.classList.add('dark');
       } catch {}
     </script>
     <link rel="stylesheet" href="./style.css" />

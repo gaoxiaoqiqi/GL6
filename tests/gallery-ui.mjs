@@ -176,7 +176,7 @@ test('keyboard search, bilingual aliases, sidebar filtering and browser back', a
 });
 test('G6-style HTTP paths, history, offline local documentation and reference link', async () => {
   await page.goto(server.origin + '/zh/examples/');
-  await page.click('a[href="/zh/examples/feature/default/theme/"]');
+  await page.click('a.card[href="/zh/examples/feature/default/theme/"]');
   frame = await waitForExample(page);
   assert.equal(page.url(), server.origin + '/zh/examples/feature/default/theme/');
   assert.equal(

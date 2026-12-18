@@ -66,8 +66,8 @@
     browse: ['浏览示例', 'Browse examples'],
     copyInstall: ['复制安装命令', 'Copy install command'],
     liveCaption: [
-      '这是一张实时的 GL6 图：拖动节点、滚轮缩放',
-      'This is a live GL6 graph: drag a node, scroll to zoom',
+      '背景是一张实时渲染的 GL6 图，悬停节点查看连接',
+      'The background is a live GL6 graph. Hover a node to see its links',
     ],
     featuresTitle: ['一套 API，覆盖从展示到编辑', 'One API from display to editing'],
     f1: ['WebGL2 渲染', 'WebGL2 rendering'],
@@ -365,136 +365,212 @@
     );
     return runtime;
   }
+  // A spiral "galaxy" of communities. Positions are precomputed, so the page never waits for a layout.
+  const palette = ['#5b7cff', '#9a5cff', '#22c3a6', '#ff9d42', '#ff5c8a', '#38bdf8'];
   function heroData() {
-    let seed = 11;
+    let seed = 7;
     const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
-    const colors = ['#4f7cff', '#22c3a6', '#9a5cff', '#ff9d42', '#ff5c8a', '#38bdf8'];
-    const names = english
-      ? ['Platform', 'Orders', 'Users', 'Catalog', 'Security', 'Data']
-      : ['平台', '交易', '用户', '商品', '安全', '数据'];
+    const gauss = () => (rand() + rand() + rand() - 1.5) / 1.5;
+    const arms = palette.length,
+      perArm = innerWidth < 760 ? 140 : 360;
     const nodes = [],
       edges = [];
-    colors.forEach((color, c) => {
-      const hub = 'h' + c;
-      const angle = (c / colors.length) * Math.PI * 2;
-      nodes.push({
-        id: hub,
-        data: { hub: true, color, name: names[c] },
-        style: { x: Math.cos(angle) * 220, y: Math.sin(angle) * 160 },
-      });
-      if (c) edges.push({ id: 'e' + edges.length, source: 'h0', target: hub, data: { color, strong: true } });
-      const size = c ? 13 + Math.floor(rand() * 8) : 10;
-      for (let i = 0; i < size; i++) {
-        const id = 'n' + c + '-' + i;
+    nodes.push({ id: 'core', data: { hub: true, color: '#ffffff' }, style: { x: 0, y: 0 } });
+    for (let a = 0; a < arms; a++) {
+      const color = palette[a];
+      let previous = 'core';
+      for (let i = 0; i < perArm; i++) {
+        const t = i / perArm;
+        const radius = 40 + t * 620 + gauss() * 26;
+        const angle = (a / arms) * Math.PI * 2 + t * 3.6 + gauss() * 0.22;
+        const id = 'n' + a + '-' + i;
+        const hub = i % 60 === 30;
         nodes.push({
           id,
-          data: { color },
-          style: { x: Math.cos(angle) * 220 + rand() * 80 - 40, y: Math.sin(angle) * 160 + rand() * 80 - 40 },
+          data: { color, hub, size: hub ? 9 : 1.6 + rand() * 3.2 * (1 - t * 0.6) },
+          style: { x: Math.cos(angle) * radius, y: Math.sin(angle) * radius },
         });
-        const anchor = i > 3 && rand() < 0.25 ? 'n' + c + '-' + Math.floor(rand() * i) : hub;
-        edges.push({ id: 'e' + edges.length, source: anchor, target: id, data: { color } });
+        if (i % 4 === 0)
+          edges.push({ id: 'e' + edges.length, source: previous, target: id, data: { color } });
+        if (hub) previous = id;
+        else if (i % 4 === 0) previous = id;
+        if (rand() < 0.35) {
+          const other = 'n' + a + '-' + Math.max(0, i - 1 - Math.floor(rand() * 8));
+          if (other !== id)
+            edges.push({ id: 'e' + edges.length, source: other, target: id, data: { color } });
+        }
       }
-    });
-    for (let i = 0; i < 9; i++) {
-      const a = nodes[1 + Math.floor(rand() * (nodes.length - 1))],
-        b = nodes[1 + Math.floor(rand() * (nodes.length - 1))];
-      if (a.data.color !== b.data.color)
-        edges.push({
-          id: 'e' + edges.length,
-          source: a.id,
-          target: b.id,
-          data: { color: '#7c8db5', cross: true },
-        });
+    }
+    for (let i = 0; i < 40; i++) {
+      const a = Math.floor(rand() * arms),
+        b = (a + 1 + Math.floor(rand() * (arms - 1))) % arms;
+      edges.push({
+        id: 'e' + edges.length,
+        source: 'n' + a + '-' + Math.floor(rand() * perArm),
+        target: 'n' + b + '-' + Math.floor(rand() * perArm),
+        data: { color: '#8ea2ff', cross: true },
+      });
     }
     return { nodes, edges };
   }
-  async function heroGraph(container, ticket) {
+  async function heroGraph(container, ticket, onFrame) {
     try {
       const GL6 = await loadRuntime();
       if (ticket !== serial || !container.isConnected) return null;
+      const data = heroData();
       const graph = new GL6.Graph({
         container,
         autoResize: true,
-        autoFit: 'view',
-        padding: 28,
-        background: '#0b1020',
+        background: '#05070d',
         theme: 'dark',
-        data: heroData(),
-        layout: {
-          type: 'd3-force',
-          animation: true,
-          iterations: 260,
-          link: { distance: 40, strength: 0.8 },
-          manyBody: { strength: -55 },
-          collide: { radius: 15 },
-        },
+        data,
         node: {
           style: {
-            size: (d) => (d.data.hub ? 34 : 11),
-            fill: (d) => (d.data.hub ? d.data.color : '#0b1020'),
+            size: (d) => (d.id === 'core' ? 16 : d.data.size),
+            fill: (d) => d.data.color,
             stroke: (d) => (d.data.hub ? '#ffffff' : d.data.color),
-            lineWidth: (d) => (d.data.hub ? 2.5 : 2),
+            lineWidth: (d) => (d.data.hub ? 1.5 : 0),
             halo: (d) => !!d.data.hub,
             haloStroke: (d) => d.data.color,
-            haloLineWidth: 14,
-            haloStrokeOpacity: 0.28,
-            labelText: (d) => (d.data.hub ? d.data.name : ''),
-            labelFill: '#dbe4ff',
-            labelFontSize: 13,
-            labelFontWeight: 600,
+            haloLineWidth: 18,
+            haloStrokeOpacity: 0.35,
           },
-          state: { active: { lineWidth: 3, halo: true, haloLineWidth: 10 } },
+          state: { active: { size: 10, lineWidth: 2, stroke: '#ffffff', halo: true, haloLineWidth: 14 } },
         },
         edge: {
           style: {
             stroke: (d) => d.data.color,
-            strokeOpacity: (d) => (d.data.cross ? 0.35 : d.data.strong ? 0.75 : 0.45),
-            lineWidth: (d) => (d.data.strong ? 2 : 1.1),
-            lineDash: (d) => (d.data.cross ? [4, 4] : 0),
+            strokeOpacity: (d) => (d.data.cross ? 0.16 : 0.28),
+            lineWidth: (d) => (d.data.cross ? 0.6 : 0.8),
           },
-          state: { active: { strokeOpacity: 1, lineWidth: 2.2 } },
+          state: { active: { strokeOpacity: 1, lineWidth: 1.6 } },
         },
-        behaviors: [
-          'drag-canvas',
-          'zoom-canvas',
-          'drag-element-force',
-          { type: 'hover-activate', degree: 1 },
-        ],
+        behaviors: [{ type: 'hover-activate', degree: 1 }],
       });
       await graph.render();
+      const fit = () => {
+        const w = container.clientWidth,
+          h = container.clientHeight;
+        graph.setViewport({ center: [0, 0], zoom: Math.max(w, h) / 1180 });
+      };
+      fit();
       container.classList.add('ready');
-      return graph;
+      // Turn the galaxy slowly; stop while it is off screen, hidden, or motion is reduced.
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let frame = 0,
+        visible = true,
+        last = performance.now(),
+        frames = 0;
+      const observer = new IntersectionObserver(([entry]) => (visible = entry.isIntersecting), {
+        root: main,
+      });
+      observer.observe(container);
+      const tick = (now) => {
+        frame = requestAnimationFrame(tick);
+        if (!visible || document.hidden) return;
+        if (!still) graph.rotateBy(0.0009);
+        frames++;
+        if (now - last > 1000) {
+          onFrame?.(Math.round((frames * 1000) / (now - last)), data);
+          frames = 0;
+          last = now;
+        }
+      };
+      frame = requestAnimationFrame(tick);
+      onFrame?.(null, data);
+      addEventListener('resize', fit);
+      return {
+        destroy() {
+          cancelAnimationFrame(frame);
+          observer.disconnect();
+          removeEventListener('resize', fit);
+          graph.destroy();
+        },
+      };
     } catch (error) {
       console.warn('GL6 home graph', error);
       container.classList.add('failed');
       return null;
     }
   }
+  const sample = [
+    ["import { Graph } from 'gl6'", ''],
+    ['', ''],
+    ['const graph = new Graph({', ''],
+    ["  container: 'graph',", ''],
+    ['  data: { nodes, edges },', ''],
+    ["  layout: { type: 'd3-force' },", ''],
+    ["  behaviors: ['drag-canvas', 'zoom-canvas'],", ''],
+    ["  plugins: ['minimap', 'tooltip'],", ''],
+    ['})', ''],
+    ['', ''],
+    ['await graph.render()', ''],
+  ];
+  // Minimal highlighting for the fixed sample; no user text passes through here.
+  const highlightLine = (line) =>
+    safe(line)
+      .replace(/(&#39;|')([^']*)\1/g, '<i class="s">\'$2\'</i>')
+      .replace(/\b(import|from|const|new|await)\b/g, '<i class="k">$1</i>')
+      .replace(/\b(Graph|render)\b/g, '<i class="f">$1</i>');
   function home() {
     const install = 'npm install ./gl6-' + catalog.package + '.tgz';
-    const feature = (key, iconName, url) =>
-      '<a class="feature" href="' +
+    const strip = (offset) => {
+      const picks = [];
+      for (let i = 0; i < 20; i++) picks.push(rows[(offset + i * 9) % rows.length]);
+      const items = picks
+        .map(
+          (r) =>
+            '<a class="mq" href="' +
+            href(r.id) +
+            '" tabindex="-1"><img loading="lazy" src="' +
+            thumb(r) +
+            '" alt=""><span>' +
+            title(r.item) +
+            '</span></a>',
+        )
+        .join('');
+      return '<div class="marquee-track">' + items + items + '</div>';
+    };
+    const cell = (cls, key, iconName, url, extra = '') =>
+      '<a class="cell ' +
+      cls +
+      ' reveal" href="' +
       url +
-      '"><span class="feature-icon">' +
+      '"><span class="cell-icon">' +
       icon(iconName, 20) +
       '</span><strong>' +
       t(key) +
-      '</strong><span>' +
+      '</strong><span class="cell-text">' +
       t(key + 't') +
-      '</span></a>';
-    const demo = (url, key, image) =>
-      '<a class="demo" href="' +
-      url +
-      '"><span class="demo-shot"><img loading="lazy" src="' +
-      image +
-      '" alt=""></span><strong>' +
-      t(key) +
-      icon('arrow', 15) +
-      '</strong><span>' +
-      t(key + 'Short') +
-      '</span></a>';
+      '</span>' +
+      extra +
+      '</a>';
+    const layoutsArt =
+      '<span class="orbit" aria-hidden="true">' +
+      [
+        [0, 26, '#5b7cff'],
+        [14, 18, '#22c3a6'],
+        [28, 12, '#ff7aa8'],
+      ]
+        .map(([r, sp, c]) => '<i style="--r:' + r + ';--s:' + sp + ';--c:' + c + '"></i>')
+        .join('') +
+      '<b></b></span><span class="cell-art layouts" aria-hidden="true">' +
+      ['force', 'dagre', 'circular', 'radial', 'grid', 'tree', 'mds', 'combo']
+        .map((n) => '<i>' + n + '</i>')
+        .join('') +
+      '</span>';
+    const code =
+      '<span class="cell-art code" aria-hidden="true"><span class="code-bar"><i></i><i></i><i></i>main.ts</span><pre>' +
+      sample.map(([line]) => highlightLine(line)).join('\n') +
+      '</pre></span>';
+    const meter =
+      '<span class="cell-art meter" aria-hidden="true">' +
+      [18, 34, 26, 52, 41, 68, 57, 80, 72, 96]
+        .map((h, i) => '<i style="--h:' + h + '%;--i:' + i + '"></i>')
+        .join('') +
+      '</span>';
     return (
-      '<div class="landing"><div class="hero"><div class="hero-glow" aria-hidden="true"></div><div class="hero-copy"><a class="badge" href="' +
+      '<div class="landing"><div class="stage-hero"><div id="hero-graph"></div><div class="hero-shade" aria-hidden="true"></div><div class="hero-copy"><a class="badge" href="' +
       href('docs/README') +
       '"><span>v' +
       safe(catalog.package) +
@@ -521,9 +597,12 @@
       safe(install) +
       '</code>' +
       icon('copy', 15) +
-      '</button></div><figure class="hero-visual"><div class="window-bar"><i></i><i></i><i></i><span>graph.render()</span></div><div id="hero-graph"></div><figcaption>' +
+      '</button></div><div class="hero-meta"><span class="live"><b></b>LIVE</span><span id="hero-stats">WebGL2</span><span class="hint">' +
       t('liveCaption') +
-      '</figcaption></figure></div><dl class="stats"><div><dt>' +
+      '</span></div></div><div class="marquee" aria-hidden="true">' +
+      strip(0) +
+      strip(4) +
+      '</div><dl class="stats reveal"><div><dt>' +
       rows.length +
       '</dt><dd>' +
       t('statExamples') +
@@ -533,26 +612,73 @@
       t('statNodes') +
       '</dd></div><div><dt>0</dt><dd>' +
       t('statDeps') +
-      '</dd></div></dl><div class="block"><h2 class="block-title">' +
+      '</dd></div></dl><div class="block"><p class="kicker reveal">Features</p><h2 class="block-title reveal">' +
       t('featuresTitle') +
-      '</h2><div class="features">' +
-      feature('f1', 'gpu', href('docs/architecture')) +
-      feature('f2', 'api', href('docs/migration')) +
-      feature('f3', 'layout', href('docs/extensions')) +
-      feature('f4', 'edit', href('scene-case/tree-graph/mindmap')) +
-      feature('f5', 'chart', href('algorithm/case/louvain')) +
-      feature('f6', 'puzzle', href('plugin/toolbar/custom')) +
-      '</div></div><div class="block"><h2 class="block-title">' +
+      '</h2><div class="bento">' +
+      cell('wide', 'f1', 'gpu', href('docs/architecture'), meter) +
+      cell('', 'f2', 'api', href('docs/migration')) +
+      cell('tall', 'f3', 'layout', href('docs/extensions'), layoutsArt) +
+      cell('wide code-cell', 'f4', 'edit', href('scene-case/tree-graph/mindmap'), code) +
+      cell('', 'f5', 'chart', href('algorithm/case/louvain')) +
+      cell('', 'f6', 'puzzle', href('plugin/toolbar/custom')) +
+      '</div></div><div class="block"><p class="kicker reveal">Demos</p><h2 class="block-title reveal">' +
       t('demosTitle') +
-      '</h2><p class="block-lead">' +
+      '</h2><p class="block-lead reveal">' +
       t('demosLead') +
       '</p><div class="demos">' +
-      demo('../index.html', 'lab', '../../docs/workbench.png') +
-      demo('../playground.html', 'playground', '../../docs/playground.png') +
-      demo('../analysis.html', 'analysis', '../../docs/analysis.png') +
-      demo('../stress.html', 'stress', './thumbs/performance-massive-data-60000.jpg') +
+      [
+        ['../index.html', 'lab', '../../docs/workbench.png'],
+        ['../playground.html', 'playground', '../../docs/playground.png'],
+        ['../analysis.html', 'analysis', '../../docs/analysis.png'],
+        ['../stress.html', 'stress', './thumbs/performance-massive-data-60000.jpg'],
+      ]
+        .map(
+          ([url, key, image]) =>
+            '<a class="demo reveal" href="' +
+            url +
+            '"><span class="demo-shot"><img loading="lazy" src="' +
+            image +
+            '" alt=""></span><strong>' +
+            t(key) +
+            icon('arrow', 15) +
+            '</strong><span>' +
+            t(key + 'Short') +
+            '</span></a>',
+        )
+        .join('') +
       '</div></div></div>'
     );
+  }
+  // Pointer-following glow on cards and bento cells.
+  function spotlight(scope) {
+    const move = (e) => {
+      const el = e.target.closest('.cell,.card,.demo');
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--x', e.clientX - r.left + 'px');
+      el.style.setProperty('--y', e.clientY - r.top + 'px');
+    };
+    scope.addEventListener('pointermove', move, { passive: true });
+    return () => scope.removeEventListener('pointermove', move);
+  }
+  function reveal(scope) {
+    const els = $$('.reveal', scope);
+    if (!('IntersectionObserver' in window)) {
+      for (const el of els) el.classList.add('in');
+      return () => {};
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries)
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in');
+            observer.unobserve(entry.target);
+          }
+      },
+      { root: main, rootMargin: '0px 0px -8% 0px' },
+    );
+    for (const el of els) observer.observe(el);
+    return () => observer.disconnect();
   }
   function list() {
     const railHtml = [],
@@ -712,16 +838,30 @@
     const ticket = serial;
     let graph = null,
       gone = false;
+    const stats = $('#hero-stats');
+    const report = (fps, data) => {
+      if (!stats.isConnected) return;
+      stats.textContent =
+        data.nodes.length.toLocaleString() +
+        (english ? ' nodes · ' : ' 个节点 · ') +
+        data.edges.length.toLocaleString() +
+        (english ? ' edges · WebGL2' : ' 条边 · WebGL2') +
+        (fps ? ' · ' + fps + ' fps' : '');
+    };
     const start = () =>
-      heroGraph($('#hero-graph'), ticket).then((g) => {
+      heroGraph($('#hero-graph'), ticket, report).then((g) => {
         if (gone) g?.destroy();
         else graph = g;
       });
     const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 60));
     idle(start);
+    const unspot = spotlight(main);
+    const unreveal = reveal(main);
     cleanup = () => {
       gone = true;
       graph?.destroy();
+      unspot();
+      unreveal();
       listPosition = main.scrollTop;
       main.removeEventListener('scroll', track);
     };
