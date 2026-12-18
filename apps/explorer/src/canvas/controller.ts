@@ -40,6 +40,7 @@ export class CanvasController {
   private destroyed = false;
   private scoreRange: [number, number] = [0, 1];
   private looseAdded = 0;
+  private allPreset = false;
   private filtering = false;
   private applied = new Map<string, string>();
   /** A batch of this many unanchored nodes triggers a full layout. */
@@ -53,6 +54,7 @@ export class CanvasController {
     container: HTMLElement,
     private store: ExplorerStore,
     private handlers: CanvasHandlers,
+    minimapContainer?: HTMLElement,
   ) {
     const s = store;
     const nodeOf = (d: NodeDatum) => s.nodes.get(d.id);
@@ -152,7 +154,15 @@ export class CanvasController {
         { type: 'hover-activate', degree: 1, inactiveState: 'inactive' },
         'auto-adapt-label',
       ],
-      plugins: [{ type: 'minimap', key: 'minimap', size: [168, 108], position: 'right-bottom' }],
+      plugins: [
+        {
+          type: 'minimap',
+          key: 'minimap',
+          size: [168, 108],
+          position: 'right-bottom',
+          ...(minimapContainer ? { container: minimapContainer } : {}),
+        },
+      ],
     });
     this.bindEvents();
     this.unsubscribe = store.subscribe(() => this.schedule());
@@ -288,23 +298,70 @@ export class CanvasController {
     await this.syncStates();
     this.lastSyncMs = performance.now() - started;
 
-    if (this.autoLayout && addNodes.length > 1 && (wasEmpty || this.looseAdded >= this.autoLayoutThreshold)) {
+    if (addNodes.length && this.allPreset) {
+      // A saved view brings its own positions: no layout, just fit.
+      await g.fitView({ padding: this.padding() });
+    } else if (
+      this.autoLayout &&
+      addNodes.length > 1 &&
+      (wasEmpty || this.looseAdded >= this.autoLayoutThreshold)
+    ) {
       // A large batch with no anchor, such as a Cypher result, gets a full layout.
       await this.layoutNow('force');
-      await g.fitView({ padding: 40 }, { duration: 250 });
+      await g.fitView({ padding: this.padding() }, { duration: 250 });
     } else if (addNodes.length && wasEmpty) {
-      await g.fitCenter({ duration: 200 });
+      await this.centerOn(addNodes, 200);
     } else if (addNodes.length) {
       // Keep new neighbors in sight without zooming in on a small picture.
-      await g.fitView({ padding: 40, when: 'overflow' }, { duration: 250 });
+      await g.fitView({ padding: this.padding(), when: 'overflow' }, { duration: 250 });
     }
 
     const f = s.focusRequest;
     if (f && f.seq !== this.focusSeq) {
       this.focusSeq = f.seq;
       const ids = f.ids.filter((id) => this.nodesOn.has(id) || this.relsOn.has(id));
-      if (ids.length) await g.focusElement(ids, { duration: 300 });
+      if (ids.length) await this.centerOn(ids, 300);
     }
+  }
+
+  /** Screen space covered by floating panels: top, right, bottom, left, in CSS pixels. */
+  insets: [number, number, number, number] = [0, 0, 0, 0];
+
+  setInsets(insets: [number, number, number, number]) {
+    this.insets = insets;
+  }
+
+  private padding(): [number, number, number, number] {
+    const [t, r, b, l] = this.insets;
+    return [t + 24, r + 24, b + 24, l + 24];
+  }
+
+  /** Center these elements in the part of the canvas no panel covers, keeping the zoom. */
+  private async centerOn(ids: string[], duration: number) {
+    let minX = Infinity,
+      minY = Infinity,
+      maxX = -Infinity,
+      maxY = -Infinity;
+    for (const id of ids) {
+      let p: Pos | null = null;
+      if (this.nodesOn.has(id)) p = this.positionOf(id);
+      else if (this.relsOn.has(id)) {
+        const r = this.store.rels.get(id);
+        const a = r && this.positionOf(r.source),
+          b = r && this.positionOf(r.target);
+        if (a && b) p = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      }
+      if (!p) continue;
+      minX = Math.min(minX, p[0]);
+      maxX = Math.max(maxX, p[0]);
+      minY = Math.min(minY, p[1]);
+      maxY = Math.max(maxY, p[1]);
+    }
+    if (!Number.isFinite(minX)) return;
+    const [t, r, b, l] = this.insets;
+    const zoom = this.graph.getZoom();
+    const center: Pos = [(minX + maxX) / 2 - (l - r) / 2 / zoom, (minY + maxY) / 2 - (t - b) / 2 / zoom];
+    await this.graph.setViewport({ center }, { duration });
   }
 
   /** Seed positions: around the anchor for expands, otherwise near the view center. */
@@ -313,10 +370,16 @@ export class CanvasController {
     const out = new Map<string, Pos>();
     const byAnchor = new Map<string, string[]>();
     const loose: string[] = [];
+    let preset = 0;
     for (const id of ids) {
       const a = s.placement.get(id);
       s.placement.delete(id);
-      if (a && this.nodesOn.has(a)) {
+      const given = s.presetPositions.get(id);
+      s.presetPositions.delete(id);
+      if (given) {
+        out.set(id, given);
+        preset++;
+      } else if (a && this.nodesOn.has(a)) {
         if (!byAnchor.has(a)) byAnchor.set(a, []);
         byAnchor.get(a)!.push(id);
       } else loose.push(id);
@@ -350,11 +413,15 @@ export class CanvasController {
       }
     }
     this.looseAdded = loose.length;
+    this.allPreset = preset === ids.length;
     if (loose.length) {
       let center: Pos = [0, 0];
       try {
         const c = this.graph.getViewportCenter() as unknown as number[];
-        center = [c[0], c[1]];
+        const [t, r, b, l] = this.insets;
+        const zoom = this.graph.getZoom();
+        // The middle of the uncovered area, not of the whole canvas.
+        center = [c[0] + (l - r) / 2 / zoom, c[1] + (t - b) / 2 / zoom];
       } catch {
         /* not rendered yet */
       }
@@ -414,7 +481,7 @@ export class CanvasController {
   async runLayout(name: LayoutName, fit = true) {
     return this.enqueue(async () => {
       await this.layoutNow(name);
-      if (fit) await this.graph.fitView({ padding: 40 }, { duration: 300 });
+      if (fit) await this.graph.fitView({ padding: this.padding() }, { duration: 300 });
     });
   }
 
@@ -464,7 +531,7 @@ export class CanvasController {
   }
 
   async fit() {
-    return this.enqueue(() => this.graph.fitView({ padding: 40 }, { duration: 250 }));
+    return this.enqueue(() => this.graph.fitView({ padding: this.padding() }, { duration: 250 }));
   }
 
   async zoom(by: number) {
@@ -484,19 +551,6 @@ export class CanvasController {
       if (p) out[id] = [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10];
     }
     return out;
-  }
-
-  /** Move nodes to saved positions after a view reload. */
-  async applyPositions(pos: Record<string, Pos>) {
-    return this.enqueue(async () => {
-      const updates = Object.entries(pos)
-        .filter(([id]) => this.nodesOn.has(id))
-        .map(([id, p]) => ({ id, style: { x: p[0], y: p[1] } }));
-      if (!updates.length) return;
-      this.graph.updateNodeData(updates);
-      await this.graph.draw();
-      await this.graph.fitView({ padding: 40 });
-    });
   }
 
   /** Wait until every queued canvas operation has finished. Used by tests. */

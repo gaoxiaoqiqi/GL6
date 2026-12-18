@@ -81,30 +81,51 @@ function CypherConsole({ onRan }: { onRan: () => void }) {
   );
 }
 
+/** Floating results drawer. Collapsed, it is a slim bar with the tabs and the status line. */
 export function Drawer({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+  const store = useStore();
   const [tab, setTab] = useState<'results' | 'cypher'>('results');
+  const show = (next: 'results' | 'cypher') => {
+    setTab(next);
+    if (!open) onToggle();
+  };
   return (
-    <section className={'drawer' + (open ? ' open' : '')}>
+    <section className={'drawer floating' + (open ? ' open' : '')} data-testid="drawer">
       <div className="tabs">
         <button
-          className={tab === 'results' ? 'active' : ''}
-          onClick={() => (setTab('results'), !open && onToggle())}
+          className={open && tab === 'results' ? 'active' : ''}
+          onClick={() => show('results')}
+          data-testid="results-tab"
         >
           {t.table.results}
         </button>
         <button
-          className={tab === 'cypher' ? 'active' : ''}
-          onClick={() => (setTab('cypher'), !open && onToggle())}
+          className={open && tab === 'cypher' ? 'active' : ''}
+          onClick={() => show('cypher')}
           data-testid="cypher-tab"
         >
           {t.table.cypher}
         </button>
-        <span className="spacer" />
-        <button className="small" onClick={onToggle} aria-label="Toggle drawer">
+        <div className={'status' + (store.status.error ? ' error' : '')} role="status" data-testid="status">
+          {store.status.busy && <span className="spinner" />}
+          {store.status.message}
+        </div>
+        <button
+          className="icon"
+          onClick={onToggle}
+          aria-label={open ? t.panels.collapse : t.panels.expand}
+          title={open ? t.panels.collapse : t.panels.expand}
+          data-testid="drawer-toggle"
+        >
           {open ? '▾' : '▴'}
         </button>
       </div>
-      {open && (tab === 'results' ? <ResultsTable /> : <CypherConsole onRan={() => setTab('results')} />)}
+      <div className="drawer-body" hidden={!open || tab !== 'results'}>
+        <ResultsTable />
+      </div>
+      <div className="drawer-body" hidden={!open || tab !== 'cypher'}>
+        <CypherConsole onRan={() => setTab('results')} />
+      </div>
     </section>
   );
 }

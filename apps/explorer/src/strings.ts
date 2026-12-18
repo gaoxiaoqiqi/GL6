@@ -51,6 +51,12 @@ export const t = {
     saveView: 'Save view…',
     loadView: 'Open view…',
   },
+  panels: {
+    collapse: 'Collapse',
+    expand: 'Expand',
+    inspector: 'Inspector',
+    shortcuts: 'Shortcuts: [ left panel, ] right panel, \\ results',
+  },
   rail: {
     schema: 'Schema',
     find: 'Find',

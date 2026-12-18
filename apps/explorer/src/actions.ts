@@ -481,11 +481,10 @@ export async function loadView(view: SavedView) {
     for (const [label, style] of Object.entries(view.styles ?? {})) store.styles[label] = style;
     view.hiddenLabels?.forEach((l) => store.hiddenLabels.add(l));
     view.hiddenTypes?.forEach((l) => store.hiddenTypes.add(l));
+    for (const [e, p] of Object.entries(view.positions ?? {})) store.presetPositions.set('n:' + e, p);
     store.add(capCheck(sub), { label: 'view' });
     store.togglePin((view.pinned ?? []).map((e) => 'n:' + e).filter((id) => store.nodes.has(id)));
-    const positions = Object.fromEntries(Object.entries(view.positions ?? {}).map(([e, p]) => ['n:' + e, p]));
     await canvas?.idle();
-    await canvas?.applyPositions(positions);
     const missing = view.nodes.length - sub.nodes.length;
     store.setStatus({
       message:

@@ -85,6 +85,8 @@ export class ExplorerStore {
   expansions = new Map<string, ReadonlySet<string>>();
   /** New nodes waiting for a position near this anchor. Consumed by the canvas. */
   placement = new Map<string, string>();
+  /** Exact positions for nodes about to be added, such as from a saved view. Consumed by the canvas. */
+  presetPositions = new Map<string, [number, number]>();
   pinned = new Set<string>();
   selection: string[] = [];
   /** Total degree in the database, for the hidden-neighbor badge. */
@@ -402,6 +404,7 @@ export class ExplorerStore {
     this.rels.clear();
     this.expansions.clear();
     this.placement.clear();
+    this.presetPositions.clear();
     this.pinned.clear();
     this.degrees.clear();
     this.selection = [];

@@ -52,6 +52,8 @@ NEO4J_URI=bolt://localhost:7687 NEO4J_USER=neo4j NEO4J_PASSWORD=explorer-demo np
 
 Every query is parameterized and runs in a read transaction with a 5 s timeout and a row limit. Labels and relationship types, which Cypher cannot take as parameters, are checked against the discovered schema and backtick-escaped. Limits are adjustable under ⚙.
 
+The canvas fills the whole window. The left rail (Schema, Find, Analyze), the inspector on the right and the results drawer at the bottom float over it, and each one collapses with its own button or with `[`, `]` and `\`. Fitting and centering use the part of the canvas no open panel covers.
+
 Without WebGL2 the app falls back to a table of the working subgraph.
 
 ## Code

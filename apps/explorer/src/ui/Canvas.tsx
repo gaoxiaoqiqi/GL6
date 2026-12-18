@@ -35,15 +35,21 @@ function TableOnly() {
 export function Canvas() {
   const store = useStore();
   const ref = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<HTMLDivElement>(null);
   const [menu, setMenu] = useState<MenuState | null>(null);
   const [gl] = useState(webgl2Available);
 
   useEffect(() => {
     if (!gl || !ref.current) return;
-    const c = new CanvasController(ref.current, store, {
-      onExpand: (id) => expand(id),
-      onContextMenu: (id, type, x, y) => setMenu({ id, type, x, y }),
-    });
+    const c = new CanvasController(
+      ref.current,
+      store,
+      {
+        onExpand: (id) => expand(id),
+        onContextMenu: (id, type, x, y) => setMenu({ id, type, x, y }),
+      },
+      mapRef.current ?? undefined,
+    );
     attachCanvas(c);
     (window as unknown as { __explorer: unknown }).__explorer = { canvas: c, store };
     return () => {
@@ -57,6 +63,7 @@ export function Canvas() {
   return (
     <div className="canvas-wrap">
       <div className="canvas" ref={ref} data-testid="canvas" />
+      <div className="minimap-slot" ref={mapRef} hidden={empty} />
       {empty && source.schema && (
         <div className="empty-state">
           <div className="empty-text">

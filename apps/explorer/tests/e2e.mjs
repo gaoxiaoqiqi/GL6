@@ -245,6 +245,39 @@ try {
     assert.equal(await page.evaluate((id) => window.__explorer.store.hiddenNeighbors(id), hub), 250);
   });
 
+  await step('side and bottom panels float over the canvas and collapse', async () => {
+    const canvasBox = await page.locator('[data-testid=canvas]').boundingBox();
+    assert.deepEqual([canvasBox.width, canvasBox.height], [1440, 900], 'canvas fills the window');
+    await page.click('[data-testid=results-tab]');
+    assert.ok(await page.isVisible('.results'), 'drawer open');
+    const open = await page.evaluate(() => window.__explorer.canvas.insets);
+    assert.ok(
+      open[1] > 300 && open[3] > 250 && open[2] > 200,
+      'panels reported as covering the canvas: ' + open,
+    );
+    await page.click('[data-testid=left-toggle]');
+    await page.click('[data-testid=right-toggle]');
+    await page.click('[data-testid=drawer-toggle]');
+    assert.equal(await page.isVisible('[data-testid=left-panel]'), false);
+    assert.equal(await page.isVisible('[data-testid=right-panel]'), false);
+    assert.equal(await page.isVisible('.results'), false);
+    const closed = await page.evaluate(() => window.__explorer.canvas.insets);
+    assert.ok(
+      closed[1] === 0 && closed[3] < 120 && closed[2] < 60,
+      'collapsed panels free the canvas: ' + closed,
+    );
+    // The collapsed rail opens straight onto a tab; keyboard shortcuts toggle too.
+    await page.click('[data-testid=tab-analyze]');
+    assert.ok(await page.isVisible('[data-testid=algo-pagerank]'));
+    await page.click('[data-testid=right-toggle]');
+    assert.ok(await page.isVisible('[data-testid=right-panel]'));
+    await page.locator('[data-testid=canvas]').click({ position: { x: 700, y: 450 } });
+    await page.keyboard.press('[');
+    assert.equal(await page.isVisible('[data-testid=left-panel]'), false);
+    await page.keyboard.press('[');
+    assert.ok(await page.isVisible('[data-testid=left-panel]'));
+  });
+
   await step('a saved view reloads the same picture', async () => {
     const [download] = await Promise.all([
       page.waitForEvent('download'),
