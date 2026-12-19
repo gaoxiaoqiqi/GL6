@@ -1535,6 +1535,71 @@ test('pointer events and menus skip an element removed since the last draw', asy
   }));
   assert.deepEqual(after, { seen: [], tooltip: 'none', nodes: ['c'] });
 });
+test('ellipse strokes and halos keep their width at every angle, diamond tips are not cut off', async (page) => {
+  await graph(page, {
+    background: '#ffffff',
+    data: {
+      nodes: [
+        {
+          id: 'stroke',
+          type: 'ellipse',
+          style: { x: 200, y: 100, size: [240, 40], fill: '#0000ff', stroke: '#ff0000', lineWidth: 8 },
+        },
+        {
+          id: 'halo',
+          type: 'ellipse',
+          style: {
+            x: 200,
+            y: 250,
+            size: [240, 40],
+            fill: '#0000ff',
+            lineWidth: 0,
+            halo: true,
+            haloStroke: '#ff0000',
+            haloStrokeOpacity: 1,
+            haloLineWidth: 6,
+          },
+        },
+        {
+          id: 'tips',
+          type: 'diamond',
+          style: { x: 550, y: 250, size: [200, 40], fill: '#0000ff', stroke: '#ff0000', lineWidth: 8 },
+        },
+      ],
+    },
+  });
+  const runs = await page.evaluate(async () => {
+    const image = new Image();
+    image.src = await g.toDataURL({ pixelRatio: 1 });
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = image.width;
+    canvas.height = image.height;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(image, 0, 0);
+    // Count stroke-colored pixels on a ray that leaves a shape through its outline.
+    const red = (x, y, dx, dy, n) => {
+      let count = 0;
+      for (let i = 0; i < n; i++) {
+        const [r, green, b] = ctx.getImageData(x + dx * i, y + dy * i, 1, 1).data;
+        if (r > 200 && green < 80 && b < 80) count++;
+      }
+      return count;
+    };
+    return {
+      strokeTip: red(260, 100, 1, 0, 100),
+      strokeTop: red(200, 100, 0, -1, 60),
+      haloTip: red(260, 250, 1, 0, 100),
+      haloTop: red(200, 250, 0, -1, 60),
+      // A mitered 8 px stroke on a 200 by 40 diamond crosses the long axis for about 41 px.
+      diamondTip: red(610, 250, 1, 0, 100),
+    };
+  });
+  for (const key of ['strokeTip', 'strokeTop'])
+    assert.ok(Math.abs(runs[key] - 8) <= 1, key + ' ' + runs[key]);
+  for (const key of ['haloTip', 'haloTop']) assert.ok(Math.abs(runs[key] - 6) <= 1, key + ' ' + runs[key]);
+  assert.ok(runs.diamondTip >= 37, 'diamondTip ' + runs.diamondTip);
+});
 // More scenarios are registered here.
 let failed = 0;
 try {
