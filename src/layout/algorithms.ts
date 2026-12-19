@@ -21,12 +21,12 @@ import {
   type HierarchyData,
   type HierarchyNode,
 } from '@antv/hierarchy';
-import type { ID, LayoutConfig, LayoutResult, Point } from '../types.js';
+import type { ID, LayoutResult, Point } from '../types.js';
 import type { LayoutJob, LayoutNode } from './job.js';
 import { separate, fishbone } from './placement.js';
 import { radialTree } from './radial-tree.js';
 import { layoutCombos } from './compound.js';
-import { fail, finite } from '../core/util.js';
+import { fail, finite, padding } from '../core/util.js';
 
 const algorithms: Record<string, new (options: any) => any> = {
   'antv-dagre': AntVDagreLayout,
@@ -85,8 +85,8 @@ function treeLayout(job: LayoutJob): LayoutResult {
     getId: (n: HierarchyData) => n.id,
     getWidth: (n: HierarchyData) => n.width,
     getHeight: (n: HierarchyData) => n.height,
-    getHGap: (n: HierarchyData) => n.hgap ?? finite(config.hGap, 24),
-    getVGap: (n: HierarchyData) => n.vgap ?? finite(config.vGap, 16),
+    getHGap: (n: HierarchyData) => n.hgap ?? finite(config.hGap, 18),
+    getVGap: (n: HierarchyData) => n.vgap ?? finite(config.vGap, 18),
     getChildren: (n: HierarchyData) => n.children,
   };
   const positions: LayoutResult['nodes'] = [];
@@ -143,15 +143,52 @@ function shift(result: LayoutResult, center: Point) {
     }
   return result;
 }
-function gridSnake(nodes: LayoutNode[], config: LayoutConfig) {
-  const cols = Math.max(1, Math.floor(config.cols ?? Math.ceil(Math.sqrt(nodes.length))));
-  const gap = nodes.reduce((a, n) => Math.max(a, n.spacing), 0);
-  const width = nodes.reduce((acc, n) => Math.max(acc, n.width), 0) + gap;
-  const height = nodes.reduce((acc, n) => Math.max(acc, n.height), 0) + gap;
+/** Chains follow their edges from source to sink, as in G6; any other graph keeps data order. */
+function chainOrder(nodes: LayoutNode[], edges: LayoutJob['edges']) {
+  const next = new Map<ID, ID>(),
+    incoming = new Map<ID, number>();
+  for (const e of edges) {
+    if (next.has(e.source)) return nodes;
+    next.set(e.source, e.target);
+    incoming.set(e.target, (incoming.get(e.target) ?? 0) + 1);
+  }
+  const starts = nodes.filter((n) => !incoming.has(n.id));
+  if (starts.length !== 1 || [...incoming.values()].some((v) => v > 1)) return nodes;
+  const byId = new Map(nodes.map((n) => [n.id, n]));
+  const order: LayoutNode[] = [];
+  for (let id: ID | undefined = starts[0].id; id != null && byId.has(id); id = next.get(id)) {
+    order.push(byId.get(id)!);
+    byId.delete(id);
+  }
+  return order.length === nodes.length ? order : nodes;
+}
+function gridSnake(job: LayoutJob) {
+  const { nodes, edges, config } = job;
+  const cols = Math.max(1, Math.floor(config.cols ?? 5));
+  const rows = Math.ceil(nodes.length / cols);
+  const [top, right, bottom, left] = padding(config.padding);
+  // GL6 treats an explicit nodeSpacing as the gutter. Otherwise follow G6:
+  // colGap and rowGap, or spread the cells over width and height.
+  const gap = job.spacingSet ? nodes.reduce((a, n) => Math.max(a, n.spacing), 0) : undefined;
+  const w = nodes.reduce((acc, n) => Math.max(acc, n.width), 0);
+  const h = nodes.reduce((acc, n) => Math.max(acc, n.height), 0);
+  const spread = (value: unknown, room: number, count: number, size: number) => {
+    const sep = value ? Number(value) : (gap ?? (room - count * size) / (count - 1));
+    return Number.isFinite(sep) && sep > 0 ? sep : 0;
+  };
+  const colGap = spread(config.colGap, finite(config.width) - left - right, cols, w);
+  const rowGap = spread(config.rowGap, finite(config.height) - top - bottom, rows, h);
+  const clockwise = config.clockwise !== false;
   return {
-    nodes: nodes.map((n, i) => {
-      const j = Math.floor(i / cols);
-      return { id: n.id, x: (j % 2 ? cols - 1 - (i % cols) : i % cols) * width, y: j * height };
+    nodes: chainOrder(nodes, edges).map((n, i) => {
+      const row = Math.floor(i / cols),
+        col = i % cols;
+      const flip = row % 2 === (clockwise ? 1 : 0);
+      return {
+        id: n.id,
+        x: left + (flip ? cols - 1 - col : col) * (w + colGap) + w / 2,
+        y: top + row * (h + rowGap) + h / 2,
+      };
     }),
   };
 }
@@ -170,7 +207,12 @@ export async function compute(
 ): Promise<LayoutResult> {
   if (job.config.type === 'combo-combined') return layoutCombos(job, run);
   const result = await run(job, onTick);
-  if (job.config.preventOverlap && !result.edges?.some((e) => e.controlPoints.length)) separate(job, result);
+  // These solvers honour preventOverlap themselves, so a second pass would move nodes away from G6's result.
+  const native = ['concentric', 'radial', 'grid', 'force', 'd3-force', 'force-atlas2'].includes(
+    job.config.type,
+  );
+  if (job.config.preventOverlap && !native && !result.edges?.some((e) => e.controlPoints.length))
+    separate(job, result);
   return result;
 }
 async function run(job: LayoutJob, onTick?: (result: LayoutResult) => void): Promise<LayoutResult> {
@@ -180,7 +222,7 @@ async function run(job: LayoutJob, onTick?: (result: LayoutResult) => void): Pro
   if (nodes.length === 1) return { nodes: [{ id: nodes[0].id, x: center[0], y: center[1] }] };
   if (Object.hasOwn(trees, type)) return shift(treeLayout(job), center);
   if (type === 'fishbone') return shift(fishbone(job), center);
-  if (type === 'snake') return shift(gridSnake(nodes, config), center);
+  if (type === 'snake') return gridSnake(job);
   let seed = finite(config.seed, 42);
   const random = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
   if (type === 'random')
@@ -193,7 +235,8 @@ async function run(job: LayoutJob, onTick?: (result: LayoutResult) => void): Pro
     };
   if (!Object.hasOwn(algorithms, type)) fail('Unknown layout: ' + type);
   const isForce = ['force', 'd3-force', 'fruchterman', 'force-atlas2'].includes(type);
-  const iterations = Math.max(1, Math.floor(config.iterations ?? config.maxIteration ?? 150));
+  const explicit = config.iterations ?? config.maxIteration;
+  const iterations = Math.max(1, Math.floor(explicit ?? 150));
   if (isForce) {
     const seen = new Set<string>();
     for (const n of nodes) {
@@ -216,8 +259,10 @@ async function run(job: LayoutJob, onTick?: (result: LayoutResult) => void): Pro
     height,
     nodeSize: (node: LayoutNode) => [node.width, node.height],
     nodeSpacing: (node: LayoutNode) => node.spacing,
-    maxIteration: iterations,
   };
+  // Force solvers keep GL6's shorter default budget. Others, such as radial, use the solver's own default like G6.
+  if (explicit != null || isForce) settings.maxIteration = iterations;
+  if (!job.spacingSet) delete settings.nodeSpacing;
   // The circular solver treats any spacing function as a request to derive a
   // radius from perimeter, even when that function always returns zero.
   if (

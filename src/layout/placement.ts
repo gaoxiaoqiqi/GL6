@@ -85,7 +85,8 @@ export function fishbone(job: LayoutJob): LayoutResult {
     maxH = nodes.reduce((v, n) => Math.max(v, n.height), 0);
   const pad = Math.max(2, finite(config.itemGap, 14));
   const rowHeight = maxH + pad;
-  const sign = config.direction === 'RL' ? -1 : 1;
+  // As in G6: RL, the default, puts the head on the right; LR puts it on the left.
+  const sign = config.direction === 'LR' ? -1 : 1;
   const indent = finite(config.itemHStep, 22);
   const output: LayoutResult['nodes'] = [],
     paths: NonNullable<LayoutResult['edges']> = [];

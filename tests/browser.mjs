@@ -221,9 +221,15 @@ test('all layout workers, cancellation and main-thread fallback', async (page) =
     await job;
     const preserved = JSON.stringify(old) === JSON.stringify(g.getElementPosition('a'));
     await g.layout({ type: 'circular', enableWorker: false });
-    return { outputs, workers, preserved, ticks };
+    // G6 callbacks cannot be cloned into a worker, so such stages run on the main thread.
+    let callback = 0;
+    await g.layout({ type: 'mindmap', direction: 'H', getSide: () => (callback++, 'left') });
+    const left = g.getElementPosition('b')[0] < g.getElementPosition('a')[0];
+    return { outputs, workers, preserved, ticks, callback, left };
   });
-  assert.equal(results.workers, 20);
+  assert.ok(results.callback > 0);
+  assert.ok(results.left);
+  assert.equal(results.workers, 21);
   assert.ok(results.ticks > 0);
   assert.equal(results.outputs.length, 19);
   assert.ok(results.outputs.every(Boolean));

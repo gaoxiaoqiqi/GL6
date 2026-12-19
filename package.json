@@ -73,7 +73,8 @@
     "test:gallery:ui": "node tests/gallery-ui.mjs",
     "test:gallery:ui:matrix": "node tests/gallery-ui-matrix.mjs",
     "verification:report": "node scripts/verification-view.mjs",
-    "test:verification": "node tests/verification-view.mjs"
+    "test:verification": "node tests/verification-view.mjs",
+    "test:layout-parity": "node tests/layout-parity.mjs"
   },
   "devDependencies": {
     "@antv/g-webgl": "2.1.4",
