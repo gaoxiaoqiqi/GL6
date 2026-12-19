@@ -1,0 +1,80 @@
+name: Release
+
+# Push a tag such as v0.1.0 to build the packages and publish them as a GitHub Release.
+# Run it by hand (Actions > Release > Run workflow) to build the packages as a workflow
+# artifact only, without creating a release.
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      # Use Playwright's bundled Chromium (headless, SwiftShader WebGL2) instead of the Chrome channel.
+      BROWSER: chromium
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Check tag matches package.json version
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match package.json version ${version} (expected v${version})"
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Build
+        run: npm run build
+
+      - name: Package
+        # Checks the committed verification and benchmark reports against this exact bundle,
+        # installs the npm tarball in a consumer project, then writes the source zip, the
+        # offline demo zip, the npm tarball and SHA256SUMS.txt to artifacts/.
+        run: npm run release:local
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gl6-${{ github.ref_name }}
+          path: artifacts/*
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prerelease=""
+          case "${GITHUB_REF_NAME}" in *-*) prerelease="--prerelease" ;; esac
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            gh release upload "${GITHUB_REF_NAME}" artifacts/* --clobber
+          else
+            gh release create "${GITHUB_REF_NAME}" artifacts/* \
+              --title "GL6 ${GITHUB_REF_NAME#v}" \
+              --generate-notes \
+              --verify-tag \
+              ${prerelease}
+          fi

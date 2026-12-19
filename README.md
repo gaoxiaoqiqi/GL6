@@ -101,6 +101,17 @@ npm run dev
 
 示例库已预构建。修改库代码、示例源码、文档或版本后，先安装示例构建工具 `npm ci --prefix catalog`，再执行 `npm run build`、`npm run gallery:build` 和 `npm run gallery:check`。调整了画面时用 `npm run gallery:thumbs` 更新缩略图。`npm run verify` 包括示例库三浏览器逐页检查和交互验证。
 
+### 发布
+
+先把 `package.json` 的版本改好并提交，再推送同名标签，例如版本 `0.1.0` 对应标签 `v0.1.0`：
+
+```sh
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+[Release 流水线](./.github/workflows/release.yml)会执行 `npm run release:local`，生成完整源码包 `GL6-<版本>.zip`、离线示例包 `GL6-<版本>-demo.zip`、npm 包 `gl6-<版本>.tgz` 和 `SHA256SUMS.txt`，并发布到同名 GitHub Release。标签与版本不一致，或提交的验证、基准报告与当前构建不匹配时，流水线会失败。带 `-` 的标签（如 `v0.2.0-rc.1`）发布为预发布版本。在 Actions 页手动运行时只打包并上传为构建产物，不创建 Release。
+
 ## 使用边界
 
 - 绘图需要浏览器提供 WebGL2。没有 WebGL2 时会给出明确错误，宿主应用可显示提示或切换自己的备用视图。纯数据、分析和无容器布局可在 Node 使用。
