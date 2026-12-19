@@ -271,7 +271,13 @@ export class Graph extends DataController {
   async render() {
     this.mount();
     this.emit('beforerender');
-    if (this.options.layout && !(await this.layouts.execute(this.options.layout))) return;
+    // A data or state change invalidates the layout being computed, not the render:
+    // lay out the new data instead of leaving the canvas blank and unfitted.
+    for (let attempt = 0; this.options.layout; attempt++) {
+      if (await this.layouts.execute(this.options.layout)) break;
+      if (this.destroyed || !this.layouts.interrupted) return;
+      if (attempt === 2) break;
+    }
     await this.draw();
     if (this.destroyed) return;
     const fit = this.options.autoFit;

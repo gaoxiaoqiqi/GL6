@@ -13,6 +13,18 @@ function raceCancellation<T>(promise: Promise<T>, signal: AbortSignal): Promise<
     if (signal.aborted) stop();
   });
 }
+/** Whether a layout configuration can cross the Worker boundary. */
+function cloneable(value: unknown, seen = new Set<object>()): boolean {
+  if (typeof value === 'function' || typeof value === 'symbol') return false;
+  if (!value || typeof value !== 'object' || seen.has(value)) return true;
+  seen.add(value);
+  if (Array.isArray(value)) return value.every((item) => cloneable(item, seen));
+  const proto = Object.getPrototypeOf(value);
+  // Leave Map, Date, typed arrays and other platform objects to the platform.
+  if (proto !== Object.prototype && proto !== null)
+    return !(typeof Node !== 'undefined' && value instanceof Node);
+  return Object.values(value).every((item) => cloneable(item, seen));
+}
 async function runWorker(
   job: LayoutJob,
   signal: AbortSignal,
@@ -65,11 +77,16 @@ export class LayoutController {
   private pinned = false;
   private generated = new Map<ID, Point[]>();
   private updating = false;
+  /** The last run ended because the data changed under it, not because it was stopped or replaced. */
+  interrupted = false;
   constructor(private graph: Graph) {
     graph.onInternal('datachange', (e) => {
       if (this.updating) return;
       if (e.data.kind === 'set') this.generated.clear();
-      if (this.running) this.stop();
+      if (this.running) {
+        this.stop();
+        this.interrupted = true;
+      }
     });
     graph.onInternal('dragpin', () => {
       if (this.running) {
@@ -170,6 +187,7 @@ export class LayoutController {
   }
   async execute(layout: LayoutOptions) {
     this.stop();
+    this.interrupted = false;
     const controller = (this.running = new AbortController());
     const { signal } = controller;
     const graph = this.graph;
@@ -183,7 +201,10 @@ export class LayoutController {
         let expected = version;
         const custom = getExtension('layout', config.type, graph.config);
         const job = prepareJob(graph, config);
-        const useWorker = !custom && typeof Worker !== 'undefined' && config.enableWorker !== false;
+        // A job is posted with the structured clone algorithm, which rejects
+        // functions. G6-style callbacks such as collide.radius run on the main thread.
+        const useWorker =
+          !custom && typeof Worker !== 'undefined' && config.enableWorker !== false && cloneable(job.config);
         const tick =
           config.onTick || config.animation
             ? (r: LayoutResult) => {
