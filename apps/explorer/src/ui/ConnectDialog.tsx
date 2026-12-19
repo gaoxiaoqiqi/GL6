@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { connect, connectDemo, recentConnections } from '../actions';
 import { checkMixedContent } from '../neo4j/source';
+import { SAMPLES } from '../neo4j/samples';
 import { t, fmt } from '../strings';
 
 /** A hosted preview build (VITE_PREVIEW=1) cannot reach a database, so it opens on the sample graph. */
 const PREVIEW = import.meta.env.VITE_PREVIEW === '1';
+let autoStarted = false;
 
 export function ConnectDialog() {
   const params = new URLSearchParams(location.search);
@@ -17,20 +19,25 @@ export function ConnectDialog() {
   const [error, setError] = useState('');
   const mixed = checkMixedContent(uri);
 
-  async function demo() {
+  async function demo(sample?: string) {
     setBusy(true);
     setError('');
     try {
-      await connectDemo();
+      await connectDemo(sample);
     } catch (err) {
       setError((err as Error).message);
       setBusy(false);
     }
   }
 
-  // #demo in the address opens the sample graph straight away, as in a hosted preview.
+  // #demo (or #demo-films) in the address opens a sample graph straight away, as a hosted preview does.
   useEffect(() => {
-    if (PREVIEW || location.hash === '#demo' || params.has('demo')) demo();
+    // Only on page load: the dialog also mounts for a moment while switching samples.
+    if (autoStarted) return;
+    autoStarted = true;
+    const named = SAMPLES.find((x) => location.hash === '#demo-' + x.name || params.get('demo') === x.name);
+    if (named) demo(named.name);
+    else if (PREVIEW || location.hash === '#demo' || params.has('demo')) demo();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -110,9 +117,19 @@ export function ConnectDialog() {
         <p className="note">{t.connect.note}</p>
         <div className="demo-box">
           <span>{t.demo.or}</span>
-          <button type="button" onClick={demo} disabled={busy} data-testid="demo">
-            {t.demo.button}
-          </button>
+          {SAMPLES.map((x) => (
+            <div key={x.name} className="sample">
+              <button
+                type="button"
+                onClick={() => demo(x.name)}
+                disabled={busy}
+                data-testid={'demo-' + x.name}
+              >
+                {x.title}
+              </button>
+              <span className="note">{x.summary}</span>
+            </div>
+          ))}
           <p className="note">{t.demo.note}</p>
         </div>
       </form>

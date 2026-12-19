@@ -27,7 +27,12 @@ docker run --rm -p 7474:7474 -p 7687:7687 -e NEO4J_AUTH=neo4j/explorer-demo neo4
 
 Open the app and connect to `neo4j://localhost:7687` (or `bolt://`) with that user and password. `?uri=...&user=...&database=...` in the address pre-fills the dialog. The password is never part of the address and is never stored.
 
-No database at hand? "Try it with sample data" on the connect dialog, or `#demo` in the address, explores the same small graph in memory. Everything works except the Cypher console. `VITE_PREVIEW=1 npm run build` makes a build that opens straight on the sample graph, for hosting where the page cannot open network connections.
+No database at hand? The connect dialog offers two in-memory samples, and everything works on them except the Cypher console:
+
+- **Company network** (`#demo` or `#demo-companies`): about 3,000 nodes and 11,000 relationships over 9 labels and 14 relationship types. It has companies, funds, investors, founders, products, cities, countries and industries. Two mega-funds with about 630 links each are there to try the supernode guard. Funding rounds give parallel relationships between the same pair, and some nodes carry two labels.
+- **Small film graph** (`#demo-films`): the same graph the tests seed into Neo4j.
+
+The database menu in the top bar switches between them. `VITE_PREVIEW=1 npm run build` makes a build that opens straight on the company network, for hosting where the page cannot open network connections.
 
 To load the small sample graph used by the tests into an empty database:
 

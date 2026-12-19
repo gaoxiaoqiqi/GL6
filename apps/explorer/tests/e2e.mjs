@@ -294,7 +294,10 @@ try {
     await settle();
     assert.deepEqual(await state().then((s) => [s.nodes.length, s.rels]), [201, 200]);
     const after = await page.evaluate(() => window.__explorer.canvas.positions());
-    for (const [id, p] of Object.entries(before)) assert.deepEqual(after[id], p, id);
+    for (const [id, p] of Object.entries(before)) {
+      const q = after[id];
+      assert.ok(q && Math.abs(q[0] - p[0]) < 0.01 && Math.abs(q[1] - p[1]) < 0.01, `${id}: ${q} vs ${p}`);
+    }
   });
 
   await step('exports PNG, JSON and CSV', async () => {

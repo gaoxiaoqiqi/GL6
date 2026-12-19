@@ -1,7 +1,7 @@
 // An in-memory stand-in for Neo4j, so the explorer can be tried without a
-// database: in a hosted preview, or offline. It holds the same invented film
-// graph as tests/fixtures/sample.cypher and answers the source's methods with
-// the same semantics as the Cypher templates. The Cypher console needs a real
+// database: in a hosted preview, or offline. It holds one of the invented graphs
+// in samples.ts and answers the source's methods with the same semantics as the
+// Cypher templates. The Cypher console needs a real
 // database and is refused here.
 import {
   Neo4jSource,
@@ -15,94 +15,20 @@ import {
 } from './source';
 import type { ExpandSpec } from './cypher';
 import { nodeId, relId, type GNode, type GRel, type Plain } from './convert';
-
-interface DNode {
-  eid: string;
-  labels: string[];
-  props: Record<string, Plain>;
-}
-interface DRel {
-  eid: string;
-  type: string;
-  start: string;
-  end: string;
-  props: Record<string, Plain>;
-}
+import { buildSample, SAMPLES, type DNode, type DRel } from './samples';
 
 export class DemoUnsupportedError extends Error {}
-
-function build() {
-  const nodes = new Map<string, DNode>();
-  const rels = new Map<string, DRel>();
-  let seq = 0;
-  const node = (labels: string[], props: Record<string, Plain>) => {
-    const eid = 'demo:n' + seq++;
-    nodes.set(eid, { eid, labels, props });
-    return eid;
-  };
-  const rel = (type: string, start: string, end: string, props: Record<string, Plain> = {}) => {
-    const eid = 'demo:r' + seq++;
-    rels.set(eid, { eid, type, start, end, props });
-  };
-  const people: Record<string, string> = {};
-  for (const [name, born] of [
-    ['Ada Lindqvist', 1971],
-    ['Ben Okafor', 1980],
-    ['Cleo Marchetti', 1985],
-    ['Dev Raman', 1968],
-    ['Eli Brandt', 1990],
-    ['Fay Moreau', 1977],
-    ['Gus Halloran', 1962],
-    ['Hana Sato', 1993],
-  ] as const)
-    people[name] = node(['Person'], { name, born });
-  const films: Record<string, string> = {};
-  for (const [title, released, premiered] of [
-    ['Northern Lights', 2001, '2001-03-09'],
-    ['Paper Moon Harbor', 2005, '2005-10-21'],
-    ['Glass Orchard', 2010, '2010-06-04'],
-    ['Signal Fire', 2015, '2015-11-13'],
-    ['Quiet Machines', 2020, '2020-02-28'],
-  ] as const)
-    films[title] = node(['Film'], { title, released, premiered, location: { srid: 4326, x: 18, y: 59.3 } });
-  for (const [p, f, role] of [
-    ['Ada Lindqvist', 'Northern Lights', 'Ingrid'],
-    ['Ben Okafor', 'Northern Lights', 'Tomas'],
-    ['Ben Okafor', 'Paper Moon Harbor', 'Captain'],
-    ['Hana Sato', 'Paper Moon Harbor', 'Mika'],
-    ['Cleo Marchetti', 'Glass Orchard', 'Lucia'],
-    ['Eli Brandt', 'Glass Orchard', 'Jonas'],
-    ['Eli Brandt', 'Signal Fire', 'Operator'],
-    ['Fay Moreau', 'Signal Fire', 'Anne'],
-    ['Fay Moreau', 'Quiet Machines', 'Engineer'],
-    ['Cleo Marchetti', 'Quiet Machines', 'Voice'],
-  ])
-    rel('ACTED_IN', people[p], films[f], { roles: [role] });
-  for (const [p, f] of [
-    ['Dev Raman', 'Northern Lights'],
-    ['Dev Raman', 'Glass Orchard'],
-    ['Gus Halloran', 'Paper Moon Harbor'],
-    ['Gus Halloran', 'Signal Fire'],
-    ['Gus Halloran', 'Quiet Machines'],
-  ])
-    rel('DIRECTED', people[p], films[f]);
-  rel('FOLLOWS', people['Ada Lindqvist'], people['Dev Raman'], { since: 2019 });
-  rel('FOLLOWS', people['Hana Sato'], people['Eli Brandt'], { since: 2021 });
-  const hub = node(['Station'], { name: 'Central Station' });
-  for (let i = 1; i <= 450; i++)
-    rel('LINKS', hub, node(['Stop'], { name: 'Stop ' + i, idx: i }), { weight: i % 7 });
-  return { nodes, rels };
-}
 
 const text = (v: Plain) => (v == null ? '' : typeof v === 'string' ? v : JSON.stringify(v));
 
 export class DemoSource extends Neo4jSource {
-  private g = build();
+  private g;
   private adj = new Map<string, DRel[]>();
   private live = false;
 
-  constructor() {
+  constructor(readonly sampleName = SAMPLES[0].name) {
     super();
+    this.g = buildSample(sampleName);
     for (const r of this.g.rels.values()) {
       for (const end of new Set([r.start, r.end])) {
         if (!this.adj.has(end)) this.adj.set(end, []);
@@ -133,7 +59,7 @@ export class DemoSource extends Neo4jSource {
       };
       patterns.set(p.source + p.type + p.target, p);
     }
-    this.database = 'sample';
+    this.database = this.sampleName;
     this.live = true;
     this.schema = {
       labels: Object.keys(labelCounts).sort(),
@@ -144,8 +70,8 @@ export class DemoSource extends Neo4jSource {
       patterns: [...patterns.values()],
       indexes: [],
       server: { version: 'sample data', edition: 'in-browser', gds: false, apoc: false },
-      databases: ['sample'],
-      database: 'sample',
+      databases: SAMPLES.map((x) => x.name),
+      database: this.sampleName,
     };
     return this.schema;
   }

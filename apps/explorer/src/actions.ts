@@ -108,10 +108,10 @@ export async function connect(opts: ConnectOptions) {
 }
 
 /** Explore the built-in sample graph in memory, with no database. */
-export async function connectDemo() {
+export async function connectDemo(sample?: string) {
   store.reset();
   degreeCache.clear();
-  await useSource(new DemoSource());
+  await useSource(new DemoSource(sample));
   lastConnect = null;
   const schema = await source.connect({ uri: '', user: '', password: '' });
   afterConnect(schema);
@@ -126,6 +126,7 @@ function afterConnect(schema: Schema) {
 }
 
 export async function switchDatabase(database: string) {
+  if (source instanceof DemoSource) return task(t.status.connecting, () => connectDemo(database));
   if (!lastConnect) return;
   return task(t.status.connecting, () => connect({ ...lastConnect!, database }));
 }
