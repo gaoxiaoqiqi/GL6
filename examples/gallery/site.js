@@ -346,38 +346,47 @@
       el.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop - offset;
   }
   // The home graph runs the same GL6 bundle as the examples, loaded only when the home page is shown.
+  // Pages served under a strict policy may refuse one way of running it, so each way is tried in turn.
   let runtime;
+  function runScript(attach) {
+    return new Promise((resolve) => {
+      const el = document.createElement('script');
+      el.onload = el.onerror = () => resolve(window.GL6);
+      attach(el);
+      document.head.append(el);
+      if (!el.src) resolve(window.GL6);
+    });
+  }
   function loadRuntime() {
     if (window.GL6) return Promise.resolve(window.GL6);
-    runtime ||= asset('core').then(
-      () =>
-        new Promise((resolve, reject) => {
-          const url = URL.createObjectURL(new Blob([window.GL6Sources.core], { type: 'text/javascript' }));
-          const el = document.createElement('script');
-          el.src = url;
-          el.onload = () => {
-            URL.revokeObjectURL(url);
-            resolve(window.GL6);
-          };
-          el.onerror = reject;
-          document.head.append(el);
-        }),
-    );
+    runtime ||= asset('core').then(async () => {
+      const code = window.GL6Sources.core;
+      const ways = [
+        (el) => (el.textContent = code),
+        (el) => (el.src = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }))),
+        (el) => (el.src = new URL('../../dist/gl6.min.js', document.baseURI).href),
+      ];
+      for (const way of ways) if (await runScript(way)) return window.GL6;
+      throw new Error('GL6 runtime unavailable');
+    });
     return runtime;
   }
   // A spiral "galaxy" of communities. Positions are precomputed, so the page never waits for a layout.
-  const palette = ['#5b7cff', '#9a5cff', '#22c3a6', '#ff9d42', '#ff5c8a', '#38bdf8'];
+  const palette = {
+    dark: ['#5b7cff', '#9a5cff', '#22c3a6', '#ff9d42', '#ff5c8a', '#38bdf8'],
+    light: ['#3355ff', '#7c3aed', '#0d9e86', '#e9730c', '#e0336b', '#0b8fd8'],
+  };
+  const heroBackground = { dark: '#05070d', light: '#f6f8fd' };
   function heroData() {
     let seed = 7;
     const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
     const gauss = () => (rand() + rand() + rand() - 1.5) / 1.5;
-    const arms = palette.length,
+    const arms = palette.dark.length,
       perArm = innerWidth < 760 ? 140 : 360;
     const nodes = [],
       edges = [];
-    nodes.push({ id: 'core', data: { hub: true, color: '#ffffff' }, style: { x: 0, y: 0 } });
+    nodes.push({ id: 'core', data: { hub: true, arm: -1, size: 16 }, style: { x: 0, y: 0 } });
     for (let a = 0; a < arms; a++) {
-      const color = palette[a];
       let previous = 'core';
       for (let i = 0; i < perArm; i++) {
         const t = i / perArm;
@@ -387,17 +396,16 @@
         const hub = i % 60 === 30;
         nodes.push({
           id,
-          data: { color, hub, size: hub ? 9 : 1.6 + rand() * 3.2 * (1 - t * 0.6) },
+          data: { arm: a, hub, size: hub ? 9 : 1.6 + rand() * 3.2 * (1 - t * 0.6) },
           style: { x: Math.cos(angle) * radius, y: Math.sin(angle) * radius },
         });
         if (i % 4 === 0)
-          edges.push({ id: 'e' + edges.length, source: previous, target: id, data: { color } });
-        if (hub) previous = id;
-        else if (i % 4 === 0) previous = id;
+          edges.push({ id: 'e' + edges.length, source: previous, target: id, data: { arm: a } });
+        if (hub || i % 4 === 0) previous = id;
         if (rand() < 0.35) {
           const other = 'n' + a + '-' + Math.max(0, i - 1 - Math.floor(rand() * 8));
           if (other !== id)
-            edges.push({ id: 'e' + edges.length, source: other, target: id, data: { color } });
+            edges.push({ id: 'e' + edges.length, source: other, target: id, data: { arm: a } });
         }
       }
     }
@@ -408,39 +416,114 @@
         id: 'e' + edges.length,
         source: 'n' + a + '-' + Math.floor(rand() * perArm),
         target: 'n' + b + '-' + Math.floor(rand() * perArm),
-        data: { color: '#8ea2ff', cross: true },
+        data: { arm: -1, cross: true },
       });
     }
     return { nodes, edges };
   }
+  // Camera motion shared by the WebGL graph and its 2D stand-in: a steady turn, a slow breath and a
+  // little parallax toward the pointer.
+  function heroMotion(container) {
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const pointer = [0, 0],
+      offset = [0, 0];
+    const move = (event) => {
+      const box = container.getBoundingClientRect();
+      pointer[0] = (event.clientX - box.left) / box.width - 0.5;
+      pointer[1] = (event.clientY - box.top) / box.height - 0.5;
+    };
+    const host = container.parentElement;
+    if (!still) host.addEventListener('pointermove', move);
+    let angle = 0,
+      previous = performance.now();
+    return {
+      still,
+      pose(now) {
+        const dt = Math.min(64, now - previous);
+        previous = now;
+        if (still) return { angle: 0, scale: 1, x: 0, y: 0 };
+        angle += dt * 0.00009;
+        offset[0] += (pointer[0] * 70 - offset[0]) * 0.04;
+        offset[1] += (pointer[1] * 70 - offset[1]) * 0.04;
+        return { angle, scale: 1 + 0.06 * Math.sin(now / 3200), x: offset[0], y: offset[1] };
+      },
+      stop: () => host.removeEventListener('pointermove', move),
+    };
+  }
+  // Runs a frame loop that sleeps while the hero is off screen or the tab is hidden.
+  function heroLoop(container, draw, onFrame, data) {
+    let frame = 0,
+      visible = true,
+      last = performance.now(),
+      frames = 0;
+    const observer = new IntersectionObserver(([entry]) => (visible = entry.isIntersecting), { root: main });
+    observer.observe(container);
+    const tick = (now) => {
+      frame = requestAnimationFrame(tick);
+      if (!visible || document.hidden) return;
+      draw(now);
+      frames++;
+      if (now - last > 1000) {
+        onFrame?.(Math.round((frames * 1000) / (now - last)), data);
+        frames = 0;
+        last = now;
+      }
+    };
+    frame = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }
   async function heroGraph(container, ticket, onFrame) {
+    const mode = dark() ? 'dark' : 'light';
+    const colors = palette[mode];
+    const core = mode === 'dark' ? '#ffffff' : '#1c2440';
+    const colorOf = (d) =>
+      d.data.arm < 0 ? (d.data.cross ? (mode === 'dark' ? '#8ea2ff' : '#6b7cff') : core) : colors[d.data.arm];
+    const data = heroData();
+    let GL6;
     try {
-      const GL6 = await loadRuntime();
-      if (ticket !== serial || !container.isConnected) return null;
-      const data = heroData();
-      const graph = new GL6.Graph({
+      GL6 = await loadRuntime();
+    } catch (error) {
+      console.warn('GL6 home graph', error);
+    }
+    if (ticket !== serial || !container.isConnected) return null;
+    if (!GL6) return heroCanvas(container, data, mode, colorOf, onFrame);
+    let graph;
+    try {
+      graph = new GL6.Graph({
         container,
         autoResize: true,
-        background: '#05070d',
-        theme: 'dark',
+        background: heroBackground[mode],
+        theme: mode,
+        animation: false,
         data,
         node: {
           style: {
-            size: (d) => (d.id === 'core' ? 16 : d.data.size),
-            fill: (d) => d.data.color,
-            stroke: (d) => (d.data.hub ? '#ffffff' : d.data.color),
+            size: (d) => d.data.size,
+            fill: colorOf,
+            stroke: (d) => (d.data.hub ? (mode === 'dark' ? '#ffffff' : '#ffffff') : colorOf(d)),
             lineWidth: (d) => (d.data.hub ? 1.5 : 0),
             halo: (d) => !!d.data.hub,
-            haloStroke: (d) => d.data.color,
+            haloStroke: colorOf,
             haloLineWidth: 18,
-            haloStrokeOpacity: 0.35,
+            haloStrokeOpacity: mode === 'dark' ? 0.35 : 0.25,
           },
-          state: { active: { size: 10, lineWidth: 2, stroke: '#ffffff', halo: true, haloLineWidth: 14 } },
+          state: {
+            active: {
+              size: 10,
+              lineWidth: 2,
+              stroke: mode === 'dark' ? '#ffffff' : core,
+              halo: true,
+              haloLineWidth: 14,
+            },
+          },
         },
         edge: {
           style: {
-            stroke: (d) => d.data.color,
-            strokeOpacity: (d) => (d.data.cross ? 0.16 : 0.28),
+            stroke: colorOf,
+            strokeOpacity: (d) => (d.data.cross ? 0.18 : mode === 'dark' ? 0.28 : 0.34),
             lineWidth: (d) => (d.data.cross ? 0.6 : 0.8),
           },
           state: { active: { strokeOpacity: 1, lineWidth: 1.6 } },
@@ -448,50 +531,101 @@
         behaviors: [{ type: 'hover-activate', degree: 1 }],
       });
       await graph.render();
-      const fit = () => {
-        const w = container.clientWidth,
-          h = container.clientHeight;
-        graph.setViewport({ center: [0, 0], zoom: Math.max(w, h) / 1180 });
-      };
-      fit();
-      container.classList.add('ready');
-      // Turn the galaxy slowly; stop while it is off screen, hidden, or motion is reduced.
-      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      let frame = 0,
-        visible = true,
-        last = performance.now(),
-        frames = 0;
-      const observer = new IntersectionObserver(([entry]) => (visible = entry.isIntersecting), {
-        root: main,
-      });
-      observer.observe(container);
-      const tick = (now) => {
-        frame = requestAnimationFrame(tick);
-        if (!visible || document.hidden) return;
-        if (!still) graph.rotateBy(0.0009);
-        frames++;
-        if (now - last > 1000) {
-          onFrame?.(Math.round((frames * 1000) / (now - last)), data);
-          frames = 0;
-          last = now;
-        }
-      };
-      frame = requestAnimationFrame(tick);
-      onFrame?.(null, data);
-      addEventListener('resize', fit);
-      return {
-        destroy() {
-          cancelAnimationFrame(frame);
-          observer.disconnect();
-          removeEventListener('resize', fit);
-          graph.destroy();
-        },
-      };
     } catch (error) {
       console.warn('GL6 home graph', error);
-      container.classList.add('failed');
+      graph?.destroy();
+      if (ticket !== serial || !container.isConnected) return null;
+      container.replaceChildren();
+      return heroCanvas(container, data, mode, colorOf, onFrame);
+    }
+    if (ticket !== serial || !container.isConnected) {
+      graph.destroy();
       return null;
     }
+    const motion = heroMotion(container);
+    const draw = (now) => {
+      const { angle, scale, x, y } = motion.pose(now);
+      const base = Math.max(container.clientWidth, container.clientHeight) / 1180;
+      graph.setViewport({ center: [x, y], zoom: base * scale, rotation: angle }, false);
+    };
+    draw(performance.now());
+    container.classList.add('ready');
+    onFrame?.(null, data);
+    const stop = heroLoop(container, motion.still ? () => {} : draw, onFrame, data);
+    const fit = () => draw(performance.now());
+    addEventListener('resize', fit);
+    return {
+      destroy() {
+        stop();
+        motion.stop();
+        removeEventListener('resize', fit);
+        graph.destroy();
+      },
+    };
+  }
+  // Draws the same galaxy with the 2D canvas when WebGL2 or the bundle cannot run, so the hero is never
+  // an empty backdrop.
+  function heroCanvas(container, data, mode, colorOf, onFrame) {
+    const canvas = document.createElement('canvas');
+    canvas.className = 'hero-canvas';
+    container.replaceChildren(canvas);
+    const context = canvas.getContext('2d');
+    data.renderer = 'Canvas 2D';
+    const at = new Map(data.nodes.map((n) => [n.id, n]));
+    const motion = heroMotion(container);
+    const draw = (now) => {
+      const ratio = Math.min(2, devicePixelRatio || 1),
+        w = container.clientWidth,
+        h = container.clientHeight;
+      if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) {
+        canvas.width = Math.round(w * ratio);
+        canvas.height = Math.round(h * ratio);
+      }
+      const { angle, scale, x, y } = motion.pose(now);
+      const zoom = (Math.max(w, h) / 1180) * scale;
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+      context.fillStyle = heroBackground[mode];
+      context.fillRect(0, 0, w, h);
+      context.translate(w / 2, h / 2);
+      context.scale(zoom, zoom);
+      context.rotate(angle);
+      context.translate(-x, -y);
+      context.lineWidth = 0.8 / zoom;
+      for (const e of data.edges) {
+        const a = at.get(e.source).style,
+          b = at.get(e.target).style;
+        context.globalAlpha = e.data.cross ? 0.18 : mode === 'dark' ? 0.28 : 0.34;
+        context.strokeStyle = colorOf(e);
+        context.beginPath();
+        context.moveTo(a.x, a.y);
+        context.lineTo(b.x, b.y);
+        context.stroke();
+      }
+      for (const n of data.nodes) {
+        const r = n.data.size / 2 / zoom;
+        context.fillStyle = colorOf(n);
+        if (n.data.hub) {
+          context.globalAlpha = mode === 'dark' ? 0.35 : 0.25;
+          context.beginPath();
+          context.arc(n.style.x, n.style.y, r + 9 / zoom, 0, Math.PI * 2);
+          context.fill();
+        }
+        context.globalAlpha = 1;
+        context.beginPath();
+        context.arc(n.style.x, n.style.y, Math.max(r, 0.8 / zoom), 0, Math.PI * 2);
+        context.fill();
+      }
+    };
+    draw(performance.now());
+    container.classList.add('ready');
+    onFrame?.(null, data);
+    const stop = heroLoop(container, motion.still ? () => {} : draw, onFrame, data);
+    return {
+      destroy() {
+        stop();
+        motion.stop();
+      },
+    };
   }
   const sample = [
     ["import { Graph } from 'gl6'", ''],
@@ -845,21 +979,36 @@
         data.nodes.length.toLocaleString() +
         (english ? ' nodes · ' : ' 个节点 · ') +
         data.edges.length.toLocaleString() +
-        (english ? ' edges · WebGL2' : ' 条边 · WebGL2') +
+        (english ? ' edges · ' : ' 条边 · ') +
+        (data.renderer || 'WebGL2') +
         (fps ? ' · ' + fps + ' fps' : '');
     };
-    const start = () =>
-      heroGraph($('#hero-graph'), ticket, report).then((g) => {
-        if (gone) g?.destroy();
+    let run = 0;
+    const start = () => {
+      const mine = ++run;
+      return heroGraph($('#hero-graph'), ticket, report).then((g) => {
+        if (gone || mine !== run) g?.destroy();
         else graph = g;
       });
+    };
     const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 60));
     idle(start);
+    // The galaxy is drawn in the page's colors, so a theme switch draws it again.
+    const retheme = () => {
+      graph?.destroy();
+      graph = null;
+      const box = $('#hero-graph');
+      box.classList.remove('ready', 'failed');
+      box.replaceChildren();
+      start();
+    };
+    addEventListener('gl6:theme', retheme);
     const unspot = spotlight(main);
     const unreveal = reveal(main);
     cleanup = () => {
       gone = true;
       graph?.destroy();
+      removeEventListener('gl6:theme', retheme);
       unspot();
       unreveal();
       listPosition = main.scrollTop;
@@ -1612,6 +1761,7 @@
       localStorage.setItem('gl6:theme', on ? 'dark' : 'light');
     } catch {}
     $('#theme').innerHTML = icon(on ? 'sun' : 'moon', 17);
+    dispatchEvent(new Event('gl6:theme'));
   };
   addEventListener(alias ? 'popstate' : 'hashchange', draw);
   draw();

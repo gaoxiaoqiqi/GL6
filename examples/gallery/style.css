@@ -686,6 +686,70 @@ kbd {
 .hero-meta .hint {
   font-family: inherit;
 }
+/* Light theme: the same galaxy, drawn on a pale ground. */
+html:not(.dark) .stage-hero {
+  background: #f6f8fd;
+  color: #141a2e;
+}
+html:not(.dark) .stage-hero::before {
+  background:
+    radial-gradient(40% 50% at 20% 30%, #5b7cff2e, transparent 70%),
+    radial-gradient(35% 45% at 80% 70%, #b07bff2b, transparent 70%),
+    radial-gradient(30% 40% at 60% 10%, #22c3a625, transparent 70%);
+}
+html:not(.dark) .hero-shade {
+  background:
+    radial-gradient(ellipse 48% 44% at 50% 47%, #f6f8fdf0 0%, #f6f8fdc4 50%, transparent 100%),
+    linear-gradient(180deg, transparent 70%, var(--bg) 100%);
+}
+html:not(.dark) .hero-copy h1 {
+  color: #10152a;
+  text-shadow: 0 10px 60px #f6f8fd;
+}
+html:not(.dark) .hero-copy .gradient {
+  background-image: linear-gradient(100deg, #3355ff, #7c3aed 35%, #e0336b 65%, #e9730c 85%, #3355ff);
+}
+html:not(.dark) .hero-copy p {
+  color: #4a5574;
+}
+html:not(.dark) .stage-hero .badge {
+  border-color: #1c24401f;
+  background: #ffffffb3;
+  color: #3a4566;
+}
+html:not(.dark) .stage-hero .badge:hover {
+  border-color: #1c244040;
+  color: #10152a;
+}
+html:not(.dark) .stage-hero .button:not(.primary) {
+  border-color: #1c244026;
+  background: #ffffffc2;
+  color: #141a2e;
+}
+html:not(.dark) .stage-hero .install {
+  border-color: #1c24401f;
+  background: #ffffffd9;
+  color: #26304d;
+}
+html:not(.dark) .stage-hero .install:hover svg {
+  color: #10152a;
+}
+html:not(.dark) .hero-meta {
+  color: #5d6888;
+}
+html:not(.dark) .live {
+  border-color: #0d9e8655;
+  color: #0b8a74;
+}
+html:not(.dark) .live b {
+  background: #0d9e86;
+  box-shadow: 0 0 10px #0d9e86;
+}
+.hero-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
 .marquee {
   position: relative;
   display: grid;
