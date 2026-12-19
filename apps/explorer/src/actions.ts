@@ -182,8 +182,45 @@ export async function addNode(node: GNode, opts: { focus?: boolean } = {}) {
 
 export async function loadSample(label: string) {
   return task(fmt(t.status.sampling, { label }), async () => {
-    const nodes = await source.sample(label);
-    await addToCanvas({ nodes, rels: [] }, { label: 'sample' });
+    const sub = await source.sampleNeighborhood(label);
+    await addToCanvas(sub, { label: 'sample' });
+  });
+}
+
+export const MAX_WHOLE_RELS = 50000;
+
+/** Replace the canvas with the whole graph, when it fits under the canvas cap. */
+export async function loadWholeGraph() {
+  return task(t.status.loadingWhole, async () => {
+    const size = await source.graphSize();
+    if (size.nodes > MAX_CANVAS_NODES) {
+      store.setStatus({
+        message: fmt(t.status.wholeTooBig, {
+          nodes: size.nodes.toLocaleString(),
+          cap: MAX_CANVAS_NODES.toLocaleString(),
+        }),
+        error: true,
+      });
+      return;
+    }
+    const sub = await source.wholeGraph(MAX_CANVAS_NODES, MAX_WHOLE_RELS);
+    store.clear();
+    store.add(sub, { label: 'whole' });
+    const degrees = await source.degrees(sub.nodes.map((n) => n.eid));
+    store.setDegrees(new Map([...degrees].map(([eid, d]) => ['n:' + eid, d])));
+    store.setStatus({
+      message:
+        size.rels > sub.rels.length
+          ? fmt(t.status.wholeRelsCut, {
+              nodes: sub.nodes.length.toLocaleString(),
+              rels: sub.rels.length.toLocaleString(),
+              total: size.rels.toLocaleString(),
+            })
+          : fmt(t.status.wholeLoaded, {
+              nodes: sub.nodes.length.toLocaleString(),
+              rels: sub.rels.length.toLocaleString(),
+            }),
+    });
   });
 }
 

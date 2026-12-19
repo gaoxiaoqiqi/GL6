@@ -71,6 +71,31 @@ export function countsParams(labels: string[], types: string[]): Record<string, 
 }
 
 /** A sample of one label, for the first screen and the schema panel. */
+/**
+ * A sample of a label with a few neighbours of each node, so the sample shows
+ * how the label connects instead of a row of unconnected circles. The
+ * subquery caps the neighbours of every node, which keeps a supernode cheap.
+ */
+export function sampleNeighborhoodQuery(label: string, labels: Iterable<string>): string {
+  return `MATCH (n:${checkedName(label, labels, 'label')})
+WITH n LIMIT $limit
+CALL {
+  WITH n
+  OPTIONAL MATCH (n)-[r]-(m)
+  WITH r, m LIMIT $per
+  RETURN collect(r) AS rels, collect(m) AS nbrs
+}
+RETURN n, rels, nbrs`;
+}
+
+export const GRAPH_SIZE = `CALL { MATCH (n) RETURN count(n) AS nodes }
+CALL { MATCH ()-[r]->() RETURN count(r) AS rels }
+RETURN nodes, rels`;
+
+export const ALL_NODES = `MATCH (n) RETURN n LIMIT $limit`;
+
+export const ALL_RELS = `MATCH ()-[r]->() RETURN r LIMIT $limit`;
+
 export function sampleQuery(label: string, labels: Iterable<string>): string {
   return `MATCH (n:${checkedName(label, labels, 'label')}) RETURN n LIMIT $limit`;
 }

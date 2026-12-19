@@ -128,6 +128,33 @@ export class DemoSource extends Neo4jSource {
       .map((n) => this.toNode(n));
   }
 
+  override async sampleNeighborhood(label: string, limit = this.limits.sample, per = 6): Promise<Subgraph> {
+    const nodes = new Map<string, GNode>();
+    const rels = new Map<string, GRel>();
+    let seeds = 0;
+    for (const n of this.g.nodes.values()) {
+      if (!n.labels.includes(label)) continue;
+      if (seeds++ >= limit) break;
+      nodes.set(nodeId(n.eid), this.toNode(n));
+      for (const r of (this.adj.get(n.eid) ?? []).slice(0, per)) {
+        const m = this.g.nodes.get(r.start === n.eid ? r.end : r.start)!;
+        if (!nodes.has(nodeId(m.eid))) nodes.set(nodeId(m.eid), this.toNode(m));
+        rels.set(relId(r.eid), this.toRel(r));
+      }
+    }
+    return { nodes: [...nodes.values()], rels: [...rels.values()] };
+  }
+
+  override async graphSize() {
+    return { nodes: this.g.nodes.size, rels: this.g.rels.size };
+  }
+
+  override async wholeGraph(maxNodes: number, maxRels: number): Promise<Subgraph> {
+    const nodes = [...this.g.nodes.values()].slice(0, maxNodes).map((n) => this.toNode(n));
+    const rels = [...this.g.rels.values()].slice(0, maxRels).map((r) => this.toRel(r));
+    return { nodes, rels };
+  }
+
   override async degree(elementId: string): Promise<DegreeSummary> {
     const by = new Map<string, { type: string; out: number; in: number }>();
     const list = this.adj.get(elementId) ?? [];

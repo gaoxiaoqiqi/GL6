@@ -686,3 +686,13 @@ table.props td {
   gap: 10px;
   align-items: center;
 }
+.panel-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.empty-text .whole {
+  margin-top: 10px;
+  pointer-events: auto;
+}

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { loadSample, source } from '../actions';
+import { loadSample, loadWholeGraph, MAX_CANVAS_NODES, source } from '../actions';
 import { useStore } from './useStore';
 import { guessCaption } from '../store/store';
-import { t } from '../strings';
+import { fmt, t } from '../strings';
 
 function CaptionPicker({ label }: { label: string }) {
   const store = useStore();
@@ -41,7 +41,17 @@ export function SchemaPanel() {
   const [open, setOpen] = useState<string | null>(null);
   return (
     <div className="panel schema-panel">
-      <h3>{t.rail.labels}</h3>
+      <div className="panel-row">
+        <h3>{t.rail.labels}</h3>
+        <button
+          className="small"
+          onClick={() => loadWholeGraph()}
+          title={fmt(t.rail.wholeTitle, { cap: MAX_CANVAS_NODES.toLocaleString() })}
+          data-testid="whole-graph"
+        >
+          {t.rail.whole}
+        </button>
+      </div>
       <ul className="schema-list">
         {schema.labels.map((l) => (
           <li key={l}>

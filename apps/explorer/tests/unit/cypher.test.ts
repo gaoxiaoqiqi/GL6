@@ -61,3 +61,12 @@ describe('query templates', () => {
     for (const t of ['w', 'rw', 's']) expect(Q.isReadOnlyType(t)).toBe(false);
   });
 });
+
+describe('sampleNeighborhoodQuery', () => {
+  it('quotes the label and caps neighbors per node', () => {
+    const q = Q.sampleNeighborhoodQuery('Odd`Label', known.labels);
+    expect(q).toContain('MATCH (n:`Odd``Label`)');
+    expect(q).toContain('WITH r, m LIMIT $per');
+    expect(() => Q.sampleNeighborhoodQuery('Nope', known.labels)).toThrow();
+  });
+});

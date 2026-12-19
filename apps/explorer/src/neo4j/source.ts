@@ -351,6 +351,47 @@ export class Neo4jSource {
     return rows.map((r) => toNode(r.get('n')));
   }
 
+  /** A sample of a label plus up to `per` neighbours of each sampled node. */
+  async sampleNeighborhood(label: string, limit = this.limits.sample, per = 6): Promise<Subgraph> {
+    const rows = await this.read(Q.sampleNeighborhoodQuery(label, this.requireSchema().labels), {
+      limit: neo4j.int(limit),
+      per: neo4j.int(per),
+    });
+    const nodes = new Map<string, GNode>();
+    const rels = new Map<string, GRel>();
+    for (const r of rows) {
+      const n = toNode(r.get('n'));
+      nodes.set(n.id, n);
+      for (const m of r.get('nbrs') as unknown[]) {
+        const g = toNode(m as never);
+        if (!nodes.has(g.id)) nodes.set(g.id, g);
+      }
+      for (const x of r.get('rels') as unknown[]) {
+        const g = toRel(x as never);
+        rels.set(g.id, g);
+      }
+    }
+    return { nodes: [...nodes.values()], rels: [...rels.values()] };
+  }
+
+  /** How many nodes and relationships the database holds. */
+  async graphSize(): Promise<{ nodes: number; rels: number }> {
+    const row = (await this.read(Q.GRAPH_SIZE, {}, { timeoutMs: 30000 }))[0];
+    return { nodes: num(row?.get('nodes')), rels: num(row?.get('rels')) };
+  }
+
+  /** Every node and relationship, up to the limits given. */
+  async wholeGraph(maxNodes: number, maxRels: number): Promise<Subgraph> {
+    const opts = { channel: 'whole', timeoutMs: 60000 };
+    const nodes = (await this.read(Q.ALL_NODES, { limit: neo4j.int(maxNodes) }, opts)).map((r) =>
+      toNode(r.get('n')),
+    );
+    const rels = (await this.read(Q.ALL_RELS, { limit: neo4j.int(maxRels) }, opts)).map((r) =>
+      toRel(r.get('r')),
+    );
+    return { nodes, rels };
+  }
+
   async degree(elementId: string): Promise<DegreeSummary> {
     const types = this.requireSchema().types;
     const params: Record<string, unknown> = { id: elementId };

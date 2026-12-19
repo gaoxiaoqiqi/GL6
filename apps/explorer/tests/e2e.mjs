@@ -227,6 +227,15 @@ try {
     await page.click('[data-testid=sample-Station]');
     await settle();
     const hub = await idOf('Central Station');
+    // A sample brings a few neighbors of each node, so it shows connections.
+    const sampled = await state();
+    assert.deepEqual([sampled.nodes.length, sampled.rels], [7, 6]);
+    await page.evaluate(
+      (hub) =>
+        window.__explorer.store.remove([...window.__explorer.store.nodes.keys()].filter((id) => id !== hub)),
+      hub,
+    );
+    await settle();
     const { x, y } = await screenPos(hub);
     await page.mouse.dblclick(x, y);
     await settle();
@@ -309,6 +318,19 @@ try {
       const out = join(tmp, d.suggestedFilename());
       await d.saveAs(out);
     }
+  });
+
+  await step('the whole graph loads when it fits on the canvas', async () => {
+    await page.click('[data-testid=tab-schema]');
+    await page.click('[data-testid=whole-graph]');
+    await settle();
+    const st = await state();
+    assert.equal(st.nodes.length, 464);
+    assert.match(
+      await text('[data-testid=status]'),
+      new RegExp(`Showing all 464 nodes and ${st.rels} relationships`),
+    );
+    assert.ok(st.rels >= 450, 'relationships loaded: ' + st.rels);
   });
 
   await writeFile(join(tmp, 'done'), '');

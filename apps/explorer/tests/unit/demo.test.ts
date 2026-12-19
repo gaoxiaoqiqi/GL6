@@ -88,4 +88,21 @@ describe('companies sample', () => {
     const res = await s.paths(a.eid, b.eid, { maxHops: 8 });
     expect(res.paths.length).toBeGreaterThan(0);
   });
+
+  it('samples a label with neighbors, so the sample is connected', async () => {
+    const { s } = await demo('companies');
+    const sub = await s.sampleNeighborhood('Company', 25, 6);
+    expect(sub.nodes.filter((n) => n.labels.includes('Company')).length).toBeGreaterThanOrEqual(25);
+    expect(sub.rels.length).toBeGreaterThan(25);
+    const ids = new Set(sub.nodes.map((n) => n.id));
+    for (const r of sub.rels) expect(ids.has(r.source) && ids.has(r.target)).toBe(true);
+  });
+
+  it('gives the whole graph within the limits', async () => {
+    const { s } = await demo('companies');
+    const size = await s.graphSize();
+    const all = await s.wholeGraph(10000, 50000);
+    expect([all.nodes.length, all.rels.length]).toEqual([size.nodes, size.rels]);
+    expect((await s.wholeGraph(100, 50)).rels.length).toBe(50);
+  });
 });

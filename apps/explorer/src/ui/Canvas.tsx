@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { CanvasController, webgl2Available } from '../canvas/controller';
-import { attachCanvas, expand, source } from '../actions';
+import { attachCanvas, expand, loadWholeGraph, source } from '../actions';
 import { useStore } from './useStore';
 import { SchemaGraph } from './SchemaGraph';
 import { ContextMenu, type MenuState } from './ContextMenu';
@@ -69,6 +69,13 @@ export function Canvas() {
           <div className="empty-text">
             <h2>{t.empty.title}</h2>
             <p>{t.empty.body}</p>
+            <button
+              className="primary whole"
+              onClick={() => loadWholeGraph()}
+              data-testid="whole-graph-empty"
+            >
+              {t.empty.whole}
+            </button>
           </div>
           <SchemaGraph schema={source.schema} />
         </div>
