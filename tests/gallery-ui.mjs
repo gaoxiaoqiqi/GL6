@@ -109,9 +109,9 @@ test('catalog order, thumbnails, group jump and responsive columns', async () =>
   assert.deepEqual([...new Set(loaded)], ['640x400']);
   for (const [width, count] of [
     [1440, 4],
-    [1200, 3],
-    [850, 2],
-    [680, 1],
+    [1200, 4],
+    [850, 3],
+    [680, 2],
     [390, 1],
   ]) {
     await page.setViewportSize({ width, height: width < 720 ? 844 : 940 });
@@ -131,17 +131,22 @@ test('catalog order, thumbnails, group jump and responsive columns', async () =>
     if (width === 1440 || width === 390) await shot('list-' + width);
   }
   await page.setViewportSize(viewport);
-  await page.click('button[data-jump="layout"]');
-  await page.click('button[data-jump="layout-dagre"]');
-  assert.ok(
-    Math.abs(
-      (await page.locator('#layout-dagre').boundingBox()).y -
-        (await page.locator('main').boundingBox()).y -
-        32,
-    ) < 2,
-  );
-  await page.click('#dismiss');
-  assert.equal(await page.locator('#notice').isVisible(), false);
+  await page.click('.tabs button[data-jump="layout"]');
+  await page.waitForSelector('.tabs button[data-jump="layout"][aria-current]');
+  await page.click('.groups button[data-jump="layout-dagre"]');
+  const bar = await page.locator('.catalog-bar').boundingBox();
+  assert.ok(Math.abs(bar.y - (await page.locator('main').boundingBox()).y) < 2, 'filter bar stays pinned');
+  assert.ok(Math.abs((await page.locator('#layout-dagre').boundingBox()).y - (bar.y + bar.height) - 24) < 2);
+  await page.fill('#card-filter', 'dagre');
+  const shown = await page.locator('a.card:visible').count();
+  assert.ok(shown > 0 && shown < 182);
+  assert.equal(await page.locator('#card-count').innerText(), String(shown));
+  await page.fill('#card-filter', '');
+  assert.equal(await page.locator('a.card:visible').count(), 182);
+  const dark = await page.evaluate(() => document.documentElement.classList.contains('dark'));
+  await page.click('#theme');
+  assert.equal(await page.evaluate(() => document.documentElement.classList.contains('dark')), !dark);
+  await page.click('#theme');
 });
 test('keyboard search, bilingual aliases, sidebar filtering and browser back', async () => {
   await page.goto(file);
@@ -171,7 +176,7 @@ test('keyboard search, bilingual aliases, sidebar filtering and browser back', a
 });
 test('G6-style HTTP paths, history, offline local documentation and reference link', async () => {
   await page.goto(server.origin + '/zh/examples/');
-  await page.click('a[href="/zh/examples/feature/default/theme/"]');
+  await page.click('a.card[href="/zh/examples/feature/default/theme/"]');
   frame = await waitForExample(page);
   assert.equal(page.url(), server.origin + '/zh/examples/feature/default/theme/');
   assert.equal(
