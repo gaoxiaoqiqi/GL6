@@ -1,0 +1,29 @@
+name: UI probe (temporary)
+on:
+  push:
+    branches: [claude/project-thread-nm9ebg]
+    paths: [.github/workflows/ff-probe.yml]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: [bundled, chromium, chrome]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npx playwright install --with-deps chromium && npm run build
+      - name: probe
+        env:
+          CHROME_CHANNEL: ${{ matrix.channel }}
+          BROWSER: chrome
+          TEST_TIMEOUT: '30000'
+          FILTER: tree editor
+        run: node tests/gallery-ui.mjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-${{ matrix.channel }}
+          path: .temp/gallery/ui
