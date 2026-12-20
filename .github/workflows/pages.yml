@@ -1,0 +1,62 @@
+name: Pages
+
+# Builds the library and the example gallery, then publishes them to GitHub Pages.
+# Pages must use "GitHub Actions" as its source (Settings > Pages > Build and deployment).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Assemble site
+        # Same layout as the offline demo: the gallery and workbench load ../dist/gl6.min.js.
+        run: |
+          mkdir -p _site/dist _site/docs
+          cp -R examples _site/examples
+          cp docs/*.png _site/docs/
+          cp dist/gl6.min.js _site/dist/
+          cp THIRD_PARTY.md _site/
+          touch _site/.nojekyll
+          cat > _site/index.html <<'HTML'
+          <!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>GL6</title><meta http-equiv="refresh" content="0;url=examples/gallery/index.html"><a href="./examples/gallery/index.html">打开 GL6 图表示例</a> <a href="./examples/index.html">工作台</a></html>
+          HTML
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

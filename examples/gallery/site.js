@@ -647,7 +647,7 @@
       .replace(/\b(import|from|const|new|await)\b/g, '<i class="k">$1</i>')
       .replace(/\b(Graph|render)\b/g, '<i class="f">$1</i>');
   function home() {
-    const install = 'npm install ./gl6-' + catalog.package + '.tgz';
+    const install = 'npm install gl6';
     const strip = (offset) => {
       const picks = [];
       for (let i = 0; i < 20; i++) picks.push(rows[(offset + i * 9) % rows.length]);

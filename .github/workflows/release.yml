@@ -1,6 +1,7 @@
 name: Release
 
-# Push a tag such as v0.1.0 to build the packages and publish them as a GitHub Release.
+# Push a tag such as v0.1.0 to build the packages and publish them as a GitHub Release,
+# and to publish the gl6 package to npm (the npm job needs the NPM_TOKEN secret).
 # Run it by hand (Actions > Release > Run workflow) to build the packages as a workflow
 # artifact only, without creating a release.
 on:
@@ -78,3 +79,64 @@ jobs:
               --verify-tag \
               ${prerelease}
           fi
+
+  npm:
+    # Independent of the package job: the GitHub Release waits for the committed browser matrix and
+    # benchmark reports to match the bundle, while npm needs only a tested build of the tagged commit.
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      # Lets npm sign the package with a provenance statement.
+      id-token: write
+    env:
+      BROWSER: chromium
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          registry-url: https://registry.npmjs.org
+
+      - name: Check tag matches package.json version
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match package.json version ${version} (expected v${version})"
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Build and test
+        run: |
+          npm run build
+          npm run check
+          npm run test:unit
+          npm run test:browser
+          npm run test:package
+
+      - name: Publish to npm
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -z "${NODE_AUTH_TOKEN}" ]; then
+            echo "::error::Add an npm automation token as the NPM_TOKEN repository secret, then re-run this job"
+            exit 1
+          fi
+          version=$(node -p "require('./package.json').version")
+          if [ -n "$(npm view "gl6@${version}" version 2>/dev/null)" ]; then
+            echo "gl6@${version} is already on npm"
+            exit 0
+          fi
+          tag=latest
+          case "${GITHUB_REF_NAME}" in *-*) tag=next ;; esac
+          # prepack rebuilds dist and checks the gallery before the tarball is made.
+          npm publish --access public --provenance --tag "$tag"
