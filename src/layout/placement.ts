@@ -62,18 +62,23 @@ export function separate(job: LayoutJob, result: LayoutResult) {
   }
 }
 
-/** A central spine with alternating category bones. Traverse each branch iteratively
- * so that deeper descendants and multiple roots keep distinct, stable rows. */
+/** Port of G6 5.1.1's fishbone layout (packages/g6/src/layouts/fishbone.ts).
+ * Ribs (depth 1) slant off a horizontal spine through the root, alternating below and
+ * above it; odd depths slant parallel to the rib, even depths run horizontally. RL, the
+ * default, puts the head on the right; LR on the left. Coordinates are absolute, as in
+ * G6: the root sits at y = height / 2, and RL mirrors x across the canvas width.
+ * G6 lays out only the first root; GL6 stacks any further trees below it. */
 export function fishbone(job: LayoutJob): LayoutResult {
   const { config, nodes, edges } = job;
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const children = new Map<ID, ID[]>(),
-    parents = new Set<ID>();
-  const incoming = new Map(edges.map((e) => [e.target, e]));
+    parent = new Map<ID, ID>();
+  const incoming = new Map<ID, ID>();
+  for (const e of edges) if (!incoming.has(e.target)) incoming.set(e.target, e.id);
   const link = (source: ID, target: ID) => {
     if (!byId.has(source) || !byId.has(target)) return;
-    if (parents.has(target)) fail('Fishbone layout needs a single parent for ' + target);
-    parents.add(target);
+    if (parent.has(target)) fail('Fishbone layout needs a single parent for ' + target);
+    parent.set(target, source);
     const list = children.get(source) || [];
     list.push(target);
     children.set(source, list);
@@ -81,54 +86,155 @@ export function fishbone(job: LayoutJob): LayoutResult {
   if (nodes.some((n) => n.children?.length)) {
     for (const n of nodes) for (const id of n.children || []) link(n.id, id);
   } else for (const edge of edges) link(edge.source, edge.target);
-  const maxW = nodes.reduce((v, n) => Math.max(v, n.width), 0),
-    maxH = nodes.reduce((v, n) => Math.max(v, n.height), 0);
-  const pad = Math.max(2, finite(config.itemGap, 14));
-  const rowHeight = maxH + pad;
-  // As in G6: RL, the default, puts the head on the right; LR puts it on the left.
-  const sign = config.direction === 'LR' ? -1 : 1;
-  const indent = finite(config.itemHStep, 22);
+  const kids = (id: ID) => children.get(id) || [];
+  const depth = new Map<ID, number>();
+  const roots = nodes.filter((n) => !parent.has(n.id)).map((n) => n.id);
+  for (const root of roots) {
+    const stack: [ID, number][] = [[root, 0]];
+    while (stack.length) {
+      const [id, d] = stack.pop()!;
+      depth.set(id, d);
+      for (const c of kids(id)) stack.push([c, d + 1]);
+    }
+  }
+  if (depth.size !== nodes.length) fail('Fishbone layout detected a cycle');
+
+  const size = (id: ID) => byId.get(id)!.size;
+  const positive = (v: unknown) => (typeof v === 'number' && v ? v : undefined);
+  const vGap = positive(config.vGap) ?? Math.max(...nodes.map((n) => n.height));
+  const hGap = positive(config.hGap) ?? Math.max(...nodes.map((n) => n.width));
+  const ribSep: (id: ID) => number =
+    typeof config.getRibSep === 'function'
+      ? (id) => {
+          const n = byId.get(id)!;
+          return config.getRibSep({ id, data: n.data ?? {}, children: kids(id), depth: depth.get(id) });
+        }
+      : () => 60;
+  const height = finite(config.height, 600),
+    width = finite(config.width, 800);
+  const even = (id: ID) => depth.get(id)! % 2 === 0;
+  const parentOf = (id: ID) => parent.get(id)!;
+  const descendants = (id: ID) => {
+    const out: ID[] = [];
+    const stack = kids(id).slice().reverse();
+    while (stack.length) {
+      const c = stack.pop()!;
+      out.push(c);
+      for (let i = kids(c).length - 1; i >= 0; i--) stack.push(kids(c)[i]);
+    }
+    return out;
+  };
+
   const output: LayoutResult['nodes'] = [],
     paths: NonNullable<LayoutResult['edges']> = [];
-  const add = (id: ID, x: number, y: number, control?: Point) => {
-    output.push({ id, x: x * sign, y });
-    const edge = incoming.get(id);
-    if (edge && control) paths.push({ id: edge.id, controlPoints: [[control[0] * sign, control[1]]] });
-  };
-  let y0 = 0;
-  for (const root of nodes.filter((n) => !parents.has(n.id))) {
-    const categories = children.get(root.id) || [];
-    let extent = 0,
-      cursor = 0;
-    add(root.id, 0, y0);
-    for (const [i, id] of categories.entries()) {
-      const side = i % 2 === 0 ? -1 : 1;
-      const branch: [ID, number][] = [];
-      const stack: [ID, number][] = [[id, 0]];
-      let depth = 0;
-      while (stack.length) {
-        const [node, d] = stack.pop()!;
-        depth = Math.max(depth, d);
-        if (d) branch.push([node, d]);
-        const next = children.get(node) || [];
-        for (let j = next.length - 1; j >= 0; j--) stack.push([next[j], d + 1]);
+  let top = -Infinity;
+  for (const root of roots) {
+    let ribX = size(root)[0] + ribSep(root);
+    const offsets = new Map<ID, number>();
+    // Mirrors G6, which counts a node's children and recurses into its grandchildren.
+    const horizontalOffset = (id: ID): number => {
+      let v = offsets.get(id);
+      if (v !== undefined) return v;
+      v = hGap * (kids(id).length + 1);
+      for (const c of kids(id)) for (const g of kids(c)) v += horizontalOffset(g);
+      offsets.set(id, v);
+      return v;
+    };
+    // Not memoised: a rib's auxiliary point follows ribX as later ribs are placed.
+    const auxiliary = (id: ID): number => {
+      if (depth.get(id) === 1) return ribX;
+      const p = parentOf(id);
+      if (even(id)) return auxiliary(p) + ((Y(id) - Y(parentOf(p))) * hGap) / vGap;
+      const siblings = kids(p);
+      let sum = 0;
+      for (let i = siblings.indexOf(id); i < siblings.length; i++) sum += horizontalOffset(siblings[i]);
+      return X(p) - sum - size(p)[0] / 2;
+    };
+    const xs = new Map<ID, number>(),
+      ys = new Map<ID, number>();
+    const X = (id: ID): number => {
+      let v = xs.get(id);
+      if (v !== undefined) return v;
+      if (id === root) v = size(id)[0] / 2;
+      else if (even(id)) v = auxiliary(id) + horizontalOffset(id) + size(id)[0] / 2;
+      else v = auxiliary(id) + ((Y(id) - Y(parentOf(id))) * hGap) / vGap;
+      xs.set(id, v);
+      return v;
+    };
+    const parentY = (id: ID) => Y(parentOf(id));
+    const below = (id: ID) => (even(id) ? parentY(id) : Y(id));
+    const Y = (id: ID): number => {
+      let v = ys.get(id);
+      if (v !== undefined) return v;
+      if (id === root) v = height / 2;
+      else if (!even(id)) {
+        const list = kids(id);
+        if (!list.length) v = parentY(id) + vGap;
+        else {
+          const last = list[list.length - 1];
+          if (!kids(last).length) v = Y(last) + vGap;
+          else {
+            const all = descendants(id);
+            v = below(all[all.length - 1]) + vGap;
+          }
+        }
+      } else {
+        const siblings = kids(parentOf(id));
+        const index = siblings.indexOf(id);
+        if (index === 0) v = parentY(parentOf(id)) + vGap;
+        else {
+          const prev = siblings[index - 1];
+          if (!kids(prev).length) v = Y(prev) + vGap;
+          else v = Math.max(...descendants(prev).map(below)) + vGap;
+        }
       }
-      const height = Math.max(finite(config.categoryDistance, 200), (branch.length + 1) * rowHeight);
-      const slope = Math.min(height, Math.max(100, maxW * 0.8));
-      const spine = cursor - maxW * 0.75 - pad;
-      add(id, spine - slope, y0 + side * height, [spine, y0]);
-      for (const [k, [item, d]] of branch.entries()) {
-        const f = 1 - (k + 1) / (branch.length + 1);
-        const meet = spine - slope * f,
-          y = y0 + side * height * f;
-        add(item, meet - maxW * 0.65 - indent * d, y, [meet, y]);
+      ys.set(id, v);
+      return v;
+    };
+
+    const placed: { id: ID; x: number; y: number }[] = [],
+      routed: { id: ID; node: ID; point: Point }[] = [];
+    let tmpRibX = 0;
+    // Post-order, children first, as in G6: placing a rib moves ribX for the next one.
+    const stack: [ID, boolean][] = [[root, false]];
+    while (stack.length) {
+      const [id, done] = stack.pop()!;
+      if (!done) {
+        stack.push([id, true]);
+        for (let i = kids(id).length - 1; i >= 0; i--) stack.push([kids(id)[i], false]);
+        continue;
       }
-      extent = Math.max(extent, height);
-      cursor -= Math.max(finite(config.categoryGap, 180), slope + maxW * 1.45 + indent * depth + pad);
+      const y = Y(id),
+        x = X(id);
+      placed.push({ id, x, y });
+      if (id === root) continue;
+      const edge = incoming.get(id);
+      if (edge !== undefined)
+        routed.push({ id: edge, node: id, point: [auxiliary(id), even(id) ? y : parentY(id)] });
+      tmpRibX = Math.max(tmpRibX, x + ribSep(id));
+      if (depth.get(id) === 1) ribX = tmpRibX;
     }
-    // Upper bound for the next tree's height also accounts for asymmetric forests.
-    y0 += extent + Math.max(finite(config.categoryDistance, 200), nodes.length * rowHeight) + rowHeight;
+
+    // Odd-indexed ribs and their branches go above the spine.
+    const flipped = new Set<ID>();
+    for (const [i, rib] of kids(root).entries())
+      if (i % 2) for (const id of [rib, ...descendants(rib)]) flipped.add(id);
+    const rootY = height / 2;
+    let minY = Infinity;
+    for (const p of placed) {
+      if (flipped.has(p.id)) p.y = 2 * rootY - p.y;
+      minY = Math.min(minY, p.y);
+    }
+    for (const r of routed) if (flipped.has(r.node)) r.point[1] = 2 * rootY - r.point[1];
+    // Further trees are stacked below the previous one.
+    const dy = top === -Infinity ? 0 : top + vGap * 2 - minY;
+    const mirror = config.direction !== 'LR';
+    const fx = (x: number) => (mirror ? width - x : x);
+    for (const p of placed) {
+      output.push({ id: p.id, x: fx(p.x), y: p.y + dy });
+      top = Math.max(top, p.y + dy);
+    }
+    for (const r of routed) paths.push({ id: r.id, controlPoints: [[fx(r.point[0]), r.point[1] + dy]] });
   }
-  if (output.length !== nodes.length) fail('Fishbone layout detected a cycle');
   return { nodes: output, edges: paths };
 }

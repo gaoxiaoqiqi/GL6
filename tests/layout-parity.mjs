@@ -5,13 +5,12 @@ import { launch } from '../scripts/browser.mjs';
 // Deterministic layouts must match to 1% of the drawing's diagonal. Force and random
 // layouts are only checked for finite, distinct positions, because their seeds differ.
 // GL6 centres dagre and the indented trees in the canvas, so positions are compared
-// relative to each drawing's bounding-box centre.
+// relative to each drawing's bounding-box centre. Cases marked `absolute` must also
+// match G6's canvas coordinates and edge control points to 0.01 px.
 const intentional = {
   'compact-box radial':
     'GL6 projects radial trees itself, avoiding the in-place projection of @antv/hierarchy',
   'dendrogram radial': 'same as compact-box radial',
-  fishbone: 'GL6 has its own fishbone placement with categoryGap and itemGap options',
-  'fishbone LR': 'same as fishbone',
 };
 const browser = await launch();
 const page = await browser.newPage({ viewport: { width: 1400, height: 700 } });
@@ -28,7 +27,8 @@ for (let i = 0; i < count; i++) {
   const r = await page.evaluate(async (i) => {
     const c = makeCases()[i];
     const ids = c.data.nodes.map((n) => n.id);
-    const out = { name: c.name, stochastic: !!c.stochastic };
+    const out = { name: c.name, stochastic: !!c.stochastic, absolute: !!c.absolute };
+    const edgeIds = (c.data.edges || []).map((e) => e.id);
     const run = async (Lib, container) => {
       const g = new Lib.Graph({
         container,
@@ -38,16 +38,28 @@ for (let i = 0; i < count; i++) {
         data: JSON.parse(JSON.stringify(c.data)),
         layout: { ...c.layout },
         node: { style: { size: 20 } },
+        ...(c.edgeType && { edge: { type: c.edgeType } }),
       });
       try {
         await g.render();
-        return Object.fromEntries(ids.map((id) => [id, g.getElementPosition(id).slice(0, 2)]));
+        const nodes = Object.fromEntries(ids.map((id) => [id, g.getElementPosition(id).slice(0, 2)]));
+        if (!c.absolute) return nodes;
+        const edges = Object.fromEntries(
+          edgeIds.map((id) => [id, (g.getEdgeData(id).style?.controlPoints || []).map((p) => p.slice(0, 2))]),
+        );
+        return { nodes, edges };
       } finally {
         g.destroy();
       }
     };
     out.g6 = await run(G6, 'a');
     out.gl6 = await run(GL6, 'b');
+    if (out.absolute) {
+      out.g6Edges = out.g6.edges;
+      out.gl6Edges = out.gl6.edges;
+      out.g6 = out.g6.nodes;
+      out.gl6 = out.gl6.nodes;
+    }
     return out;
   }, i);
   const box = (P) => {
@@ -76,6 +88,22 @@ for (let i = 0; i < count; i++) {
     line = (share * 100).toFixed(2) + '%';
     if (intentional[r.name]) line += ' (intentional: ' + intentional[r.name] + ')';
     else if (share > 0.01) failures.push(r.name + ' differs from G6 by ' + line);
+    if (r.absolute) {
+      let drift = 0;
+      for (const id of Object.keys(r.g6))
+        drift = Math.max(drift, Math.hypot(r.g6[id][0] - r.gl6[id][0], r.g6[id][1] - r.gl6[id][1]));
+      for (const id of Object.keys(r.g6Edges)) {
+        const a = r.g6Edges[id],
+          b = r.gl6Edges[id];
+        if (a.length !== b.length) {
+          failures.push(r.name + ': edge ' + id + ' has ' + b.length + ' control points, G6 has ' + a.length);
+          continue;
+        }
+        a.forEach((p, k) => (drift = Math.max(drift, Math.hypot(p[0] - b[k][0], p[1] - b[k][1]))));
+      }
+      line += ', absolute ' + drift.toFixed(2) + 'px';
+      if (drift > 0.01) failures.push(r.name + ' is ' + drift.toFixed(2) + 'px from G6 canvas coordinates');
+    }
   }
   console.log(r.name.padEnd(32), line);
 }
