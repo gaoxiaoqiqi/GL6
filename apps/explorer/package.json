@@ -1,0 +1,30 @@
+{
+  "name": "gl6-neo4j-explorer",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "check": "tsc --noEmit",
+    "test": "vitest run --dir tests/unit",
+    "test:e2e": "node tests/e2e.mjs",
+    "seed": "node scripts/seed.mjs",
+    "bench": "node tests/bench.mjs"
+  },
+  "dependencies": {
+    "gl6": "file:../..",
+    "neo4j-driver": "6.3.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "typescript": "5.9.3",
+    "vite": "8.4.3",
+    "vitest": "5.1.2"
+  }
+}
