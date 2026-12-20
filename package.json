@@ -2,6 +2,14 @@
   "name": "gl6",
   "version": "0.1.0",
   "description": "Interactive 2D graphs with a WebGL2 renderer and a G6-style TypeScript API",
+  "homepage": "https://gaoxiaoqiqi.github.io/GL6/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gaoxiaoqiqi/GL6.git"
+  },
+  "bugs": {
+    "url": "https://github.com/gaoxiaoqiqi/GL6/issues"
+  },
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -73,7 +81,8 @@
     "test:gallery:ui": "node tests/gallery-ui.mjs",
     "test:gallery:ui:matrix": "node tests/gallery-ui-matrix.mjs",
     "verification:report": "node scripts/verification-view.mjs",
-    "test:verification": "node tests/verification-view.mjs"
+    "test:verification": "node tests/verification-view.mjs",
+    "test:layout-parity": "node tests/layout-parity.mjs"
   },
   "devDependencies": {
     "@antv/g-webgl": "2.1.4",
@@ -90,5 +99,9 @@
     "rbush": "4.0.1",
     "typescript": "5.9.3"
   },
-  "license": "Apache-2.0"
+  "license": "Apache-2.0",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
 }

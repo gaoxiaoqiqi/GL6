@@ -64,7 +64,8 @@ export const tooltip: PluginFactory = (graph, config) => {
     if (node.style.display !== 'none') at(node, graph, e, config.offset ?? 12);
   };
   const show = async (e: InputEventData) => {
-    if (e.targetType === 'canvas' || !applies(config, e)) {
+    // A listener that ran earlier for the same event may have removed the target.
+    if (e.targetType === 'canvas' || !graph.model.index.get(e.target.id) || !applies(config, e)) {
       hide();
       return;
     }
@@ -135,6 +136,8 @@ export const contextmenu: PluginFactory = (graph, config) => {
           hide();
           if (config.onClick) config.onClick(item.value, item, e.target, e);
           else if (item.value === 'fit') void graph.fitView();
+          // The menu can outlive its target while it is open.
+          else if (!graph.model.index.get(id) || graph.getElementVisibility(id) !== 'visible') return;
           else if (item.value === 'focus') void graph.focusElement(id);
           else if (item.value === 'hide') void graph.hideElement(id);
         },

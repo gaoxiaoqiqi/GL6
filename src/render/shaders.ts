@@ -50,7 +50,14 @@ void main(){
   vec4 info=nodeData(attributes.x,1);
   float px=pixelSize();
   vec2 halfSize=node.zw*0.5;
-  vLocal=corner()*(halfSize+attributes.y*.5+attributes.z+px);
+  // A diamond's stroke and halo end in mitered tips that reach past the body
+  // by more than their width. Size the quad for them or the tips are cut flat.
+  vec2 pad=vec2(attributes.y*.5+attributes.z);
+  if(info.x>1.5){
+    vec2 h=max(vec2(.00001),halfSize);
+    pad*=length(1.0/h)*h;
+  }
+  vLocal=corner()*(halfSize+pad+px);
   vSize=vec4(halfSize,info.x,info.y);
   vParams=vec4(attributes.y,attributes.z,px,attributes.w);
   vFill=fill;vStroke=stroke;vHalo=halo;
@@ -69,8 +76,11 @@ void main(){
   vec2 p=abs(vLocal),h=max(vec2(.00001),vSize.xy);
   float d;
   if(vSize.z<.5){
+    // First-order distance to the ellipse: the implicit value over its gradient.
+    // Scaling by the shorter radius alone thickens strokes toward the long axis.
     vec2 norm=p/h;
-    d=(length(norm)-1.0)*min(h.x,h.y);
+    float k=length(norm);
+    d=k<.00001?-min(h.x,h.y):(k-1.0)*k/length(norm/h);
   }else if(vSize.z<1.5){
     float r=min(vSize.w,min(h.x,h.y));
     vec2 q=p-h+r;

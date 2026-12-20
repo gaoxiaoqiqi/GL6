@@ -221,8 +221,14 @@ test('all layout workers, cancellation and main-thread fallback', async (page) =
     await job;
     const preserved = JSON.stringify(old) === JSON.stringify(g.getElementPosition('a'));
     await g.layout({ type: 'circular', enableWorker: false });
-    return { outputs, workers, preserved, ticks };
+    // G6 callbacks cannot be cloned into a worker, so such stages run on the main thread.
+    let callback = 0;
+    await g.layout({ type: 'mindmap', direction: 'H', getSide: () => (callback++, 'left') });
+    const left = g.getElementPosition('b')[0] < g.getElementPosition('a')[0];
+    return { outputs, workers, preserved, ticks, callback, left };
   });
+  assert.ok(results.callback > 0);
+  assert.ok(results.left);
   assert.equal(results.workers, 20);
   assert.ok(results.ticks > 0);
   assert.equal(results.outputs.length, 19);
@@ -1494,6 +1500,111 @@ test('mixed edge styles promote per batch and return to identical plain pixels a
     ];
   });
   assert.deepEqual(steps, [true, 4, true, true, true, 1]);
+});
+test('layout callbacks run on the main thread and plain options keep the Worker', async (page) => {
+  await graph(page, { data });
+  const out = await page.evaluate(async () => {
+    const stages = [];
+    g.on('beforestagelayout', (e) => stages.push(e.data.worker));
+    const finite = () =>
+      g.getNodeData().every((d) => Number.isFinite(d.style.x) && Number.isFinite(d.style.y));
+    await g.layout({ type: 'd3-force', iterations: 8, collide: { radius: () => 30 } });
+    const force = finite();
+    await g.layout({ type: 'dagre', ranksepFunc: () => 40 });
+    const dagre = finite();
+    await g.layout({ type: 'dagre', ranksep: 40, nodeSize: () => 30 });
+    return { stages, force, dagre, plain: finite() };
+  });
+  assert.deepEqual(out, { stages: [false, false, true], force: true, dagre: true, plain: true });
+});
+test('pointer events and menus skip an element removed since the last draw', async (page) => {
+  await graph(page, { data, behaviors: ['hover-activate'], plugins: ['tooltip', 'contextmenu'] });
+  await page.mouse.move(40 + 360, 30 + 130);
+  await wait(page, () => getComputedStyle(document.querySelector('.gl6-tooltip')).display === 'block');
+  await page.mouse.click(40 + 360, 30 + 130, { button: 'right' });
+  const seen = await page.evaluate(() => {
+    window.seen = [];
+    g.on('node:pointerenter', (e) => seen.push(e.target.id));
+    g.on('node:pointermove', (e) => seen.push(e.target.id));
+    // No draw follows: the scene still holds both nodes.
+    g.removeNodeData(['a', 'b']);
+    return document.querySelectorAll('.gl6-contextmenu button').length;
+  });
+  assert.equal(seen, 2);
+  await page.locator('.gl6-contextmenu button').first().click();
+  await page.mouse.move(40 + 120, 30 + 130, { steps: 3 });
+  await page.mouse.move(40 + 362, 30 + 132, { steps: 3 });
+  const after = await page.evaluate(() => ({
+    seen,
+    tooltip: getComputedStyle(document.querySelector('.gl6-tooltip')).display,
+    nodes: g.getNodeData().map((d) => d.id),
+  }));
+  assert.deepEqual(after, { seen: [], tooltip: 'none', nodes: ['c'] });
+});
+test('ellipse strokes and halos keep their width at every angle, diamond tips are not cut off', async (page) => {
+  await graph(page, {
+    background: '#ffffff',
+    data: {
+      nodes: [
+        {
+          id: 'stroke',
+          type: 'ellipse',
+          style: { x: 200, y: 100, size: [240, 40], fill: '#0000ff', stroke: '#ff0000', lineWidth: 8 },
+        },
+        {
+          id: 'halo',
+          type: 'ellipse',
+          style: {
+            x: 200,
+            y: 250,
+            size: [240, 40],
+            fill: '#0000ff',
+            lineWidth: 0,
+            halo: true,
+            haloStroke: '#ff0000',
+            haloStrokeOpacity: 1,
+            haloLineWidth: 6,
+          },
+        },
+        {
+          id: 'tips',
+          type: 'diamond',
+          style: { x: 550, y: 250, size: [200, 40], fill: '#0000ff', stroke: '#ff0000', lineWidth: 8 },
+        },
+      ],
+    },
+  });
+  const runs = await page.evaluate(async () => {
+    const image = new Image();
+    image.src = await g.toDataURL({ pixelRatio: 1 });
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = image.width;
+    canvas.height = image.height;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(image, 0, 0);
+    // Count stroke-colored pixels on a ray that leaves a shape through its outline.
+    const red = (x, y, dx, dy, n) => {
+      let count = 0;
+      for (let i = 0; i < n; i++) {
+        const [r, green, b] = ctx.getImageData(x + dx * i, y + dy * i, 1, 1).data;
+        if (r > 200 && green < 80 && b < 80) count++;
+      }
+      return count;
+    };
+    return {
+      strokeTip: red(260, 100, 1, 0, 100),
+      strokeTop: red(200, 100, 0, -1, 60),
+      haloTip: red(260, 250, 1, 0, 100),
+      haloTop: red(200, 250, 0, -1, 60),
+      // A mitered 8 px stroke on a 200 by 40 diamond crosses the long axis for about 41 px.
+      diamondTip: red(610, 250, 1, 0, 100),
+    };
+  });
+  for (const key of ['strokeTip', 'strokeTop'])
+    assert.ok(Math.abs(runs[key] - 8) <= 1, key + ' ' + runs[key]);
+  for (const key of ['haloTip', 'haloTop']) assert.ok(Math.abs(runs[key] - 6) <= 1, key + ' ' + runs[key]);
+  assert.ok(runs.diamondTip >= 37, 'diamondTip ' + runs.diamondTip);
 });
 // More scenarios are registered here.
 let failed = 0;

@@ -19,11 +19,14 @@ export interface LayoutNode {
   vgap?: number;
   fx?: number;
   fy?: number;
+  /** The node's own data, so that G6 callbacks and expressions such as 'node.data.cluster' can read it. */
+  data?: Record<string, unknown>;
 }
 export interface LayoutJob {
   nodes: LayoutNode[];
   edges: { id: ID; source: ID; target: ID; weight?: number }[];
   config: LayoutConfig;
+  spacingSet?: boolean;
 }
 export function prepareJob(graph: Graph, options: LayoutConfig): LayoutJob {
   const [w, h] = graph.getSize();
@@ -72,6 +75,7 @@ export function prepareJob(graph: Graph, options: LayoutConfig): LayoutJob {
           : finite(nodeSpacing, 10),
       hgap: !isCombo && typeof getHGap === 'function' ? getHGap(raw) : undefined,
       vgap: !isCombo && typeof getVGap === 'function' ? getVGap(raw) : undefined,
+      data: raw.data,
     };
     if (compound && isCombo) {
       node.insets = padding(v.style.padding);
@@ -88,5 +92,5 @@ export function prepareJob(graph: Graph, options: LayoutConfig): LayoutJob {
     if (a !== b && ids.has(a) && ids.has(b))
       edges.push({ id: e.id, source: a, target: b, weight: finite(graph.model.get(e.id).data?.weight, 1) });
   }
-  return { nodes, edges, config };
+  return { nodes, edges, config, spacingSet: nodeSpacing != null };
 }

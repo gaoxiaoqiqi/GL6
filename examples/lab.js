@@ -691,7 +691,9 @@ function inspect() {
         button(
           d.style?.collapsed ? '展开' : '折叠',
           async () => {
-            await (d.style?.collapsed ? graph.expandElement(active) : graph.collapseElement(active));
+            // Read the live state: this panel is only rebuilt when the fold has finished.
+            const collapsed = graph.getElementData(active).style?.collapsed;
+            await (collapsed ? graph.expandElement(active) : graph.collapseElement(active));
             inspect();
           },
           'layout',

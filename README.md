@@ -26,10 +26,10 @@
 
 ## 在项目里安装
 
-将交付的压缩包放进消费项目，运行下面的命令。包中包含运行所需的依赖和 Worker，安装无需 G6。
+在项目中从 npm 安装。包中包含运行所需的依赖和 Worker，安装无需 G6。也可以把 GitHub Release 中的 `gl6-<版本>.tgz` 放进项目，用 `npm install ./gl6-<版本>.tgz` 离线安装。
 
 ```sh
-npm install ./gl6-0.1.0.tgz
+npm install gl6
 ```
 
 在页面中准备一个有宽高的容器。
@@ -111,6 +111,10 @@ git push origin v0.1.0
 ```
 
 [Release 流水线](./.github/workflows/release.yml)会执行 `npm run release:local`，生成完整源码包 `GL6-<版本>.zip`、离线示例包 `GL6-<版本>-demo.zip`、npm 包 `gl6-<版本>.tgz` 和 `SHA256SUMS.txt`，并发布到同名 GitHub Release。标签与版本不一致，或提交的验证、基准报告与当前构建不匹配时，流水线会失败。带 `-` 的标签（如 `v0.2.0-rc.1`）发布为预发布版本。在 Actions 页手动运行时只打包并上传为构建产物，不创建 Release。
+
+同一标签还会单独构建、测试并把 `gl6` 发布到 npm（带 `-` 的标签发布到 `next`）。这一步需要仓库密钥 `NPM_TOKEN`，即 npm 的 Automation 令牌，不依赖上面的报告检查。
+
+推送到 `main` 后，[Pages 流水线](./.github/workflows/pages.yml)会构建示例库并发布到 <https://gaoxiaoqiqi.github.io/GL6/>。
 
 ## 使用边界
 
