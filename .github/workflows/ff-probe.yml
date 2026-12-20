@@ -9,7 +9,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        channel: [bundled, chromium, chrome]
+        channel: [bundled]
+        rep: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,10 +21,9 @@ jobs:
           CHROME_CHANNEL: ${{ matrix.channel }}
           BROWSER: chrome
           TEST_TIMEOUT: '30000'
-          FILTER: tree editor
         run: node tests/gallery-ui.mjs
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ui-${{ matrix.channel }}
+          name: ui-${{ matrix.channel }}-${{ matrix.rep }}
           path: .temp/gallery/ui
