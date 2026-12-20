@@ -2354,3 +2354,10 @@ dialog::backdrop {
     scroll-behavior: auto !important;
   }
 }
+/* Chinese headings read cramped with the negative tracking that suits Latin display type. */
+html:lang(zh) :is(.hero-copy h1, .block-title, .catalog section h2, .prose h1) {
+  letter-spacing: 0.02em;
+}
+html:lang(zh) .hero-copy h1 {
+  line-height: 1.12;
+}
