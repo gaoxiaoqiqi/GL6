@@ -77,17 +77,18 @@ jobs:
         run: npm ci
 
       - name: Install Playwright browsers
-        # Google Chrome (the chrome channel) comes with the runner image; install it if it is missing.
-        run: |
-          npx playwright install --with-deps chromium firefox webkit
-          google-chrome --version || npx playwright install --with-deps chrome
+        run: npx playwright install --with-deps chromium firefox webkit
 
       - name: Verify in Chrome, Firefox and WebKit
         # Rebuilds the bundle and rewrites reports/verification and reports/compat.json for it.
         # Headless Firefox gets no WebGL without a GPU, so Firefox runs headed on a virtual display
         # (Mesa llvmpipe), with a window manager so that real fullscreen can resize its window.
         # TEST_TIMEOUT gives the software renderers more time on the stress pages.
+        # Chrome runs as Playwright's pinned Chrome for Testing rather than the runner's Google Chrome,
+        # whose version moves with the image (Chrome 159 sized the mobile-emulated gallery preview at
+        # half width; 158 and 160 do not).
         env:
+          CHROME_CHANNEL: chromium
           HEADED: firefox
           TEST_TIMEOUT: '30000'
         run: |
