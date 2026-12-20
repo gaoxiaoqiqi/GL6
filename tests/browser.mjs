@@ -889,7 +889,11 @@ test('delayed font and image loading, background lifetime and reusable avatar at
   assert.equal(values.ready, 'loaded');
   assert.ok(values.tail <= 1);
   assert.equal(requests, 1);
-  assert.deepEqual(values.rgba, [22, 160, 133, 255]);
+  // Software rasterizers (Mesa llvmpipe) can round the composited colour one step differently.
+  assert.ok(
+    values.rgba.every((v, i) => Math.abs(v - [22, 160, 133, 255][i]) <= 1),
+    'Unexpected avatar colour ' + values.rgba,
+  );
 });
 test('cross-screen edges, tile seams, size guard and PNG coordinate fidelity', async (page) => {
   await graph(page, {
