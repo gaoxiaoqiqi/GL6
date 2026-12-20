@@ -10,7 +10,8 @@ const browser = await launch();
 const server = await serve();
 const errors = [];
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
-page.setDefaultTimeout(5500);
+// TEST_TIMEOUT gives a slow software-rendering CI runner more time for the 10,000-node stress page.
+page.setDefaultTimeout(Number(process.env.TEST_TIMEOUT) || 5500);
 page.on('pageerror', (e) => {
   errors.push(e.message);
   console.error(e);

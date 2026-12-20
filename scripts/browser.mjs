@@ -15,6 +15,9 @@ export async function launch(engine = process.env.BROWSER || 'chrome') {
     mkdirSync(home, { recursive: true });
     opts.env = { ...process.env, CFFIXED_USER_HOME: home };
   }
+  // Headless Firefox on a machine without a GPU (such as a CI runner) blocks WebGL unless forced;
+  // it then renders with Mesa's software rasterizer.
+  if (engine === 'firefox') opts.firefoxUserPrefs = { 'webgl.force-enabled': true };
   if (chrome || engine === 'chromium')
     opts.args = [
       '--enable-precise-memory-info',

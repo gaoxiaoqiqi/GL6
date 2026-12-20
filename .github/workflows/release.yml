@@ -84,13 +84,15 @@ jobs:
 
       - name: Verify in Chrome, Firefox and WebKit
         # Rebuilds the bundle and rewrites reports/verification and reports/compat.json for it.
+        env:
+          TEST_TIMEOUT: '30000'
         run: npm run verify
 
       - name: Upload verification report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: verification-${{ env.RELEASE_TAG || github.ref_name }}
+          name: verification-${{ env.RELEASE_TAG || github.run_id }}
           path: |
             reports/verification
             reports/compat.json
@@ -108,7 +110,7 @@ jobs:
       - name: Upload workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: gl6-${{ env.RELEASE_TAG || github.ref_name }}
+          name: gl6-${{ env.RELEASE_TAG || github.run_id }}
           path: artifacts/*
           if-no-files-found: error
 

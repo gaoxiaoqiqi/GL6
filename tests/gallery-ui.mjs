@@ -1131,7 +1131,7 @@ try {
     const started = Date.now();
     const record = { title };
     page = await browser.newPage({ viewport, deviceScaleFactor: 1, locale: 'zh-CN', acceptDownloads: true });
-    page.setDefaultTimeout(9000);
+    page.setDefaultTimeout(Number(process.env.TEST_TIMEOUT) || 9000);
     log = issuesFor(page, server.origin);
     try {
       await fn();
