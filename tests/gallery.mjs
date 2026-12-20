@@ -13,6 +13,7 @@ import {
   checkPixels,
   measureGraph,
   verifyLog,
+  slow,
 } from './gallery-helpers.mjs';
 
 const root = resolve(process.env.GALLERY_ROOT || '.');
@@ -138,9 +139,9 @@ async function checkEngine(engine, compact = false) {
               .map((el) => el.getAttribute('aria-label') || el.textContent),
           );
           assert.deepEqual(clipped, [], 'Off-screen control ' + clipped.join(', '));
-          await page.tap('#code', { timeout: 5000 });
-          await page.waitForSelector('#main.code-open .cm-content', { timeout: 4000 });
-          await page.tap('#preview', { timeout: 5000 });
+          await page.tap('#code', { timeout: slow(5000) });
+          await page.waitForSelector('#main.code-open .cm-content', { timeout: slow(4000) });
+          await page.tap('#preview', { timeout: slow(5000) });
           assert.equal(await page.locator('#main.code-open').count(), 0);
           record.compactTabs = true;
         } else if (engine === 'chrome' && metrics.controls) {
