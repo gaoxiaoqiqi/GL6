@@ -10,7 +10,7 @@ jobs:
       fail-fast: false
       matrix:
         channel: [bundled]
-        rep: [1, 2, 3]
+        rep: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
