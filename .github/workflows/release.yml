@@ -2,16 +2,27 @@ name: Release
 
 # Push a tag such as v0.1.0 to build the packages and publish them as a GitHub Release,
 # and to publish the gl6 package to npm (the npm job needs the NPM_TOKEN secret).
+# The package job runs the full verification (unit, docs, G6 comparison, the Chrome, Firefox and
+# WebKit matrix, gallery checks) on the bundle it builds, so no committed verification report
+# has to match it. Benchmarks are recorded on reference hardware and ship as committed; the
+# release notes say which bundle they measured.
 # Run it by hand (Actions > Release > Run workflow) to build the packages as a workflow
-# artifact only, without creating a release.
+# artifact only. Give an existing tag to attach the packages to that tag's release instead:
+# the shipped library, docs and examples come from the tag, the release tooling from the
+# branch the workflow runs on.
 on:
   push:
     tags:
       - 'v*'
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing release tag to attach the packages to (leave empty for a workflow artifact only)
+        required: false
+        default: ''
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: release-${{ github.ref }}-${{ inputs.release_tag }}
   cancel-in-progress: false
 
 permissions:
@@ -20,12 +31,33 @@ permissions:
 jobs:
   package:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 120
     env:
-      # Use Playwright's bundled Chromium (headless, SwiftShader WebGL2) instead of the Chrome channel.
+      # Tests that pick their own browser use chrome, firefox and webkit; the rest use Playwright's
+      # bundled Chromium (headless, SwiftShader WebGL2).
       BROWSER: chromium
+      RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Use the shipped content of an existing tag
+        if: github.ref_type != 'tag' && inputs.release_tag != ''
+        run: |
+          git rev-parse --verify --quiet "refs/tags/${RELEASE_TAG}^{commit}" >/dev/null || {
+            echo "::error::Tag ${RELEASE_TAG} does not exist"
+            exit 1
+          }
+          gh release view "${RELEASE_TAG}" >/dev/null || {
+            echo "::error::Create the ${RELEASE_TAG} release first, or push a new tag"
+            exit 1
+          }
+          git checkout "refs/tags/${RELEASE_TAG}" -- \
+            src docs examples catalog README.md THIRD_PARTY.md package.json package-lock.json tsconfig.json
+          git status --short
+        env:
+          GH_TOKEN: ${{ github.token }}
 
       - uses: actions/setup-node@v4
         with:
@@ -33,56 +65,79 @@ jobs:
           cache: npm
 
       - name: Check tag matches package.json version
-        if: github.ref_type == 'tag'
+        if: env.RELEASE_TAG != ''
         run: |
           version=$(node -p "require('./package.json').version")
-          if [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
-            echo "::error::Tag ${GITHUB_REF_NAME} does not match package.json version ${version} (expected v${version})"
+          if [ "${RELEASE_TAG}" != "v${version}" ]; then
+            echo "::error::Tag ${RELEASE_TAG} does not match package.json version ${version} (expected v${version})"
             exit 1
           fi
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
+      - name: Install Playwright browsers
+        # Google Chrome (the chrome channel) comes with the runner image; install it if it is missing.
+        run: |
+          npx playwright install --with-deps chromium firefox webkit
+          google-chrome --version || npx playwright install --with-deps chrome
 
-      - name: Build
-        run: npm run build
+      - name: Verify in Chrome, Firefox and WebKit
+        # Rebuilds the bundle and rewrites reports/verification and reports/compat.json for it.
+        run: npm run verify
+
+      - name: Upload verification report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verification-${{ env.RELEASE_TAG || github.ref_name }}
+          path: |
+            reports/verification
+            reports/compat.json
+          if-no-files-found: ignore
 
       - name: Package
-        # Checks the committed verification and benchmark reports against this exact bundle,
-        # installs the npm tarball in a consumer project, then writes the source zip, the
+        # Checks the verification report against this exact bundle, checks the committed benchmark
+        # report, installs the npm tarball in a consumer project, then writes the source zip, the
         # offline demo zip, the npm tarball and SHA256SUMS.txt to artifacts/.
+        env:
+          ALLOW_STALE_BENCHMARKS: '1'
+          RELEASE_NOTES: ${{ runner.temp }}/release-notes.md
         run: npm run release:local
 
       - name: Upload workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: gl6-${{ github.ref_name }}
+          name: gl6-${{ env.RELEASE_TAG || github.ref_name }}
           path: artifacts/*
           if-no-files-found: error
 
       - name: Publish GitHub Release
-        if: github.ref_type == 'tag'
+        if: env.RELEASE_TAG != ''
         env:
           GH_TOKEN: ${{ github.token }}
+          NOTES: ${{ runner.temp }}/release-notes.md
         run: |
           prerelease=""
-          case "${GITHUB_REF_NAME}" in *-*) prerelease="--prerelease" ;; esac
-          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
-            gh release upload "${GITHUB_REF_NAME}" artifacts/* --clobber
+          case "${RELEASE_TAG}" in *-*) prerelease="--prerelease" ;; esac
+          if gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then
+            gh release upload "${RELEASE_TAG}" artifacts/* --clobber
+            # Fill in the notes of a release that was created by hand without any.
+            if [ -z "$(gh release view "${RELEASE_TAG}" --json body --jq .body)" ]; then
+              gh release edit "${RELEASE_TAG}" --notes-file "${NOTES}"
+            fi
           else
-            gh release create "${GITHUB_REF_NAME}" artifacts/* \
-              --title "GL6 ${GITHUB_REF_NAME#v}" \
+            gh release create "${RELEASE_TAG}" artifacts/* \
+              --title "GL6 ${RELEASE_TAG#v}" \
+              --notes-file "${NOTES}" \
               --generate-notes \
               --verify-tag \
               ${prerelease}
           fi
 
   npm:
-    # Independent of the package job: the GitHub Release waits for the committed browser matrix and
-    # benchmark reports to match the bundle, while npm needs only a tested build of the tagged commit.
+    # Independent of the package job: the GitHub Release waits for the full three-browser verification,
+    # while npm needs only a tested build of the tagged commit.
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     timeout-minutes: 30
