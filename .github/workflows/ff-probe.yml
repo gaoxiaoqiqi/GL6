@@ -1,0 +1,37 @@
+name: FF probe (temporary)
+on:
+  push:
+    branches: [claude/project-thread-nm9ebg]
+    paths: [.github/workflows/ff-probe.yml]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [ignore, plain, wm]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npx playwright install --with-deps firefox
+      - if: matrix.mode == 'wm'
+        run: sudo apt-get install -y openbox
+      - name: probe
+        run: |
+          cat > probe.mjs <<'JS'
+          import { firefox } from 'playwright';
+          import { spawn } from 'node:child_process';
+          if (process.env.MODE === 'wm') { spawn('openbox', [], { stdio: 'ignore', detached: true }); await new Promise((r) => setTimeout(r, 1500)); }
+          const prefs = process.env.MODE === 'ignore' ? { 'full-screen-api.ignore-widgets': true } : {};
+          const b = await firefox.launch({ headless: false, firefoxUserPrefs: prefs });
+          const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
+          await p.setContent('<div id=d style="width:800px;height:600px;background:red"></div>');
+          await p.evaluate(() => document.getElementById('d').addEventListener('click', () => document.getElementById('d').requestFullscreen().catch((e) => (window.err = e.message))));
+          await p.click('#d');
+          await p.waitForTimeout(3000);
+          console.log(process.env.MODE, JSON.stringify(await p.evaluate(() => ({ fs: !!document.fullscreenElement, err: window.err, iw: innerWidth, ih: innerHeight, r: document.getElementById('d').getBoundingClientRect(), cw: document.getElementById('d').clientWidth, ch: document.getElementById('d').clientHeight }))));
+          await b.close();
+          process.exit(0);
+          JS
+          MODE=${{ matrix.mode }} xvfb-run -a node probe.mjs
