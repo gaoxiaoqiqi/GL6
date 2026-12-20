@@ -69,7 +69,7 @@ graph.setLayout({
 await graph.layout()
 ```
 
-`onTick` 仅对支持进度的力算法有效。传 `layout.animation: true` 时会按约 30 毫秒的最小间隔抽样应用中间位置。`stopLayout()` 终止 Worker，`pauseLayout()` 取消并记住布局配置，`await resumeLayout()` 使用当前坐标重新开始，算法内部动量不会保留。新任务、数据变更、拖动和销毁会使旧结果失效。自定义布局接收 AbortSignal，需要自行响应取消。主线程同步计算无法被强行中断。
+`onTick` 仅对支持进度的力算法有效。传 `layout.animation: true` 时会按约 30 毫秒的最小间隔抽样应用中间位置。布局算完后 Worker 不会立即销毁，同一页面的下一次布局直接复用，省去重新加载和预热的时间，空闲 30 秒后自动释放。`stopLayout()` 终止正在计算的 Worker，`pauseLayout()` 取消并记住布局配置，`await resumeLayout()` 使用当前坐标重新开始，算法内部动量不会保留。新任务、数据变更、拖动和销毁会使旧结果失效。自定义布局接收 AbortSignal，需要自行响应取消。主线程同步计算无法被强行中断。
 
 ### 树图和组合
 

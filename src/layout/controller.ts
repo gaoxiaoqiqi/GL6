@@ -25,25 +25,64 @@ function cloneable(value: unknown, seen = new Set<object>()): boolean {
     return !(typeof Node !== 'undefined' && value instanceof Node);
   return Object.values(value).every((item) => cloneable(item, seen));
 }
+/** A worker that has finished its job and can take the next one. */
+interface Parked {
+  worker: Worker;
+  timer: ReturnType<typeof setTimeout>;
+}
+// Starting a worker means parsing its script and running every solver cold, which
+// costs more than most layouts themselves. A worker that finished its job is kept
+// for the next layout, keyed by its script ('' is the embedded one), and is
+// released once it has been idle for a while.
+const parked = new Map<string, Parked>();
+const idleLimit = 30_000;
+function park(key: string, worker: Worker) {
+  const previous = parked.get(key);
+  if (previous) {
+    clearTimeout(previous.timer);
+    previous.worker.terminate();
+  }
+  const timer = setTimeout(() => {
+    if (parked.get(key)?.worker !== worker) return;
+    parked.delete(key);
+    worker.terminate();
+  }, idleLimit);
+  parked.set(key, { worker, timer });
+}
 async function runWorker(
   job: LayoutJob,
   signal: AbortSignal,
   url: string | URL | undefined,
   tick?: (r: LayoutResult) => void,
 ) {
-  const src =
-    url ??
-    URL.createObjectURL(
-      new Blob([(await import('./embedded.js')).workerSource], { type: 'text/javascript' }),
-    );
-  let worker: Worker | undefined;
+  const key = url ? String(url) : '';
+  let worker = parked.get(key)?.worker;
+  let blob: string | undefined;
+  // The worker is free again once it has answered, or if the job never reached it.
+  let free = false;
   try {
-    if (signal.aborted) return cancelled;
-    worker = new Worker(src);
+    if (worker) {
+      clearTimeout(parked.get(key)!.timer);
+      parked.delete(key);
+    } else {
+      const src =
+        url ??
+        (blob = URL.createObjectURL(
+          new Blob([(await import('./embedded.js')).workerSource], { type: 'text/javascript' }),
+        ));
+      if (signal.aborted) return cancelled;
+      worker = new Worker(src);
+    }
+    if (signal.aborted) {
+      free = true;
+      return cancelled;
+    }
+    const current = worker;
     const result = new Promise<LayoutResult>((resolve, reject) => {
-      worker!.onmessage = (e) => {
-        if (signal.aborted) return;
+      current.onmessage = (e) => {
         const { error, tick: value, result } = e.data;
+        if (!value) free = true;
+        if (signal.aborted) return;
         if (error) reject(new Error('[GL6 layout] ' + error));
         else if (value) {
           try {
@@ -53,7 +92,7 @@ async function runWorker(
           }
         } else resolve(result);
       };
-      worker!.onerror = (e) =>
+      current.onerror = (e) =>
         reject(
           new Error(
             '[GL6] Layout worker failed: ' +
@@ -61,13 +100,22 @@ async function runWorker(
               '. Use workerURL or enableWorker: false if your site restricts blob workers.',
           ),
         );
-      worker!.onmessageerror = () => reject(new Error('[GL6] Invalid worker response'));
-      worker!.postMessage({ job, progress: !!tick });
+      current.onmessageerror = () => reject(new Error('[GL6] Invalid worker response'));
+      try {
+        current.postMessage({ job, progress: !!tick });
+      } catch (error) {
+        free = true;
+        throw error;
+      }
     });
     return await raceCancellation(result, signal);
   } finally {
-    worker?.terminate();
-    if (!url) URL.revokeObjectURL(String(src));
+    if (worker) {
+      worker.onmessage = worker.onerror = worker.onmessageerror = null;
+      if (free) park(key, worker);
+      else worker.terminate();
+    }
+    if (blob) URL.revokeObjectURL(blob);
   }
 }
 export class LayoutController {

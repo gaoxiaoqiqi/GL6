@@ -4,12 +4,8 @@ import {
   ConcentricLayout,
   D3ForceLayout,
   DagreLayout,
-  ForceAtlas2Layout,
   ForceLayout,
-  FruchtermanLayout,
   GridLayout,
-  MDSLayout,
-  RadialLayout,
   type GraphNode,
   type GraphEdge,
 } from '@antv/layout';
@@ -26,6 +22,7 @@ import type { LayoutJob, LayoutNode } from './job.js';
 import { separate, fishbone } from './placement.js';
 import { radialTree } from './radial-tree.js';
 import { layoutCombos } from './compound.js';
+import { ForceAtlas2, Fruchterman, MDS, Radial } from './fast.js';
 import { fail, finite, padding } from '../core/util.js';
 
 const algorithms: Record<string, new (options: any) => any> = {
@@ -34,12 +31,12 @@ const algorithms: Record<string, new (options: any) => any> = {
   concentric: ConcentricLayout,
   'd3-force': D3ForceLayout,
   dagre: DagreLayout,
-  'force-atlas2': ForceAtlas2Layout,
+  'force-atlas2': ForceAtlas2,
   force: ForceLayout,
-  fruchterman: FruchtermanLayout,
+  fruchterman: Fruchterman,
   grid: GridLayout,
-  mds: MDSLayout,
-  radial: RadialLayout,
+  mds: MDS,
+  radial: Radial,
 };
 const trees: Record<string, (root: HierarchyData, options: any) => HierarchyNode> = {
   'compact-box': compactBox,
