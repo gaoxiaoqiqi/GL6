@@ -1,0 +1,40 @@
+name: FF probe (temporary)
+on:
+  push:
+    branches: [claude/project-thread-nm9ebg]
+    paths: [.github/workflows/ff-probe.yml]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [plain, mesa, xvfb, mesa-xvfb]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npx playwright install --with-deps firefox
+      - if: contains(matrix.mode, 'mesa')
+        run: sudo apt-get install -y libgl1-mesa-dri libegl-mesa0 libegl1 libgles2 && dpkg -l | grep -i mesa
+      - name: probe
+        run: |
+          cat > /tmp/p.mjs <<'JS'
+          import { firefox } from 'playwright';
+          const headless = !process.env.DISPLAY;
+          for (const prefs of [{}, { 'webgl.force-enabled': true }, { 'webgl.force-enabled': true, 'webgl.disable-fail-if-major-performance-caveat': true, 'gfx.webrender.software': true }]) {
+            const b = await firefox.launch({ headless, firefoxUserPrefs: prefs });
+            const p = await b.newPage();
+            const r = await p.evaluate(() => {
+              const c = document.createElement('canvas');
+              const msgs = [];
+              c.addEventListener('webglcontextcreationerror', (e) => msgs.push(e.statusMessage));
+              const gl = c.getContext('webgl2');
+              return { ok: !!gl, renderer: gl && gl.getParameter(gl.RENDERER), msgs };
+            });
+            console.log(headless ? 'headless' : 'headed', JSON.stringify(prefs), JSON.stringify(r));
+            await b.close();
+          }
+          JS
+          cp /tmp/p.mjs ./probe.mjs
+          if [[ "${{ matrix.mode }}" == *xvfb* ]]; then xvfb-run -a node probe.mjs; else node probe.mjs; fi
