@@ -84,9 +84,12 @@ jobs:
 
       - name: Verify in Chrome, Firefox and WebKit
         # Rebuilds the bundle and rewrites reports/verification and reports/compat.json for it.
+        # Headless Firefox gets no WebGL without a GPU, so Firefox runs headed on a virtual display
+        # (Mesa llvmpipe). TEST_TIMEOUT gives the software renderers more time on the stress pages.
         env:
+          HEADED: firefox
           TEST_TIMEOUT: '30000'
-        run: npm run verify
+        run: xvfb-run -a npm run verify
 
       - name: Upload verification report
         if: always()
