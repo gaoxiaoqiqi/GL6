@@ -1,6 +1,6 @@
 # 从 AntV G6 5.1.1 迁移
 
-[使用手册](./api.md) · [扩展和布局](./extensions.md) · [验收记录](./testing.md)
+[迁移入门](./getting-started-from-g6.md) · [使用手册](./api.md) · [扩展和布局](./extensions.md) · [验收记录](./testing.md)
 
 GL6 用独立的图模型、场景、拾取和 WebGL2 后端提供 G6 风格接口。`@gaoxiaoqiqi/gl6/g6` 与 `@gaoxiaoqiqi/gl6` 导出同一个 Graph 构造器，应用中所有实例共用同一个全局注册表。没有把 `@antv/g6` 和 `@antv/g-webgl` 作为产品运行依赖。
 
