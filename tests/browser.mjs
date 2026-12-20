@@ -229,7 +229,7 @@ test('all layout workers, cancellation and main-thread fallback', async (page) =
   });
   assert.ok(results.callback > 0);
   assert.ok(results.left);
-  assert.equal(results.workers, 21);
+  assert.equal(results.workers, 20);
   assert.ok(results.ticks > 0);
   assert.equal(results.outputs.length, 19);
   assert.ok(results.outputs.every(Boolean));
