@@ -85,11 +85,14 @@ jobs:
       - name: Verify in Chrome, Firefox and WebKit
         # Rebuilds the bundle and rewrites reports/verification and reports/compat.json for it.
         # Headless Firefox gets no WebGL without a GPU, so Firefox runs headed on a virtual display
-        # (Mesa llvmpipe). TEST_TIMEOUT gives the software renderers more time on the stress pages.
+        # (Mesa llvmpipe), with a window manager so that real fullscreen can resize its window.
+        # TEST_TIMEOUT gives the software renderers more time on the stress pages.
         env:
           HEADED: firefox
           TEST_TIMEOUT: '30000'
-        run: xvfb-run -a npm run verify
+        run: |
+          sudo apt-get install -y --no-install-recommends openbox
+          xvfb-run -a -s '-screen 0 1920x1080x24' sh -c 'openbox & sleep 1; npm run verify'
 
       - name: Upload verification report
         if: always()

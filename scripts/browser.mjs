@@ -11,10 +11,6 @@ export async function launch(engine = process.env.BROWSER || 'chrome') {
   // WebGL on a machine without a GPU, such as a CI runner, so CI runs it headed under Xvfb.
   const headed = process.env.HEADED === '1' || (process.env.HEADED || '').split(',').includes(engine);
   const opts = { headless: !headed };
-  // Without a window manager (Xvfb on CI) Firefox never finishes resizing its window for fullscreen;
-  // keep the Fullscreen API inside the existing window there.
-  if (engine === 'firefox' && headed && process.env.CI)
-    opts.firefoxUserPrefs = { 'full-screen-api.ignore-widgets': true };
   if (chrome) opts.channel = 'chrome';
   if (engine === 'firefox' && process.platform === 'darwin') {
     // Keep Firefox's app-data as well as its test profile isolated from the user's home.
