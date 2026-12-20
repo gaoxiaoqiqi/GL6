@@ -9,6 +9,13 @@
     body = $('#body'),
     search = $('#search'),
     info = $('#info');
+  // The Neo4j explorer (apps/explorer) is published next to the examples on GitHub Pages; #demo opens
+  // its built-in sample graph. The offline zip and local previews do not carry it, so they link to Pages.
+  const EXPLORER =
+    (location.hostname.endsWith('github.io')
+      ? '../../explorer/'
+      : 'https://gaoxiaoqiqi.github.io/GL6/explorer/') + '#demo';
+  $('#explorer-link').href = EXPLORER;
   const messages = {
     menu: ['切换目录', 'Menu'],
     find: ['搜索示例和文档', 'Search examples & docs'],
@@ -23,6 +30,11 @@
     analysisShort: ['最短路径、PageRank 与时间轴', 'Shortest paths, PageRank, timeline'],
     stress: ['大图测试', 'Stress test'],
     stressShort: ['1,000 至 100,000 个节点', '1,000 to 100,000 nodes'],
+    explorer: ['Neo4j 图浏览器', 'Neo4j explorer'],
+    explorerShort: [
+      '搜索、逐跳展开、最短路径与社区发现，内置 3,000 节点示例图，也可连接你自己的 Neo4j',
+      'Search, expand hop by hop, find paths and communities. Built-in 3,000-node sample, or connect your own Neo4j',
+    ],
     theme: ['切换深浅主题', 'Toggle dark mode'],
     language: ['English', '中文'],
     origin: ['打开 G6 参考目录', 'Open G6 reference'],
@@ -312,6 +324,7 @@
         ['../playground.html', t('playground')],
         ['../analysis.html', t('analysis')],
         ['../stress.html', t('stress')],
+        [EXPLORER, t('explorer')],
       ]
         .map(([url, text]) => '<a href="' + url + '" class="navitem">' + text + '</a>')
         .join('') +
@@ -761,14 +774,17 @@
       t('demosLead') +
       '</p><div class="demos">' +
       [
+        [EXPLORER, 'explorer', '../../docs/explorer.png', 'featured'],
         ['../index.html', 'lab', '../../docs/workbench.png'],
         ['../playground.html', 'playground', '../../docs/playground.png'],
         ['../analysis.html', 'analysis', '../../docs/analysis.png'],
         ['../stress.html', 'stress', './thumbs/performance-massive-data-60000.jpg'],
       ]
         .map(
-          ([url, key, image]) =>
-            '<a class="demo reveal" href="' +
+          ([url, key, image, extra]) =>
+            '<a class="demo reveal' +
+            (extra ? ' ' + extra : '') +
+            '" href="' +
             url +
             '"><span class="demo-shot"><img loading="lazy" src="' +
             image +

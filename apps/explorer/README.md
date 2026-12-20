@@ -4,6 +4,8 @@ A browser app that connects to any Neo4j 5.x database, reads its schema, and let
 
 ![The explorer with a betweenness ranking on the sample graph](./screenshot.png)
 
+**Try it online:** <https://gaoxiaoqiqi.github.io/GL6/explorer/#demo> opens on the built-in company network, no database needed. The same page connects to your own Neo4j over `neo4j+s://` or to one on `localhost`.
+
 The canvas holds a working subgraph, never the database. Every action either pulls a bounded slice of Neo4j into that subgraph or analyzes the slice already there.
 
 ## Run it
@@ -32,7 +34,7 @@ No database at hand? The connect dialog offers two in-memory samples, and everyt
 - **Company network** (`#demo` or `#demo-companies`): about 3,000 nodes and 11,000 relationships over 9 labels and 14 relationship types. It has companies, funds, investors, founders, products, cities, countries and industries. Two mega-funds with about 630 links each are there to try the supernode guard. Funding rounds give parallel relationships between the same pair, and some nodes carry two labels.
 - **Small film graph** (`#demo-films`): the same graph the tests seed into Neo4j.
 
-The database menu in the top bar switches between them. `VITE_PREVIEW=1 npm run build` makes a build that opens straight on the company network, for hosting where the page cannot open network connections.
+The database menu in the top bar switches between them. `VITE_PREVIEW=1 npm run build` makes a build that opens straight on the company network, for hosting where the page cannot open network connections. The GitHub Pages copy is an ordinary build, linked with `#demo`, so it can still connect to a real database.
 
 To load the small sample graph used by the tests into an empty database:
 
