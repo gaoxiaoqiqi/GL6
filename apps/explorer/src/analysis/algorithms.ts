@@ -1,7 +1,7 @@
 // On-canvas analysis. Community detection, components and PageRank come from
 // gl6/analysis. Degree, betweenness and closeness are not in GL6 0.1.0 yet, so
 // they live here until GL6 grows them (see "Gaps in GL6" in the design).
-import { GraphAnalyzer } from 'gl6/analysis';
+import { GraphAnalyzer } from '@gaoxiaoqiqi/gl6/analysis';
 
 export interface AnalysisInput {
   nodes: string[];

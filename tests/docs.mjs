@@ -28,7 +28,7 @@ for (const file of docs) {
   for (const [, snippet] of source.matchAll(/```ts\n([\s\S]*?)```/g)) {
     const types = /\b(?:const|let) graph\s*=/.test(snippet)
       ? ''
-      : 'declare const graph: import("gl6").Graph\n';
+      : 'declare const graph: import("@gaoxiaoqiqi/gl6").Graph\n';
     const path = dir + '/' + basename(file, '.md') + '-' + ++serial + '.ts';
     await writeFile(path, 'export {}\n' + types + snippet);
     names.push(path);

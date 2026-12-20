@@ -2,18 +2,18 @@
 
 [使用手册](./api.md) · [扩展和布局](./extensions.md) · [验收记录](./testing.md)
 
-GL6 用独立的图模型、场景、拾取和 WebGL2 后端提供 G6 风格接口。`gl6/g6` 与 `gl6` 导出同一个 Graph 构造器，应用中所有实例共用同一个全局注册表。没有把 `@antv/g6` 和 `@antv/g-webgl` 作为产品运行依赖。
+GL6 用独立的图模型、场景、拾取和 WebGL2 后端提供 G6 风格接口。`@gaoxiaoqiqi/gl6/g6` 与 `@gaoxiaoqiqi/gl6` 导出同一个 Graph 构造器，应用中所有实例共用同一个全局注册表。没有把 `@antv/g6` 和 `@antv/g-webgl` 作为产品运行依赖。
 
 ## 迁移步骤
 
-1. 在消费项目安装发行包。将 `Graph` 和通用类型的导入改为 `gl6/g6`，先保留现有的节点、边、组合、布局和交互配置。
+1. 在消费项目安装发行包。将 `Graph` 和通用类型的导入改为 `@gaoxiaoqiqi/gl6/g6`，先保留现有的节点、边、组合、布局和交互配置。
 2. 移除 G 的 `renderer`、`canvas` 等选项，保留具备明确尺寸的 DOM 容器。根据屏幕和数据量指定 `devicePixelRatio`。
 3. 运行配置诊断，再尝试 `strict: true`。动态回调的返回值、第三方扩展内部行为、所有插件或算法参数没有静态检查保证。
 4. 对自定义节点、快捷键、菜单、布局、导出各录一组业务操作。分别核对 ID、端点、状态、坐标转换、事件以及截图。逐个恢复需要的插件。
 5. 若消费项目依赖 G 的显示对象，使用 `parts`、局部命中函数或 HTML 部件重新表达，参见[自定义节点](./extensions.md)。
 
 ```ts
-import { Graph, diagnoseOptions, type GraphOptions } from 'gl6/g6'
+import { Graph, diagnoseOptions, type GraphOptions } from '@gaoxiaoqiqi/gl6/g6'
 
 const config: GraphOptions = {
   container: 'graph',

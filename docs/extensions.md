@@ -27,7 +27,7 @@
 下面的依赖图没有给定坐标。两个服务在同一个组合内从上到下排列。左侧的网关连向组内服务，布局时将其视为网关到整组的连线。
 
 ```ts
-import { Graph } from 'gl6'
+import { Graph } from '@gaoxiaoqiqi/gl6'
 
 const graph = new Graph({
   container: 'graph',
@@ -76,7 +76,7 @@ await graph.layout()
 紧凑树和谱系树可设置 `radial: true`。GL6 按原有子树顺序分配角度，根据层间距、节点尺寸及 `nodeSpacing` 计算各层半径。紧凑树中同层节点位于同一圆环，谱系树将长短不同的分支末端放在最外圈。方向可选 `LR`、`RL`、`TB`、`BT`、`H` 或 `V`。多棵树的外接范围沿横轴或纵轴排开。这个选项与按图距离排列的 `type: 'radial'` 用途不同，可分别体验[径向谱系树](../examples/gallery/index.html#/layout/dendrogram/radial)和[可切换中心的辐射图](../examples/gallery/index.html#/layout/radial/basic)。
 
 ```ts
-import { Graph, treeToGraphData } from 'gl6'
+import { Graph, treeToGraphData } from '@gaoxiaoqiqi/gl6'
 
 const data = treeToGraphData({
   id: 'team',
@@ -162,7 +162,7 @@ DOM 面板类插件支持 `position`、`container` 和 CSS `style`。画布覆�
 ### 编辑命令
 
 ```ts
-import { GraphEditor } from 'gl6'
+import { GraphEditor } from '@gaoxiaoqiqi/gl6'
 
 graph.setPlugins(items => [...items, 'history', 'snapline'])
 const editor = new GraphEditor(graph)
@@ -184,7 +184,7 @@ editor.destroy()
 ![路网分析示例](./analysis.png)
 
 ```ts
-import { GraphAnalyzer } from 'gl6/analysis'
+import { GraphAnalyzer } from '@gaoxiaoqiqi/gl6/analysis'
 
 const analysis = new GraphAnalyzer(graph.getVisibleData())
 const path = analysis.shortestPath('api', 'db', { directed: true, weight: 'cost' })
@@ -212,12 +212,12 @@ const cycles = analysis.matchPattern({
 - `neighborhood` 返回指定跳数内的节点、诱导子图内的所有边和深度 Map。`components` 返回弱连通分量，保留孤立点。
 - `labelPropagation` 和 `louvain` 返回节点 ID 分组。前者按带权邻居投票更新标签，后者按模块度增益移动节点并逐层收缩社区。二者按无向图计算，孤立点各自成组。`weight` 可为 `data` 字段名或非负权重函数，缺省为 1。`seed` 固定访问顺序，`iterations` 限制每层迭代次数。Louvain 的 `resolution` 为正数，较大的值通常会分出更多社区。
 - `matchPattern(pattern, options)` 在允许额外关系的图中查找子图。可设 `directed`、`nodeField`、`edgeField`，字段优先从 `data` 读取，再查记录顶层。每个结果含 `mapping`（模式 ID 到业务 ID 的 Map）、按输入顺序列出的 `nodes` 和 `edges`。不同顶点映射分别计数，同一映射有多种平行边组合时取首个满足条件的组合。`limit` 默认 100。模式匹配最坏耗时随模式规模呈组合增长，建议预先筛选子图。
-- `pageRank` 在有向图上等权迭代，悬挂点权重均匀分配。返回 ID 到分数的 Map。分析 API 为同步计算，大规模分析建议使用应用自己的 Worker 和独立 `gl6/analysis` 入口。
+- `pageRank` 在有向图上等权迭代，悬挂点权重均匀分配。返回 ID 到分数的 Map。分析 API 为同步计算，大规模分析建议使用应用自己的 Worker 和独立 `@gaoxiaoqiqi/gl6/analysis` 入口。
 
 ## 定制节点、变换和插件
 
 ```ts
-import { register } from 'gl6'
+import { register } from '@gaoxiaoqiqi/gl6'
 
 register('node', 'service-card', (d, style) => ({
   type: 'rect',
@@ -245,7 +245,7 @@ await graph.draw()
 HTML 节点使用 `type: 'html'`、`style.innerHTML` 和 `style.size`。也可在 parts 中放 `{ type: 'html', key: 'edit', width: 140, height: 34, innerHTML: input, interactive: true }`。优先传 HTMLElement，实例挂载时会把它移动到图中，多个节点请各自创建不同的元素。字符串默认显示为文本，只有可信内容才可使用 `allowHTML: true`。`interactive: true` 让内部控件直接接收输入。`graph.getElementDOM(id, partKey?)` 可以读取已挂载的容器。移出视口或超过 `maxDOMNodes` 限额时 DOM 不挂载。
 
 ```ts
-import { register } from 'gl6'
+import { register } from '@gaoxiaoqiqi/gl6'
 
 register('plugin', 'selection-log', (graph, options) => {
   const log = (e: { data: { ids: string[] } }) => console.log(options.key, e.data.ids)

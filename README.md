@@ -26,10 +26,10 @@
 
 ## 在项目里安装
 
-在项目中从 npm 安装。包中包含运行所需的依赖和 Worker，安装无需 G6。也可以把 GitHub Release 中的 `gl6-<版本>.tgz` 放进项目，用 `npm install ./gl6-<版本>.tgz` 离线安装。
+在项目中从 npm 安装。包中包含运行所需的依赖和 Worker，安装无需 G6。也可以把 GitHub Release 中的 `gaoxiaoqiqi-gl6-<版本>.tgz` 放进项目，用 `npm install ./gaoxiaoqiqi-gl6-<版本>.tgz` 离线安装。
 
 ```sh
-npm install gl6
+npm install @gaoxiaoqiqi/gl6
 ```
 
 在页面中准备一个有宽高的容器。
@@ -41,7 +41,7 @@ npm install gl6
 在应用入口导入库。下面的示例可直接在支持顶层 await 的浏览器模块或构建工具中运行。
 
 ```ts
-import { Graph } from 'gl6'
+import { Graph } from '@gaoxiaoqiqi/gl6'
 
 const graph = new Graph({
   container: 'graph',
@@ -72,11 +72,11 @@ await graph.draw()
 
 | 入口 | 用途 |
 | --- | --- |
-| `gl6` | Graph、GraphEditor、GraphAnalyzer、事件、扩展注册、类型和辅助函数 |
-| `gl6/g6` | 指向同一套实现，保留常见 G6 数据、配置和方法名。迁移前查阅[兼容说明](./docs/migration.md) |
-| `gl6/analysis` | 可独立在 Node 或浏览器中使用的图分析算法 |
+| `@gaoxiaoqiqi/gl6` | Graph、GraphEditor、GraphAnalyzer、事件、扩展注册、类型和辅助函数 |
+| `@gaoxiaoqiqi/gl6/g6` | 指向同一套实现，保留常见 G6 数据、配置和方法名。迁移前查阅[兼容说明](./docs/migration.md) |
+| `@gaoxiaoqiqi/gl6/analysis` | 可独立在 Node 或浏览器中使用的图分析算法 |
 | `dist/gl6.min.js` | 经典脚本，通过 `<script src="...">` 加载后使用全局 `GL6` |
-| `gl6/layout.worker.js` | 需要部署独立 Worker 时，将这个文件复制到站点可访问的位置并设置 `workerURL` |
+| `@gaoxiaoqiqi/gl6/layout.worker.js` | 需要部署独立 Worker 时，将这个文件复制到站点可访问的位置并设置 `workerURL` |
 
 ## 文档和验证
 
@@ -110,9 +110,9 @@ git tag v0.1.0
 git push origin v0.1.0
 ```
 
-[Release 流水线](./.github/workflows/release.yml)会执行 `npm run release:local`，生成完整源码包 `GL6-<版本>.zip`、离线示例包 `GL6-<版本>-demo.zip`、npm 包 `gl6-<版本>.tgz` 和 `SHA256SUMS.txt`，并发布到同名 GitHub Release。标签与版本不一致，或提交的验证、基准报告与当前构建不匹配时，流水线会失败。带 `-` 的标签（如 `v0.2.0-rc.1`）发布为预发布版本。在 Actions 页手动运行时只打包并上传为构建产物，不创建 Release。
+[Release 流水线](./.github/workflows/release.yml)会执行 `npm run release:local`，生成完整源码包 `GL6-<版本>.zip`、离线示例包 `GL6-<版本>-demo.zip`、npm 包 `gaoxiaoqiqi-gl6-<版本>.tgz` 和 `SHA256SUMS.txt`，并发布到同名 GitHub Release。标签与版本不一致，或提交的验证、基准报告与当前构建不匹配时，流水线会失败。带 `-` 的标签（如 `v0.2.0-rc.1`）发布为预发布版本。在 Actions 页手动运行时只打包并上传为构建产物，不创建 Release。
 
-同一标签还会单独构建、测试并把 `gl6` 发布到 npm（带 `-` 的标签发布到 `next`）。这一步需要仓库密钥 `NPM_TOKEN`，即 npm 的 Automation 令牌，不依赖上面的报告检查。
+同一标签还会单独构建、测试并把 `@gaoxiaoqiqi/gl6` 发布到 npm（带 `-` 的标签发布到 `next`）。这一步需要仓库密钥 `NPM_TOKEN`，即 npm 的 Automation 令牌，不依赖上面的报告检查。
 
 推送到 `main` 后，[Pages 流水线](./.github/workflows/pages.yml)会构建示例库并发布到 <https://gaoxiaoqiqi.github.io/GL6/>。
 
@@ -120,6 +120,6 @@ git push origin v0.1.0
 
 - 绘图需要浏览器提供 WebGL2。没有 WebGL2 时会给出明确错误，宿主应用可显示提示或切换自己的备用视图。纯数据、分析和无容器布局可在 Node 使用。
 - 常用 G6 方法有对应入口。G 的 Canvas、DisplayObject、继承式插件和所有细分参数无法直接复用。先运行 `diagnoseOptions` 检查实际配置。
-- 三维示例使用随站点提供的 Three.js 插件。G2、React 节点是示例级集成，普通导入 `gl6` 无需加载这些依赖。
+- 三维示例使用随站点提供的 Three.js 插件。G2、React 节点是示例级集成，普通导入 `@gaoxiaoqiqi/gl6` 无需加载这些依赖。
 - 默认使用独立的二维渲染层。HTML 节点、表单和工具栏属于 DOM 覆盖层，图片导出有明确限制。
 - 大图可用规模取决于图形复杂度、屏幕分辨率、GPU、标签数量和交互方式。10 万节点属于容量测试场景，请依据自己的设备和数据实测。
