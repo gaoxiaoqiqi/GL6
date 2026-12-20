@@ -36,6 +36,24 @@ export function copy<T extends ElementDatum | EdgeData>(record: T): T {
   if (Array.isArray(record.children)) (value as NodeData).children = record.children.slice();
   return value;
 }
+/** Structural equality for plain values, bounded in depth. Anything deeper or not plain counts as different. */
+function same(a: unknown, b: unknown, depth: number): boolean {
+  if (a === b) return true;
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false;
+  if (Array.isArray(a) || Array.isArray(b)) {
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+    return a.every((item, i) => same(item, b[i], depth));
+  }
+  const proto = Object.getPrototypeOf(a);
+  if (depth < 0 || proto !== Object.getPrototypeOf(b) || (proto !== Object.prototype && proto !== null))
+    return false;
+  // A key holding undefined reads the same as a missing key everywhere in the library.
+  const x = a as Record<string, unknown>,
+    y = b as Record<string, unknown>;
+  for (const key in x) if (!same(x[key], y[key], depth - 1)) return false;
+  for (const key in y) if (!(key in x) && y[key] !== undefined) return false;
+  return true;
+}
 const assure = (id: ID, condition: boolean, description: string) => {
   if (!condition) fail(description + ' "' + id + '"');
 };
@@ -217,6 +235,10 @@ export class Model {
         if ('combo' in change || 'children' in change || 'source' in change || 'target' in change)
           structural = true;
         const item = { ...old, ...change, id } as ElementDatum;
+        // An absent patch for a merged field keeps the stored value. Spreading
+        // `style: undefined` would otherwise discard the position as well.
+        for (const key of ['style', 'data', 'states'] as const)
+          if (change[key] === undefined && key in change) (item as Record<string, unknown>)[key] = old[key];
         if (change.style) item.style = { ...old.style, ...copyStyle(change.style) };
         if (change.data) item.data = { ...old.data, ...change.data };
         if (change.states) item.states = [...change.states];
@@ -224,6 +246,9 @@ export class Model {
         changed.set(id, item);
       }
     }
+    // A patch that restates the current values is not a change: it must not
+    // bump the version, emit datachange or leave an empty undo step.
+    for (const [id, item] of changed) if (same(this.index.get(id), item, 2)) changed.delete(id);
     if (!changed.size) return;
     if (structural) {
       const pick = <T extends ElementDatum>(d: T) => (changed.get(d.id) ?? d) as T;
