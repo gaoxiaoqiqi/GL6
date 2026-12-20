@@ -11,9 +11,10 @@ export async function launch(engine = process.env.BROWSER || 'chrome') {
   // WebGL on a machine without a GPU, such as a CI runner, so CI runs it headed under Xvfb.
   const headed = process.env.HEADED === '1' || (process.env.HEADED || '').split(',').includes(engine);
   const opts = { headless: !headed };
-  // CHROME_CHANNEL picks another Chrome build for the chrome engine, such as chromium (Playwright's
-  // Chrome for Testing); the default is the installed Google Chrome.
-  if (chrome) opts.channel = process.env.CHROME_CHANNEL || 'chrome';
+  // CHROME_CHANNEL picks another Chrome build for the chrome engine: a Playwright channel name, or
+  // bundled for Playwright's own pinned build. The default is the installed Google Chrome.
+  const channel = process.env.CHROME_CHANNEL || 'chrome';
+  if (chrome && channel !== 'bundled') opts.channel = channel;
   if (engine === 'firefox' && process.platform === 'darwin') {
     // Keep Firefox's app-data as well as its test profile isolated from the user's home.
     const home = resolve('.temp/playwright-firefox-home');
