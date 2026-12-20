@@ -10,7 +10,7 @@ import { launch } from '../scripts/browser.mjs';
 import { waitForExample, measureGraph } from './gallery-helpers.mjs';
 const cwd = await mkdtemp(join(tmpdir(), 'gl6-install-'));
 const pkg = JSON.parse(await readFile('package.json', 'utf8'));
-const packageName = pkg.name + '-' + pkg.version + '.tgz';
+const packageName = pkg.name.replace(/^@/, '').replace('/', '-') + '-' + pkg.version + '.tgz';
 const output = resolve(process.env.PACKAGE_DIR || '.temp');
 const run = (executable, args, dir = cwd) =>
   execFileSync(executable, args, { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'inherit', 'inherit'] });
@@ -52,9 +52,9 @@ try {
     '-e',
     `
   import assert from 'node:assert/strict'
-  import {Graph} from 'gl6'
-  import {Graph as Alias} from 'gl6/g6'
-  import {GraphAnalyzer} from 'gl6/analysis'
+  import {Graph} from '@gaoxiaoqiqi/gl6'
+  import {Graph as Alias} from '@gaoxiaoqiqi/gl6/g6'
+  import {GraphAnalyzer} from '@gaoxiaoqiqi/gl6/analysis'
   assert.equal(Graph,Alias)
   const graph=new Graph({data:{nodes:[{id:'x'},{id:'y'}]},layout:{type:'grid'}})
   await graph.render()
@@ -91,9 +91,9 @@ try {
   });
   const imports = JSON.stringify({
     imports: {
-      gl6: '/node_modules/gl6/dist/index.js',
-      'gl6/g6': '/node_modules/gl6/dist/index.js',
-      'gl6/analysis': '/node_modules/gl6/dist/analysis.js',
+      '@gaoxiaoqiqi/gl6': '/node_modules/@gaoxiaoqiqi/gl6/dist/index.js',
+      '@gaoxiaoqiqi/gl6/g6': '/node_modules/@gaoxiaoqiqi/gl6/dist/index.js',
+      '@gaoxiaoqiqi/gl6/analysis': '/node_modules/@gaoxiaoqiqi/gl6/dist/analysis.js',
     },
   });
   for (const dir of ['app', 'bundled']) {
@@ -116,9 +116,9 @@ try {
     for (const name of [
       'app',
       'bundled',
-      'node_modules/gl6/examples/index',
-      'node_modules/gl6/examples/playground',
-      'node_modules/gl6/examples/gallery/index',
+      'node_modules/@gaoxiaoqiqi/gl6/examples/index',
+      'node_modules/@gaoxiaoqiqi/gl6/examples/playground',
+      'node_modules/@gaoxiaoqiqi/gl6/examples/gallery/index',
     ]) {
       const p = await browser.newPage();
       const errors = [];

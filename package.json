@@ -1,5 +1,5 @@
 {
-  "name": "gl6",
+  "name": "@gaoxiaoqiqi/gl6",
   "version": "0.1.0",
   "description": "Interactive 2D graphs with a WebGL2 renderer and a G6-style TypeScript API",
   "homepage": "https://gaoxiaoqiqi.github.io/GL6/",

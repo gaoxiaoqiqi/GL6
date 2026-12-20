@@ -1,7 +1,7 @@
 // Binds the store to a GL6 Graph. The store is the source of truth: each sync diffs
 // the store against what GL6 holds and writes the difference as one batch. Styles
 // are mapping functions over node data, so a rule change is one refresh().
-import { Graph, type IPointerEvent } from 'gl6';
+import { Graph, type IPointerEvent } from '@gaoxiaoqiqi/gl6';
 import type { ExplorerStore } from '../store/store';
 import { PALETTE } from '../store/store';
 import { expandLayout, type Pos } from './expandLayout';

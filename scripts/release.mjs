@@ -9,7 +9,7 @@ const out = resolve(process.env.PACKAGE_DIR || 'artifacts');
 const pkg = JSON.parse(await readFile('package.json', 'utf8'));
 const dir = 'GL6-' + pkg.version;
 const archive = dir + '.zip',
-  tarball = pkg.name + '-' + pkg.version + '.tgz';
+  tarball = pkg.name.replace(/^@/, '').replace('/', '-') + '-' + pkg.version + '.tgz';
 const checksum = async (file) =>
   createHash('sha256')
     .update(await readFile(file))

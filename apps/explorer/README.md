@@ -8,7 +8,7 @@ The canvas holds a working subgraph, never the database. Every action either pul
 
 ## Run it
 
-GL6 is consumed from this repository (`"gl6": "file:../.."`), so build it first.
+GL6 is consumed from this repository (`"@gaoxiaoqiqi/gl6": "file:../.."`), so build it first.
 
 ```sh
 # at the repository root
@@ -73,7 +73,7 @@ Without WebGL2 the app falls back to a table of the working subgraph.
 | `src/store/store.ts` | The working subgraph, selection, style rules, expand provenance and undo history. |
 | `src/canvas/controller.ts` | Diffs the store into GL6 batch writes; style mapping functions; layouts; events. |
 | `src/canvas/expandLayout.ts` | Places new neighbors around the expanded node and relaxes only them. |
-| `src/analysis/` | On-canvas algorithms and their worker. PageRank, communities and components come from `gl6/analysis`. |
+| `src/analysis/` | On-canvas algorithms and their worker. PageRank, communities and components come from `@gaoxiaoqiqi/gl6/analysis`. |
 | `src/actions.ts` | User intents: read from the source, write one change to the store. |
 | `src/ui/` | React panels. All strings are in `src/strings.ts`. |
 

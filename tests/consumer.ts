@@ -8,9 +8,9 @@ import {
   type GraphStats,
   type Viewport,
   type IPointerEvent,
-} from 'gl6';
-import { Graph as G6Graph } from 'gl6/g6';
-import { GraphAnalyzer as Analyzer } from 'gl6/analysis';
+} from '@gaoxiaoqiqi/gl6';
+import { Graph as G6Graph } from '@gaoxiaoqiqi/gl6/g6';
+import { GraphAnalyzer as Analyzer } from '@gaoxiaoqiqi/gl6/analysis';
 
 register('node', 'account', (node, style) => ({
   type: 'rect',
@@ -31,7 +31,7 @@ const options: GraphOptions = {
   behaviors: ['drag-element', 'click-select', { type: 'create-edge', onCreate: (edge) => edge }],
   layout: { type: 'dagre', nodeSize: (n) => (n.id === 'a' ? [100, 48] : 32) },
   autoFit: 'view',
-  workerURL: '/node_modules/gl6/dist/layout.worker.js',
+  workerURL: '/node_modules/@gaoxiaoqiqi/gl6/dist/layout.worker.js',
 };
 async function consumer() {
   if (Graph !== G6Graph || GraphAnalyzer !== Analyzer) throw Error('Entry point identity mismatch');

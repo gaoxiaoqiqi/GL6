@@ -44,7 +44,7 @@
 ID 必须是非空字符串，在节点、边和 Combo 之间全局唯一。无 ID 的边推导为 `source + '-' + target`。存在多重边或 ID 拼接冲突时，给每条边指定显式 ID。边的两端可以是节点或 Combo。普通图允许环和自环。树和 Combo 归属分别校验，不允许循环。
 
 ```ts
-import { Graph, type GraphData } from 'gl6'
+import { Graph, type GraphData } from '@gaoxiaoqiqi/gl6'
 
 const data: GraphData = {
   nodes: [
@@ -185,7 +185,7 @@ await graph.setViewport(previous, { duration: 200 })
 ```
 
 ```ts
-import { NodeEvent, type IPointerEvent } from 'gl6'
+import { NodeEvent, type IPointerEvent } from '@gaoxiaoqiqi/gl6'
 
 function inspect(e: IPointerEvent) {
   console.log(e.target.id, e.part, e.port, e.canvas.x, e.viewport.x, e.client.x)

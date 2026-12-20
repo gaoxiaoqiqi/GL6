@@ -14,7 +14,7 @@
     "bench": "node tests/bench.mjs"
   },
   "dependencies": {
-    "gl6": "file:../..",
+    "@gaoxiaoqiqi/gl6": "file:../..",
     "neo4j-driver": "6.3.2",
     "react": "19.3.1",
     "react-dom": "19.3.1"
