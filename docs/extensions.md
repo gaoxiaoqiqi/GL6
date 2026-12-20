@@ -11,16 +11,16 @@
 | `grid` | 网格。`rows`、`cols`、`nodeSize`、`nodeSpacing` |
 | `circular`、`concentric` | 等距圆、同心圆。`center`、`radius`、`startAngle`、`nodeSpacing` |
 | `random` | 使用 `seed` 的均匀随机初始分布，受 `width`、`height`、`center` 约束 |
-| `snake` | 蛇形折返网格，`cols` 控制列数，最大节点尺寸和间距决定步长 |
+| `snake` | 蛇形折返网格。单链数据按边的方向排序，其他数据按数据顺序。`cols` 默认 5，`colGap`、`rowGap` 设定间距，未设定时铺满 `width`、`height`；显式 `nodeSpacing` 作为间距。另有 `clockwise`、`padding` |
 | `dagre`、`antv-dagre` | 有向层次图。`rankdir` 取 `LR`、`RL`、`TB` 或 `BT`，另有 `nodesep`、`ranksep`。默认对 polyline 写入布局折点，`controlPoints: false` 可以关闭 |
 | `force`、`d3-force`、`force-atlas2`、`fruchterman` | 力导向布局。`iterations` 控制迭代上限。已有坐标作为起始值，缺失或重合时用种子初始化。引擎参数不同，`linkDistance`、`link`、`prune` 仅用于相应引擎 |
 | `radial` | 根据图距离围绕 `focusNode` 排列。适合局部网络 |
 | `mds` | 以节点间图距离做二维投影。可传 `linkDistance`，对称结构建议打开 `preventOverlap` |
 | `compact-box`、`dendrogram`、`mindmap`、`indented` | 紧凑树、谱系树、思维导图、缩进树。可传 `direction`、`hGap`、`vGap`、`getWidth`、`getHeight` 等 |
-| `fishbone` | 鱼骨图。支持多层分支、`LR` 和 `RL`。`categoryGap`、`categoryDistance`、`itemGap`、`itemHStep` 控制间距，推荐搭配折线边 |
+| `fishbone` | 鱼骨图。支持多层分支。`RL`（默认）鱼头在右，`LR` 鱼头在左，与 G6 一致。`categoryGap`、`categoryDistance`、`itemGap`、`itemHStep` 控制间距，推荐搭配折线边 |
 | `combo-combined` | 分别按 `innerLayout` 和 `outerLayout` 布置组内、组间节点，默认采用内部网格和外部圆形 |
 
-`nodeSize`、`nodeSpacing` 可直接给值或给函数。尺寸、过滤器及树图间距函数在主线程先求值。`preventOverlap: true` 对没有显式路由折点的输出增加碰撞处理，用实际节点宽高和间距检查，不保证标签、复杂端口、组合和锁定坐标也无重叠。MDS 和径向布局需要计算距离，避免直接对十万级数据使用。大图应当预置坐标或先聚合、筛选。
+`nodeSize`、`nodeSpacing` 可直接给值或给函数。尺寸、过滤器及树图间距函数在主线程先求值。未传 `nodeSpacing` 时使用各算法自身的默认值，与 G6 相同。其他回调（如 `getSide`、`nodeStrength`）无法传入 Worker，该阶段自动改在主线程计算。回调和 `'node.data.cluster'` 这类表达式可以读到节点的 `data`。`preventOverlap: true` 对 `concentric`、`radial`、`grid` 和力导向布局交给算法自身处理，对其余没有显式路由折点的输出增加碰撞处理，用实际节点宽高和间距检查，不保证标签、复杂端口、组合和锁定坐标也无重叠。MDS 和径向布局需要计算距离，避免直接对十万级数据使用。大图应当预置坐标或先聚合、筛选。
 
 组合布局先按成员尺寸布置最内层组合，再向上计算每个组合的包围盒。它采用实际的 `padding` 和圆形外接范围。`comboSpacing` 设定组间留白，`comboPadding` 设定布局时预留的最小内边距，不改变画出的底板样式。`innerLayout` 和 `outerLayout` 可传内置布局名或布局对象。外层例如使用 `{ type: 'dagre', rankdir: 'LR' }` 时，组间连线会影响排序。分层投影仅用于计算位置，原边的 ID、端点、控制点和分组成员不因投影而改写。折叠后的组合以当前显示尺寸参加布局，展开后如需重新分配空间，可再执行布局。
 
@@ -56,7 +56,7 @@ await graph.render()
 
 ### Worker 与取消
 
-浏览器内置布局默认在独立 Worker 计算，按需加载。Node 或显式 `enableWorker: false` 在主线程执行。配置如包含函数（例如 `collide.radius`、`ranksepFunc`）或 DOM 对象，该阶段自动改在主线程执行，回调收到的是布局节点（`id`、`width`、`height` 等），不含业务 `data`。默认 Worker 源由包内代码创建，限制 Blob Worker 的站点可以复制 `dist/layout.worker.js` 并指定 `workerURL: '/assets/layout.worker.js'`。
+浏览器内置布局默认在独立 Worker 计算，按需加载。Node 或显式 `enableWorker: false` 在主线程执行。配置如包含函数（例如 `collide.radius`、`ranksepFunc`）或 DOM 对象，该阶段自动改在主线程执行，回调收到的是布局节点（`id`、`width`、`height`、`data` 等）。默认 Worker 源由包内代码创建，限制 Blob Worker 的站点可以复制 `dist/layout.worker.js` 并指定 `workerURL: '/assets/layout.worker.js'`。
 
 ```ts
 graph.setLayout({

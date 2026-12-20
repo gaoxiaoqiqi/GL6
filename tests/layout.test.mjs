@@ -422,3 +422,66 @@ test('filtered layout stages preserve separate routes, and later edits own their
   assert.deepEqual(graph.getEdgeData('one').style.controlPoints, controlPoints);
   graph.destroy();
 });
+
+test('G6 parity: solver defaults, snake chains and fishbone direction', async () => {
+  const ring = { nodes: Array.from({ length: 8 }, (_, i) => ({ id: 'r' + i })), edges: [] };
+  const g = new Graph({ width: 400, height: 300, data: ring, node: { style: { size: 20 } } });
+  // Without nodeSpacing the circle fills the canvas like G6, rather than being sized from the node perimeter.
+  await g.layout({ type: 'circular' });
+  const [x, y] = g.getElementPosition('r0');
+  assert.ok(Math.abs(Math.hypot(x - 200, y - 150) - 150) < 1e-6);
+  g.destroy();
+
+  // Snake walks the chain from its source, not the data order, and honours colGap, rowGap and clockwise.
+  const order = ['c', 'a', 'd', 'b', 'e'];
+  const chain = {
+    nodes: order.map((id) => ({ id })),
+    edges: ['a', 'b', 'c', 'd', 'e'].slice(1).map((id, i) => ({ source: 'abcde'[i], target: id })),
+  };
+  const s = new Graph({ width: 400, height: 300, data: chain, node: { style: { size: 20 } } });
+  await s.layout({ type: 'snake', cols: 2, colGap: 30, rowGap: 40 });
+  const p = (id) => s.getElementPosition(id).map((v) => Math.round(v));
+  assert.deepEqual(
+    [p('a'), p('b'), p('c'), p('d'), p('e')],
+    [
+      [10, 10],
+      [60, 10],
+      [60, 70],
+      [10, 70],
+      [10, 130],
+    ],
+  );
+  await s.layout({ type: 'snake', cols: 2, colGap: 30, rowGap: 40, clockwise: false });
+  assert.deepEqual(p('a'), [60, 10]);
+  s.destroy();
+
+  // RL, the default, puts the fish head on the right; LR on the left.
+  const f = new Graph({ data: tree, node: { style: { size: 16 } } });
+  for (const [direction, right] of [
+    [undefined, true],
+    ['RL', true],
+    ['LR', false],
+  ]) {
+    await f.layout({ type: 'fishbone', direction });
+    const xs = f.getNodeData().map((n) => f.getElementPosition(n.id)[0]);
+    const head = f.getElementPosition('a')[0];
+    assert.equal(head === Math.max(...xs), right, String(direction));
+    assert.equal(head === Math.min(...xs), !right, String(direction));
+  }
+  f.destroy();
+});
+test('G6 callbacks and expressions can read node data', async () => {
+  const data = {
+    nodes: Array.from({ length: 6 }, (_, i) => ({ id: 'n' + i, data: { weight: i } })),
+    edges: [],
+  };
+  const seen = [];
+  const g = new Graph({ data });
+  await g.layout({
+    type: 'force',
+    iterations: 5,
+    nodeStrength: (d) => (seen.push(d.data?.weight), 100),
+  });
+  assert.ok(seen.includes(5));
+  g.destroy();
+});

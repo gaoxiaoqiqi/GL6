@@ -203,7 +203,7 @@ export class LayoutController {
         const job = prepareJob(graph, config);
         // A job is posted with the structured clone algorithm, which rejects
         // functions. G6-style callbacks such as collide.radius run on the main thread.
-        const useWorker =
+        let useWorker =
           !custom && typeof Worker !== 'undefined' && config.enableWorker !== false && cloneable(job.config);
         const tick =
           config.onTick || config.animation
@@ -218,14 +218,23 @@ export class LayoutController {
               }
             : undefined;
         graph.emit('beforestagelayout', { data: { type: config.type, worker: useWorker } });
-        let result: LayoutResult | typeof cancelled;
+        let result: LayoutResult | typeof cancelled = cancelled;
         if (custom)
           result = await raceCancellation(Promise.resolve(custom(graph.getData(), config, signal)), signal);
-        else if (useWorker) result = await runWorker(job, signal, graph.config.workerURL, tick);
         else {
-          const { compute } = await import('./algorithms.js');
-          if (signal.aborted) return false;
-          result = await raceCancellation(compute(job, tick), signal);
+          if (useWorker)
+            try {
+              result = await runWorker(job, signal, graph.config.workerURL, tick);
+            } catch (error) {
+              // G6 accepts callbacks such as getSide or nodeStrength, which cannot cross into a worker.
+              if ((error as Error)?.name !== 'DataCloneError') throw error;
+              useWorker = false;
+            }
+          if (!useWorker) {
+            const { compute } = await import('./algorithms.js');
+            if (signal.aborted) return false;
+            result = await raceCancellation(compute(job, tick), signal);
+          }
         }
         if (result === cancelled || signal.aborted || expected !== graph.model.version || graph.destroyed)
           return false;

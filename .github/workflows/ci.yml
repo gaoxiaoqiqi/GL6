@@ -43,3 +43,6 @@ jobs:
 
       - name: Browser tests
         run: npm run test:browser
+
+      - name: Layout parity with G6
+        run: npm run test:layout-parity

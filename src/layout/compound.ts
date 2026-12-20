@@ -36,7 +36,7 @@ function localConfig(config: LayoutConfig, nodes: LayoutNode[], root: boolean) {
     ...stage,
     center: [0, 0],
   };
-  if (stage.type === 'grid') result.cols = cols;
+  if (stage.type === 'grid' || stage.type === 'snake') result.cols = cols;
   if (stage.type === 'circular' && n > 1 && stage.startRadius == null && stage.endRadius == null)
     result.radius ??= diagonal / (2 * Math.sin(Math.PI / n));
   return result;
