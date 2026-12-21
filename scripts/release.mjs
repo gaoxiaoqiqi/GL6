@@ -41,10 +41,10 @@ try {
   assert.ok(verification.totalScenarios === matrix.runs.reduce((n, r) => n + r.tests.length, 0));
   assert.ok(Object.values(verification.runs).every((r) => r.code === 0));
   const measurements = JSON.parse(await readFile('reports/summary.json', 'utf8'));
-  assert.equal(measurements.version, pkg.version);
   assert.deepEqual(measurements.missing, []);
   const benchmarked = measurements.environment.hashes['dist/gl6.min.js'];
-  if (benchmarked !== hash) {
+  if (benchmarked === hash) assert.equal(measurements.version, pkg.version);
+  else {
     assert.ok(
       allowStale,
       'Benchmark this exact bundle, or set ALLOW_STALE_BENCHMARKS=1 to ship the recorded benchmarks of ' +
@@ -63,10 +63,20 @@ try {
   run(process.execPath, ['tests/report.mjs'], process.cwd());
   run(process.execPath, ['tests/verification-view.mjs'], process.cwd());
   run(process.execPath, ['tests/docs.mjs'], process.cwd());
+  // The CHANGELOG.md section of this version opens the release notes.
+  const changes = (await readFile('CHANGELOG.md', 'utf8'))
+    .split(/^## /m)
+    .find((section) => section.split('\n', 1)[0].trim() === pkg.version);
+  assert.ok(changes, 'Add a "## ' + pkg.version + '" section to CHANGELOG.md');
   const notes = () => {
     const env = measurements.environment;
     const browsers = [...new Set(matrix.runs.map((r) => r.browser))].join(', ');
     return [
+      changes
+        .slice(changes.indexOf('\n') + 1)
+        .trim()
+        .replace(/\]\(\.\//g, '](https://github.com/gaoxiaoqiqi/GL6/blob/v' + pkg.version + '/'),
+      '',
       '### Verification',
       '',
       `Built and checked in this run: bundle \`dist/gl6.min.js\` sha256 \`${hash}\`.`,
@@ -78,7 +88,7 @@ try {
       `\`reports/\` holds the benchmarks recorded on ${env.cpu} (${env.platform}, browser ${env.browser}) on ${env.date.slice(0, 10)}.`,
       benchmarked === hash
         ? 'They measured this exact bundle.'
-        : `They measured an earlier bundle (sha256 \`${benchmarked}\`), not this release's.`,
+        : `They measured an earlier bundle (GL6 ${measurements.version}, sha256 \`${benchmarked}\`), not this release's.`,
       '',
     ].join('\n');
   };
@@ -93,6 +103,7 @@ try {
   }
   for (const file of [
     'README.md',
+    'CHANGELOG.md',
     'THIRD_PARTY.md',
     'G6-INVENTORY.md',
     'GL6-PLAN.md',
