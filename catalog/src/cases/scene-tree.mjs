@@ -274,10 +274,8 @@ for (const [slug, direction, root, topics] of [
         layout: {
           type: 'fishbone',
           direction,
-          categoryDistance: 222,
-          itemGap: 12,
-          categoryGap: 185,
-          itemHStep: 18,
+          hGap: 40,
+          vGap: 60,
         },
         node: {
           type: 'rect',
