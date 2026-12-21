@@ -64,6 +64,22 @@ window.makeCases = function () {
   }
   for (const n of tn) n.depth = n.id === 'root' ? 0 : (n.id.match(/[abc]\d/g) || []).length;
   const tree = { nodes: tn, edges: te };
+  // Uneven tree five levels deep, to exercise every branch of the fishbone placement.
+  const fn = [],
+    fe = [];
+  const grow = (id, depth, parent) => {
+    const node = { id, depth, children: [] };
+    fn.push(node);
+    if (parent) {
+      parent.children.push(id);
+      fe.push({ id: 'fe' + fe.length, source: parent.id, target: id });
+    }
+    const n = depth === 0 ? 5 : depth > 3 ? 0 : (id.length * 7 + depth * 3) % 4;
+    for (let i = 0; i < n; i++) grow(id + i, depth + 1, node);
+  };
+  grow('f', 0);
+  for (const n of fn) if (!n.children.length) delete n.children;
+  const fish = { nodes: fn, edges: fe };
   const sideFn = (d) => (d.id.startsWith('a0') || d.id.startsWith('a1') ? 'left' : 'right');
   const C = [];
   const add = (name, data, layout, opts = {}) => C.push({ name, data, layout, ...opts });
@@ -210,8 +226,19 @@ window.makeCases = function () {
   add('snake', chain, { type: 'snake' });
   add('snake gutter', chain, { type: 'snake', cols: 4, colGap: 40, rowGap: 60 });
   add('snake clockwise=false', chain, { type: 'snake', cols: 4, clockwise: false, padding: 20 });
-  add('fishbone', tree, { type: 'fishbone', hGap: 40, vGap: 40 });
-  add('fishbone LR', tree, { type: 'fishbone', direction: 'LR', hGap: 40, vGap: 40 });
+  const fishOpts = { absolute: true, edgeType: 'polyline' };
+  add('fishbone', tree, { type: 'fishbone', hGap: 40, vGap: 40 }, fishOpts);
+  add('fishbone LR', tree, { type: 'fishbone', direction: 'LR', hGap: 40, vGap: 40 }, fishOpts);
+  add('fishbone default gaps', tree, { type: 'fishbone' }, fishOpts);
+  add('fishbone deep', fish, { type: 'fishbone', hGap: 30, vGap: 24 }, fishOpts);
+  add('fishbone deep LR', fish, { type: 'fishbone', direction: 'LR' }, fishOpts);
+  add(
+    'fishbone getRibSep',
+    fish,
+    { type: 'fishbone', hGap: 30, vGap: 24, getRibSep: (d) => (d.depth === 1 ? 90 : 20) },
+    fishOpts,
+  );
+  add('fishbone nodeSize', tree, { type: 'fishbone', nodeSize: [60, 30] }, fishOpts);
   add('random', graph, { type: 'random' }, { stochastic: true });
   add(
     'force',

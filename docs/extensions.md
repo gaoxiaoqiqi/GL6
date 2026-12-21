@@ -17,7 +17,7 @@
 | `radial` | 根据图距离围绕 `focusNode` 排列。适合局部网络 |
 | `mds` | 以节点间图距离做二维投影。可传 `linkDistance`，对称结构建议打开 `preventOverlap` |
 | `compact-box`、`dendrogram`、`mindmap`、`indented` | 紧凑树、谱系树、思维导图、缩进树。可传 `direction`、`hGap`、`vGap`、`getWidth`、`getHeight` 等 |
-| `fishbone` | 鱼骨图。支持多层分支。`RL`（默认）鱼头在右，`LR` 鱼头在左，与 G6 一致。`categoryGap`、`categoryDistance`、`itemGap`、`itemHStep` 控制间距，推荐搭配折线边 |
+| `fishbone` | 鱼骨图，移植自 G6 5.1.1，节点坐标和折线控制点与 G6 一致。`RL`（默认）鱼头在右，`LR` 鱼头在左。`hGap`、`vGap` 默认取最大节点宽高，`getRibSep(node)` 控制相邻主骨间距（默认 60），推荐搭配折线边。G6 只排第一棵树，GL6 把其余树依次排在下方 |
 | `combo-combined` | 分别按 `innerLayout` 和 `outerLayout` 布置组内、组间节点，默认采用内部网格和外部圆形 |
 
 `nodeSize`、`nodeSpacing` 可直接给值或给函数。尺寸、过滤器及树图间距函数在主线程先求值。未传 `nodeSpacing` 时使用各算法自身的默认值，与 G6 相同。其他回调（如 `getSide`、`nodeStrength`）无法传入 Worker，该阶段自动改在主线程计算。回调和 `'node.data.cluster'` 这类表达式可以读到节点的 `data`。`preventOverlap: true` 对 `concentric`、`radial`、`grid` 和力导向布局交给算法自身处理，对其余没有显式路由折点的输出增加碰撞处理，用实际节点宽高和间距检查，不保证标签、复杂端口、组合和锁定坐标也无重叠。MDS 和径向布局需要计算距离，避免直接对十万级数据使用。大图应当预置坐标或先聚合、筛选。

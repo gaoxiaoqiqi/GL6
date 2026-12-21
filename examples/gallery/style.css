@@ -1098,13 +1098,27 @@ html:not(.dark) .live b {
 }
 .demos {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
 }
 .demo {
   display: grid;
+  grid-template-rows: 1fr auto auto;
   gap: 4px;
   min-width: 0;
+}
+/* The Neo4j explorer leads the row across two columns; its shot fills the row's height. */
+.demo.featured {
+  grid-column: span 2;
+}
+.demo.featured .demo-shot {
+  aspect-ratio: auto;
+  min-height: 0;
+}
+.demo.featured .demo-shot img {
+  position: absolute;
+  inset: 0;
+  object-position: center 40%;
 }
 .demo-shot {
   position: relative;
@@ -2141,6 +2155,9 @@ dialog::backdrop {
   .demos {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .demo.featured .demo-shot {
+    aspect-ratio: 3.3;
+  }
   #find {
     width: 210px;
   }
@@ -2338,6 +2355,12 @@ dialog::backdrop {
   .cards,
   .demos {
     grid-template-columns: 1fr;
+  }
+  .demo.featured {
+    grid-column: auto;
+  }
+  .demo.featured .demo-shot {
+    aspect-ratio: 1.6;
   }
   .bento {
     grid-template-columns: 1fr;
