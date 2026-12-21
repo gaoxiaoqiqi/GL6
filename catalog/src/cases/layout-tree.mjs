@@ -146,7 +146,7 @@ example(
       ...demo.base,
       data,
       padding: 50,
-      layout: { type: 'fishbone', direction: 'RL', categoryDistance: 184, itemGap: 11, categoryGap: 148 },
+      layout: { type: 'fishbone', direction: 'RL', hGap: 48, vGap: 48 },
       node: {
         type: 'rect',
         style: {
