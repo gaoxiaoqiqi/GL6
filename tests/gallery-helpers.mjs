@@ -1,5 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { PNG } from 'pngjs';
+// TEST_TIMEOUT raises interaction timeouts for slow software-rendering CI runners.
+export const slow = (ms) => Math.max(ms, Number(process.env.TEST_TIMEOUT) || 0);
 
 export function issuesFor(page, origin = null) {
   const errors = [],
@@ -232,13 +234,13 @@ export async function exercisePanel(frame, record) {
     });
     if (tag === 'button') {
       steps.push(name);
-      await control.click({ timeout: 5200 });
+      await control.click({ timeout: slow(5200) });
       await complete();
     } else {
       for (const value of values) {
         steps.push(name + ' → ' + value);
-        if (tag === 'select') await control.selectOption(value, { timeout: 5200 });
-        else await control.fill(value, { timeout: 5200 });
+        if (tag === 'select') await control.selectOption(value, { timeout: slow(5200) });
+        else await control.fill(value, { timeout: slow(5200) });
         await complete();
         assert.equal(await control.inputValue(), value);
       }

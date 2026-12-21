@@ -25,6 +25,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            apps/explorer/package-lock.json
 
       - name: Install dependencies
         run: npm ci
@@ -46,3 +49,11 @@ jobs:
 
       - name: Layout parity with G6
         run: npm run test:layout-parity
+
+      - name: Neo4j explorer
+        # Typecheck, unit tests and production build of apps/explorer against the GL6 build above.
+        working-directory: apps/explorer
+        run: |
+          npm ci
+          npm test
+          npm run build

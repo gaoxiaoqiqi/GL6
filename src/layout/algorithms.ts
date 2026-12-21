@@ -218,7 +218,7 @@ async function run(job: LayoutJob, onTick?: (result: LayoutResult) => void): Pro
   if (!nodes.length) return { nodes: [] };
   if (nodes.length === 1) return { nodes: [{ id: nodes[0].id, x: center[0], y: center[1] }] };
   if (Object.hasOwn(trees, type)) return shift(treeLayout(job), center);
-  if (type === 'fishbone') return shift(fishbone(job), center);
+  if (type === 'fishbone') return fishbone(job);
   if (type === 'snake') return gridSnake(job);
   let seed = finite(config.seed, 42);
   const random = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;

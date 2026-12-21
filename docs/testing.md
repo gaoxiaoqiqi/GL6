@@ -178,6 +178,6 @@ REPORT_OUTPUT=.temp/my-report npm run test:report
 
 ## 本地打包
 
-运行 `npm run verify` 并准备与当前构建一致的完整报告后，`npm run release:local` 会生成可安装的 tgz、离线示例 ZIP、完整源码 ZIP 和 SHA-256 校验文件。它会再次检查成品安装、报告及浏览器构建的一致性。打包过程使用系统的 `zip` 和 `unzip`，无需发布到 npm。
+运行 `npm run verify` 并准备与当前构建一致的完整报告后，`npm run release:local` 会生成可安装的 tgz、离线示例 ZIP、完整源码 ZIP 和 SHA-256 校验文件。它会再次检查成品安装、报告及浏览器构建的一致性。打包过程使用系统的 `zip` 和 `unzip`，无需发布到 npm。基准报告默认也须与当前构建一致；若只想随包附上参考硬件上录制的旧基准，可设置 `ALLOW_STALE_BENCHMARKS=1`，基准测试框架文件仍须一致。Release 流水线就是这样做的：它在 CI 中重新运行 `npm run verify`，再执行打包。
 
 若只需要可离线打开的示例 ZIP，可运行 `npm run demo:pack`。若更改过示例库的构建输入，请先刷新预构建目录。要在自己的项目试装当前源码，可直接执行 `npm pack` 或 `npm run test:package`。这些用法都无需先运行性能套件。

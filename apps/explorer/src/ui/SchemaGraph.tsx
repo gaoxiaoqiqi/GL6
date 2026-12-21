@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Graph, type EdgeData, type IPointerEvent, type NodeData } from 'gl6';
+import { Graph, type EdgeData, type IPointerEvent, type NodeData } from '@gaoxiaoqiqi/gl6';
 import type { Schema } from '../neo4j/source';
 import { loadSample } from '../actions';
 import { store } from '../store/store';
