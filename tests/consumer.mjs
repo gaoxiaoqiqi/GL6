@@ -157,7 +157,9 @@ try {
       else {
         await p.waitForFunction(() => document.title !== '', undefined, { timeout: 10000 });
         assert.equal(await p.title(), 'passed');
-        assert.ok(workers.filter((url) => url.endsWith('/dist/layout.worker.js')).length >= 2);
+        // Both layouts run in the external script; the second reuses the first one's worker.
+        assert.ok(workers.length >= 1);
+        assert.ok(workers.every((url) => url.endsWith('/dist/layout.worker.js')));
       }
       assert.deepEqual(errors, []);
       await p.close();

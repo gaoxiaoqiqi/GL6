@@ -485,3 +485,56 @@ test('G6 callbacks and expressions can read node data', async () => {
   assert.ok(seen.includes(5));
   g.destroy();
 });
+test('mds, radial, fruchterman and force-atlas2 return exactly the positions of @antv/layout', async () => {
+  const stock = await import('@antv/layout');
+  let seed = 11;
+  const random = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
+  // Three components, one of them a single node, and a pinned node.
+  const nodes = Array.from({ length: 48 }, (_, i) => ({
+    id: 'n' + i,
+    style: { x: random() * 640, y: random() * 480, size: 12 + (i % 5) * 6 },
+  }));
+  Object.assign(nodes[20].style, { fx: 300, fy: 200 });
+  const edges = [];
+  for (let i = 1; i < 47; i++)
+    if (i !== 30) edges.push({ id: 'e' + i, source: 'n' + Math.floor(random() * i), target: 'n' + i });
+  for (let i = 0; i < 20; i++)
+    edges.push({
+      id: 'x' + i,
+      source: 'n' + Math.floor(random() * 30),
+      target: 'n' + Math.floor(random() * 30),
+    });
+  const size = { width: 640, height: 480, center: [320, 240] };
+  const cases = [
+    ['mds', 'MDSLayout', { linkDistance: 70 }],
+    ['radial', 'RadialLayout', { preventOverlap: true, nodeSpacing: 6, focusNode: 'n2' }],
+    ['radial', 'RadialLayout', { preventOverlap: true, strictRadial: false, unitRadius: 60 }],
+    ['fruchterman', 'FruchtermanLayout', { iterations: 40, gravity: 4 }],
+    ['force-atlas2', 'ForceAtlas2Layout', { iterations: 40, preventOverlap: true }],
+    ['force-atlas2', 'ForceAtlas2Layout', { iterations: 40, prune: true }],
+  ];
+  for (const [type, name, options] of cases) {
+    const graph = new Graph({ data: structuredClone({ nodes, edges }), ...size });
+    await graph.layout({ type, ...size, ...options });
+    const { iterations, nodeSpacing, ...rest } = options;
+    const engine = new stock[name]({
+      ...size,
+      ...rest,
+      nodeSize: (node) => node.size,
+      ...(nodeSpacing == null ? {} : { nodeSpacing }),
+      ...(iterations ? { maxIteration: iterations } : {}),
+      ...(type === 'force-atlas2' ? { prune: options.prune ?? false } : {}),
+    });
+    await engine.execute({
+      nodes: nodes.map(({ id, style: { size, ...style } }) => ({ id, ...style, size: [size, size] })),
+      edges: edges.filter((e) => e.source !== e.target),
+    });
+    const expected = [];
+    engine.forEachNode((node) => expected.push([node.id, node.x, node.y]));
+    assert.equal(expected.length, nodes.length);
+    for (const [id, x, y] of expected)
+      assert.deepEqual(graph.getElementPosition(id), [x, y], type + ' ' + JSON.stringify(options) + ' ' + id);
+    engine.destroy();
+    graph.destroy();
+  }
+});
