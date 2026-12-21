@@ -213,7 +213,7 @@ export function Topology({ data }: { data: GraphData }) {
 
 ```html
 <div id="graph" style="height:480px"></div>
-<script src="https://cdn.jsdelivr.net/npm/@gaoxiaoqiqi/gl6@0.1.0/dist/gl6.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@gaoxiaoqiqi/gl6@0.2.0/dist/gl6.min.js"></script>
 <script>
   const graph = new GL6.Graph({
     container: 'graph',
