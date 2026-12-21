@@ -120,7 +120,7 @@ git push origin v0.1.0
 
 同一标签还会单独构建、测试并把 `@gaoxiaoqiqi/gl6` 发布到 npm（带 `-` 的标签发布到 `next`）。这一步需要仓库密钥 `NPM_TOKEN`，即 npm 的 Automation 令牌，不依赖上面的报告检查。
 
-推送到 `main` 后，[Pages 流水线](./.github/workflows/pages.yml)会构建示例库并发布到 <https://gaoxiaoqiqi.github.io/GL6/>。
+推送到 `main` 后，[Pages 流水线](./.github/workflows/pages.yml)会构建示例库和 [Neo4j 图浏览器](./apps/explorer/)，并发布到 <https://gaoxiaoqiqi.github.io/GL6/>。图浏览器在 <https://gaoxiaoqiqi.github.io/GL6/explorer/#demo>，直接打开内置的 3,000 节点示例图，不需要 Neo4j 服务器；去掉 `#demo` 则显示连接对话框。
 
 ## 使用边界
 
