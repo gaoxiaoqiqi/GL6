@@ -116,7 +116,7 @@ git tag v0.1.0
 git push origin v0.1.0
 ```
 
-[Release 流水线](./.github/workflows/release.yml)会执行 `npm run release:local`，生成完整源码包 `GL6-<版本>.zip`、离线示例包 `GL6-<版本>-demo.zip`、npm 包 `gaoxiaoqiqi-gl6-<版本>.tgz` 和 `SHA256SUMS.txt`，并发布到同名 GitHub Release。标签与版本不一致，或提交的验证、基准报告与当前构建不匹配时，流水线会失败。带 `-` 的标签（如 `v0.2.0-rc.1`）发布为预发布版本。在 Actions 页手动运行时只打包并上传为构建产物，不创建 Release。
+[Release 流水线](./.github/workflows/release.yml)会执行 `npm run release:local`，生成完整源码包 `GL6-<版本>.zip`、离线示例包 `GL6-<版本>-demo.zip`、npm 包 `gaoxiaoqiqi-gl6-<版本>.tgz` 和 `SHA256SUMS.txt`，并发布到同名 GitHub Release。打包前流水线会在 Chrome、Firefox 和 WebKit 中对本次构建完整运行 `npm run verify`，验证报告随源码包发布，也可在该次运行的构建产物中下载；标签与版本不一致或任何检查失败时，流水线会失败。性能基准在参考硬件上录制，按提交的版本随包发布，Release 说明会注明它测量的是哪个构建。带 `-` 的标签（如 `v0.2.0-rc.1`）发布为预发布版本。在 Actions 页手动运行时只打包并上传为构建产物，不创建 Release；若填写已有的标签（如 `v0.1.0`），则用该标签的库、文档和示例重新打包，并把附件补到这个 Release 上。
 
 同一标签还会单独构建、测试并把 `@gaoxiaoqiqi/gl6` 发布到 npm（带 `-` 的标签发布到 `next`）。这一步需要仓库密钥 `NPM_TOKEN`，即 npm 的 Automation 令牌，不依赖上面的报告检查。
 

@@ -5,6 +5,8 @@ import { join, resolve, basename } from 'node:path';
 import { verifyGalleryReports } from './gallery.mjs';
 import assert from 'node:assert/strict';
 import { packDemo } from './demo.mjs';
+// Benchmarks are recorded on reference hardware and can trail the bundle being released.
+const allowStale = process.env.ALLOW_STALE_BENCHMARKS === '1';
 const out = resolve(process.env.PACKAGE_DIR || 'artifacts');
 const pkg = JSON.parse(await readFile('package.json', 'utf8'));
 const dir = 'GL6-' + pkg.version;
@@ -41,16 +43,45 @@ try {
   const measurements = JSON.parse(await readFile('reports/summary.json', 'utf8'));
   assert.equal(measurements.version, pkg.version);
   assert.deepEqual(measurements.missing, []);
-  assert.equal(measurements.environment.hashes['dist/gl6.min.js'], hash, 'Benchmark this exact bundle');
+  const benchmarked = measurements.environment.hashes['dist/gl6.min.js'];
+  if (benchmarked !== hash) {
+    assert.ok(
+      allowStale,
+      'Benchmark this exact bundle, or set ALLOW_STALE_BENCHMARKS=1 to ship the recorded benchmarks of ' +
+        benchmarked,
+    );
+    console.warn('Shipping benchmarks recorded for bundle', benchmarked, 'with bundle', hash);
+  }
   for (const file of ['bench/data.mjs', 'bench/page.mjs'])
     assert.equal(measurements.environment.hashes[file], await checksum(file));
-  run(process.execPath, ['bench/viewport.mjs', '--check'], process.cwd(), {
-    ...process.env,
-    OUT: 'reports/raw/viewport',
-  });
+  // The viewport check replays its recording against the current bundle, so it needs a current one.
+  if (benchmarked === hash)
+    run(process.execPath, ['bench/viewport.mjs', '--check'], process.cwd(), {
+      ...process.env,
+      OUT: 'reports/raw/viewport',
+    });
   run(process.execPath, ['tests/report.mjs'], process.cwd());
   run(process.execPath, ['tests/verification-view.mjs'], process.cwd());
   run(process.execPath, ['tests/docs.mjs'], process.cwd());
+  const notes = () => {
+    const env = measurements.environment;
+    const browsers = [...new Set(matrix.runs.map((r) => r.browser))].join(', ');
+    return [
+      '### Verification',
+      '',
+      `Built and checked in this run: bundle \`dist/gl6.min.js\` sha256 \`${hash}\`.`,
+      `${verification.unit.pass} unit checks, ${verification.totalScenarios} browser scenarios in ${browsers},`,
+      `${verification.gallery.renderChecks} gallery renders, ${verification.gallery.interactionRuns} gallery interaction runs and ${verification.gallery.downloads} standalone downloads passed.`,
+      '',
+      '### Benchmarks',
+      '',
+      `\`reports/\` holds the benchmarks recorded on ${env.cpu} (${env.platform}, browser ${env.browser}) on ${env.date.slice(0, 10)}.`,
+      benchmarked === hash
+        ? 'They measured this exact bundle.'
+        : `They measured an earlier bundle (sha256 \`${benchmarked}\`), not this release's.`,
+      '',
+    ].join('\n');
+  };
   const demo = await packDemo(stage, pkg);
   const tree = join(stage, dir);
   await mkdir(tree);
@@ -80,6 +111,7 @@ try {
   for (const f of files) lines.push((await checksum(join(stage, f))) + '  ' + f);
   await writeFile(join(stage, 'SHA256SUMS.txt'), lines.join('\n') + '\n');
   for (const f of [...files, 'SHA256SUMS.txt']) await rename(join(stage, f), join(out, f));
+  if (process.env.RELEASE_NOTES) await writeFile(process.env.RELEASE_NOTES, notes());
   console.log(lines.join('\n'));
 } finally {
   await rm(stage, { recursive: true, force: true });

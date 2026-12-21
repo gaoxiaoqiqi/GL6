@@ -340,6 +340,21 @@ async function slider(name, value) {
   assert.equal(await input.inputValue(), String(value));
   await until(() => !document.querySelector('#panel input[aria-busy=true]'));
 }
+// Wait until a node stays put on screen for a few frames, so that a click aimed at it does not land
+// where a layout or camera animation has just moved it from.
+const settled = (id) =>
+  until(
+    (id) =>
+      new Promise((done) => {
+        const at = () => graph.getViewportByCanvas(graph.getElementPosition(id)).join();
+        const first = at();
+        let frames = 3;
+        const step = () =>
+          at() !== first ? done(false) : --frames ? requestAnimationFrame(step) : done(true);
+        requestAnimationFrame(step);
+      }),
+    id,
+  );
 async function ready() {
   await get(() => (window.space ? space.renderer.info.render.calls > 0 : graph.whenReady().then(() => true)));
   await get(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))));
@@ -384,6 +399,7 @@ test('tree editor folds, adds, renames, reparents, removes and restores a branch
   await input.fill('新分支');
   await input.press('Enter');
   await until(() => graph.getNodeData('new-1').data.name === '新分支');
+  await settled('new-1');
   await click('new-1', undefined, { button: 'right' });
   await frame.getByText('重命名', { exact: true }).click();
   await input.fill('数据校验');
@@ -393,6 +409,7 @@ test('tree editor folds, adds, renames, reparents, removes and restores a branch
   await until(() => graph.getParentData('new-1', 'tree')?.id === 'section-1');
   await ready();
   assert.equal(await visible(), 18);
+  await settled('section-1');
   await click('section-1', undefined, { button: 'right' });
   await frame.getByText('删除分支', { exact: true }).click();
   await until(() => !graph.hasNode('new-1') && !graph.hasNode('section-1'));
@@ -1131,7 +1148,7 @@ try {
     const started = Date.now();
     const record = { title };
     page = await browser.newPage({ viewport, deviceScaleFactor: 1, locale: 'zh-CN', acceptDownloads: true });
-    page.setDefaultTimeout(9000);
+    page.setDefaultTimeout(Number(process.env.TEST_TIMEOUT) || 9000);
     log = issuesFor(page, server.origin);
     try {
       await fn();
