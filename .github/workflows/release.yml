@@ -53,7 +53,9 @@ jobs:
             echo "::error::Create the ${RELEASE_TAG} release first, or push a new tag"
             exit 1
           }
-          git checkout "refs/tags/${RELEASE_TAG}" -- \
+          # restore (not checkout) also deletes files that exist on the branch but not in the tag,
+          # such as docs added after the release, which would otherwise change the gallery digest.
+          git restore --source="refs/tags/${RELEASE_TAG}" --staged --worktree -- \
             src docs examples catalog README.md THIRD_PARTY.md package.json package-lock.json tsconfig.json
           git status --short
         env:
