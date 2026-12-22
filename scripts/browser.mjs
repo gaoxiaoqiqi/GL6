@@ -26,6 +26,9 @@ export async function launch(engine = process.env.BROWSER || 'chrome') {
       '--enable-precise-memory-info',
       '--disable-background-timer-throttling',
       '--disable-renderer-backgrounding',
+      // Playwright's headless build renders in software unless told otherwise, for example with
+      // CHROME_ARGS="--use-angle=d3d11 --ignore-gpu-blocklist" on Windows.
+      ...(process.env.CHROME_ARGS || '').split(' ').filter(Boolean),
     ];
   return type.launch(opts);
 }

@@ -26,6 +26,8 @@ GL6 0.1.0 的单元测试通过 76 项，失败、取消和跳过均为 0。浏�
 
 在完整源码根目录运行下面的命令。默认使用已安装的 Google Chrome。若使用 Playwright 的 Chromium，可以先安装对应浏览器并设置环境变量 `BROWSER=chromium`。图形设备需能创建 WebGL2 上下文。
 
+`CHROME_CHANNEL=bundled` 改用 Playwright 自带的无头版本，它默认用软件渲染，三维大图示例可能因此超过截图时限。有显卡时可用 `CHROME_ARGS` 传入启动参数，例如 Windows 上设为 `--use-angle=d3d11 --ignore-gpu-blocklist`。已安装的 Chrome 159、160 在无头模式下会把模拟手机窗口的预览算成半宽，示例库的窄屏检查请使用自带版本。
+
 ```sh
 npm ci
 npm run check
