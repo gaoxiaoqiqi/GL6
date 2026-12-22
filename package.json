@@ -55,6 +55,7 @@
     "test:compat": "node tests/compat.mjs",
     "test:examples": "node tests/examples.mjs",
     "test:package": "node tests/consumer.mjs",
+    "bench:dense": "node bench/dense.mjs",
     "bench:layouts": "node bench/layouts.mjs",
     "bench:feedback": "node bench/feedback.mjs",
     "bench:lifecycle": "node bench/lifecycle.mjs",
