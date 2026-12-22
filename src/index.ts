@@ -14,4 +14,4 @@ export { GraphEditor, type Alignment, type EditorOptions } from './editor.js';
 export { History } from './plugins/history.js';
 export { builtins, hasExtension, diagnoseOptions, type Diagnostic } from './core/diagnostics.js';
 export * from './analysis.js';
-export const version = '0.2.0';
+export const version = '0.2.1';

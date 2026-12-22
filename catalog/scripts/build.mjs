@@ -89,6 +89,10 @@ for (const name of chapters) {
   // Project documentation is trusted, generated locally. No remote Markdown is fetched by the site.
   const html = marked
     .parse(markdown)
+    // The offline docs make no outbound requests, so remote images such as the README badges
+    // (with the link around them) are left out.
+    .replace(/(?:<a href="[^"]*"[^>]*>)?<img src="https?:[^"]*"[^>]*>(?:<\/a>)?\s*/g, '')
+    .replace(/<p>\s*<\/p>\n?/g, '')
     .replace(/src="(?:\.\/)?(?:docs\/)?([^"]+\.png)"/g, 'src="../../docs/$1"')
     .replace(/<a href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g, (all, url, inner) => {
       const key = url.split('/').pop().split('.md')[0];
