@@ -336,6 +336,40 @@ function drawDecor(ctx: Ctx, v: Vertex, images: Images, options: GraphOptions) {
       ctx.fillText(text, x, y);
     }
 }
+/**
+ * Everything drawDecor reads, and nothing else. Nodes that differ only in their label, position,
+ * opacity or an analytically drawn fill share one tile, so a thousand equal icons cost one.
+ */
+function decorKey(v: Vertex, margin: number) {
+  const { style: s } = v;
+  const complex = !isSimple(v.shape);
+  const ports = s.port !== false && s.ports?.length ? s.ports : undefined;
+  const key: unknown[] = [v.shape, v.w, v.h, margin, s.src ?? s.img, s.radius, s.clipPath];
+  if (complex || isGradient(s.fill)) key.push(s.fill, s.fillOpacity);
+  // The default port color and the outline that ports sit on follow the body's stroke.
+  if (complex || ports) key.push(s.stroke, s.lineWidth);
+  if (complex)
+    key.push(s.strokeOpacity, s.halo && [s.haloLineWidth, s.haloStrokeOpacity, s.haloStroke], s.innerR);
+  if (v.shape === 'donut') key.push(s.donutAttrs);
+  if (s.icon !== false) {
+    if (s.iconSrc) key.push(s.iconSrc, s.iconWidth, s.iconHeight);
+    if (s.iconText) key.push(s.iconText, s.iconFill, s.iconFontSize, s.iconFontFamily, s.iconFontWeight);
+  }
+  if (ports) key.push(ports, s.portR, s.portFill, s.portStroke, s.portLineWidth);
+  if (s.badge !== false && s.badges?.length) key.push(s.badges);
+  // Conditional entries differ in number and type. Record which ones are present.
+  const flags =
+    (complex ? 1 : 0) |
+    (isGradient(s.fill) ? 2 : 0) |
+    (ports ? 4 : 0) |
+    (s.icon !== false && s.iconSrc ? 8 : 0) |
+    (s.icon !== false && s.iconText ? 16 : 0) |
+    (s.badge !== false && s.badges?.length ? 32 : 0);
+  key.push(flags);
+  if (!s.parts?.length) return 'd' + JSON.stringify(key);
+  key.push(s.parts);
+  return 'd' + JSON.stringify(key, (name, value) => (name === 'innerHTML' ? undefined : value));
+}
 function lines(ctx: Ctx, text: string, width: number, wrap: boolean, max: number) {
   const result: string[] = [];
   let overflow = false;
@@ -558,10 +592,7 @@ export class Atlas {
           s.badges?.length ? 28 : 0,
           s.ports?.length ? portMargin(v) : 0,
         );
-        const { x: _x, y: _y, ...style } = s;
-        const key =
-          'd' +
-          JSON.stringify([v.shape, v.w, v.h, style], (key, val) => (key === 'innerHTML' ? undefined : val));
+        const key = decorKey(v, margin);
         this.candidates.push({
           key,
           id: v.id,

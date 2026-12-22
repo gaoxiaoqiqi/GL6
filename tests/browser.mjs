@@ -1193,6 +1193,54 @@ test('label conflict resolution, selection priority, atlas overflow and export r
   assert.equal(result.output, result.mime);
   assert.equal(result.width, 800);
 });
+test('equal icons share one atlas tile whatever their labels, positions and colors', async (page) => {
+  const result = await page.evaluate(async () => {
+    const icon = (color) =>
+      'data:image/svg+xml,' +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"><rect width="20" height="20" fill="${color}"/></svg>`,
+      );
+    const icons = [icon('#ff0000'), icon('#0000ff')];
+    window.g = new GL6.Graph({
+      container: 'graph',
+      animation: false,
+      atlasSize: 256,
+      maxAtlasPages: 1,
+      labelBudget: 0,
+      data: {
+        nodes: Array.from({ length: 200 }, (_, i) => ({
+          id: 'n' + i,
+          style: {
+            x: 20 + (i % 20) * 38,
+            y: 20 + Math.floor(i / 20) * 50,
+            size: 30,
+            iconSrc: icons[i % 2],
+            iconWidth: 16,
+            iconHeight: 16,
+            labelText: 'node ' + i,
+            fill: i % 3 ? '#eeeeee' : '#dddddd',
+            opacity: 1 - (i % 4) * 0.01,
+          },
+        })),
+      },
+    });
+    await g.render();
+    await g.whenReady();
+    const image = new Image();
+    image.src = await g.toDataURL({ pixelRatio: 1 });
+    await image.decode();
+    const ctx = Object.assign(document.createElement('canvas'), { width: 800, height: 600 }).getContext('2d');
+    ctx.drawImage(image, 0, 0);
+    const wrong = [];
+    for (let i = 0; i < 200; i++) {
+      const [r, , b] = ctx.getImageData(20 + (i % 20) * 38, 20 + Math.floor(i / 20) * 50, 1, 1).data;
+      if (i % 2 ? b < 200 || r > 60 : r < 200 || b > 60) wrong.push(i);
+    }
+    return { dropped: g.getStats().droppedSprites, wrong };
+  });
+  assert.equal(result.dropped, 0);
+  assert.deepEqual(result.wrong, []);
+});
 test('force drag pins during the gesture, restarts on release, and pausing preserves new positions', async (page) => {
   await graph(page, { data, behaviors: ['drag-element-force'] });
   await page.evaluate(() => {
