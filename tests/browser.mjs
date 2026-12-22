@@ -1997,6 +1997,52 @@ test('export rejects types it cannot write instead of returning a PNG', async (p
   for (const type of ['image/svg+xml', 'svg', 'gif', ''])
     assert.match(out[type], /Unsupported export type/, type);
 });
+test('radial layout returns the same coordinates where a policy blocks WebAssembly', async (page) => {
+  const layout = async (policy) => {
+    const inner = await browser.newPage();
+    const logs = [];
+    inner.on('pageerror', (e) => logs.push(e.message));
+    inner.on('console', (m) => m.type() === 'error' && logs.push(m.text()));
+    await inner.route('**/policy.html', (route) =>
+      route.fulfill({
+        contentType: 'text/html',
+        body:
+          `<!doctype html><link rel="icon" href="data:,"><meta http-equiv="Content-Security-Policy" content="script-src 'self'${policy}; worker-src blob:">` +
+          '<div id="graph" style="width:600px;height:420px"></div><script src="/dist/gl6.min.js"></script>',
+      }),
+    );
+    await inner.goto(new URL('/policy.html', page.url()).href);
+    const out = await inner.evaluate(async () => {
+      let wasm = true;
+      try {
+        new WebAssembly.Module(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0]));
+      } catch {
+        wasm = false;
+      }
+      const nodes = Array.from({ length: 41 }, (_, i) => ({ id: 'n' + i }));
+      const edges = nodes
+        .slice(1)
+        .map((n, i) => ({ id: 'e' + i, source: 'n' + Math.floor(i / 3), target: n.id }));
+      const g = new GL6.Graph({ container: 'graph', animation: false, data: { nodes, edges } });
+      await g.draw();
+      await g.layout({ type: 'radial', focusNode: 'n0', preventOverlap: true, nodeSize: 20 });
+      const places = g.getNodeData().map((d) => [d.style.x, d.style.y]);
+      g.destroy();
+      return { wasm, places };
+    });
+    await inner.close();
+    return { ...out, logs };
+  };
+  const open = await layout(" 'wasm-unsafe-eval'");
+  const strict = await layout('');
+  assert.ok(open.wasm);
+  assert.deepEqual(open.logs, []);
+  assert.ok(open.places.flat().every(Number.isFinite));
+  assert.equal(strict.wasm, false, 'the policy blocks WebAssembly');
+  assert.deepEqual(strict.places, open.places);
+  // Firefox reports the blocked module itself. Nothing else may go wrong.
+  for (const text of strict.logs) assert.match(text, /WebAssembly/);
+});
 // More scenarios are registered here.
 let failed = 0;
 try {
