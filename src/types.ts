@@ -384,6 +384,31 @@ export interface RenderBounds extends Bounds {
   center: [number, number, number];
   halfExtents: [number, number, number];
 }
+/** What an overlay may know about the camera while it paints. A snapshot that cannot move the graph. */
+export interface OverlayCamera {
+  readonly width: number;
+  readonly height: number;
+  readonly zoom: number;
+  readonly rotation: number;
+  /** Graph coordinates to CSS pixels on the canvas. */
+  toScreen(point: Point): Point;
+  /** CSS pixels on the canvas to graph coordinates. */
+  toWorld(point: Point): Point;
+}
+/** Paint in CSS pixels. The canvas is cleared and its state restored around every call. */
+export type OverlayPainter = (ctx: CanvasRenderingContext2D, camera: OverlayCamera) => void;
+export interface OverlayOptions {
+  /**
+   * `under` and `over` are painted with the graph and included in exports. `live` lies on top,
+   * can be redrawn without painting the graph, and is not exported. The default is `over`.
+   */
+  layer?: 'under' | 'over' | 'live';
+}
+export interface Overlay {
+  /** Paint again in the next frame. Calls within one frame are merged. */
+  redraw(): void;
+  remove(): void;
+}
 export interface ExportOptions {
   mode?: 'viewport' | 'overall' | 'full';
   type?: 'image/png' | 'image/jpeg' | 'image/webp' | 'png' | 'jpeg' | 'webp';

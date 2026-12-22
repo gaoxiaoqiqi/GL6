@@ -1822,6 +1822,113 @@ test('ellipse strokes and halos keep their width at every angle, diamond tips ar
   for (const key of ['haloTip', 'haloTop']) assert.ok(Math.abs(runs[key] - 6) <= 1, key + ' ' + runs[key]);
   assert.ok(runs.diamondTip >= 37, 'diamondTip ' + runs.diamondTip);
 });
+test('overlays paint below, above and live without repainting the graph', async (page) => {
+  await graph(page, { data, background: '#ffffff' });
+  const out = await page.evaluate(async () => {
+    const frame = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+    const count = { under: 0, over: 0, live: 0 };
+    let color = '#00ff00',
+      camera;
+    const spot = (name, x, y) => (ctx, view) => {
+      count[name]++;
+      camera = view;
+      const [a, b] = view.toScreen([x, y]);
+      ctx.fillStyle = name === 'live' ? color : name === 'under' ? '#0000ff' : '#ff00ff';
+      ctx.fillRect(a - 30, b - 30, 60, 60);
+    };
+    // The lower overlay lies behind node a, the upper one covers node b.
+    const under = g.addOverlay(spot('under', 120, 130), { layer: 'under' });
+    const over = g.addOverlay(spot('over', 360, 130));
+    const live = g.addOverlay(spot('live', 500, 300), { layer: 'live' });
+    await frame();
+    const pixel = async (x, y) => {
+      const image = new Image();
+      image.src = await g.toDataURL({ pixelRatio: 1 });
+      await image.decode();
+      const ctx = Object.assign(document.createElement('canvas'), image).getContext('2d');
+      ctx.canvas.width = image.width;
+      ctx.canvas.height = image.height;
+      ctx.drawImage(image, 0, 0);
+      return [...ctx.getImageData(x, y, 1, 1).data].slice(0, 3).join();
+    };
+    const exported = {
+      node: await pixel(120, 124),
+      under: await pixel(94, 104),
+      over: await pixel(360, 130),
+      live: await pixel(500, 300),
+    };
+    const frames = () => g.getStats().renderedFrames;
+    let before = frames();
+    const painted = { ...count };
+    for (let i = 0; i < 20; i++) {
+      live.redraw();
+      live.redraw();
+      await new Promise((ok) => requestAnimationFrame(ok));
+    }
+    await frame();
+    const idle = {
+      graph: frames() - before,
+      live: count.live - painted.live,
+      other: count.under + count.over - painted.under - painted.over,
+    };
+    before = count.live;
+    await g.translateBy([40, 0]);
+    const follows = count.live - before;
+    const moved = camera.toScreen([500, 300]);
+    const world = camera.toWorld(moved);
+    before = frames();
+    over.redraw();
+    over.redraw();
+    await frame();
+    const over1 = frames() - before;
+    under.remove();
+    over.remove();
+    live.remove();
+    live.redraw();
+    await frame();
+    const last = { ...count };
+    await g.draw();
+    let error = '';
+    try {
+      g.addOverlay(() => {}, { layer: 'top' });
+    } catch (e) {
+      error = e.message;
+    }
+    return {
+      exported,
+      idle,
+      follows,
+      moved,
+      world,
+      over1,
+      gone: JSON.stringify(last) === JSON.stringify(count),
+      after: {
+        over: await pixel(400, 100),
+        live: [...document.querySelectorAll('canvas')].filter((c) => c.style.zIndex === '3').length,
+      },
+      error,
+      keys: Object.keys(camera).sort().join(),
+    };
+  });
+  assert.deepEqual(out.exported, {
+    node: '238,51,34',
+    under: '0,0,255',
+    over: '255,0,255',
+    live: '255,255,255',
+  });
+  assert.equal(out.idle.graph, 0, 'live redraws do not paint the graph');
+  assert.equal(out.idle.other, 0);
+  assert.ok(out.idle.live >= 18 && out.idle.live <= 22, 'one live paint per frame: ' + out.idle.live);
+  assert.equal(out.follows, 1, 'live overlays follow the camera in the same frame');
+  assert.deepEqual(out.moved, [540, 300]);
+  assert.deepEqual(out.world, [500, 300]);
+  assert.equal(out.over1, 1, 'redraws within one frame are merged');
+  assert.ok(out.gone, 'removed overlays are not painted');
+  assert.equal(out.after.over, '255,255,255', 'removed overlays leave nothing behind');
+  assert.equal(out.after.live, 0, 'the live canvas goes with its last overlay');
+  assert.match(out.error, /Unknown overlay layer "top"/);
+  assert.equal(out.keys, 'height,rotation,toScreen,toWorld,width,zoom');
+});
 // More scenarios are registered here.
 let failed = 0;
 try {

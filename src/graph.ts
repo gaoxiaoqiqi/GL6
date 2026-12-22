@@ -18,6 +18,9 @@ import type {
   ID,
   LayoutOptions,
   NodeOptions,
+  Overlay,
+  OverlayOptions,
+  OverlayPainter,
   PartialGraphData,
   Plugins,
   Point,
@@ -365,6 +368,10 @@ export class Graph extends DataController {
   }
   async whenReady() {
     await this.view().ready();
+  }
+  /** Paint freely below or above the graph. See OverlayOptions for the available layers. */
+  addOverlay(paint: OverlayPainter, options?: OverlayOptions): Overlay {
+    return this.view().addOverlay(paint, options);
   }
   async toDataURL(options: ExportOptions = {}) {
     return this.view().export(options);
