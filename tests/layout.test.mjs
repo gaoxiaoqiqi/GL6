@@ -538,3 +538,111 @@ test('mds, radial, fruchterman and force-atlas2 return exactly the positions of 
     graph.destroy();
   }
 });
+async function source(file) {
+  const { build } = await import('esbuild');
+  const { outputFiles } = await build({
+    entryPoints: ['src/layout/' + file],
+    bundle: true,
+    format: 'esm',
+    write: false,
+    outfile: file + '.mjs',
+    external: ['@antv/layout'],
+  });
+  const stock = JSON.stringify(import.meta.resolve('@antv/layout'));
+  const text = outputFiles[0].text.replaceAll('"@antv/layout"', stock);
+  return import('data:text/javascript;base64,' + Buffer.from(text).toString('base64'));
+}
+test('dagre returns exactly the positions and bends of @antv/layout', async () => {
+  const { DagreLayout } = await import('@antv/layout');
+  const { Dagre } = await source('dagre.ts');
+  let seed = 77;
+  const random = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
+  const pick = (list) => list[Math.floor(random() * list.length)];
+  let fast = 0;
+  const rounds = Number(process.env.DAGRE_ROUNDS || 150);
+  for (let round = 0; round < rounds; round++) {
+    // Ids that look like numbers are listed first and by value, which decides ties.
+    const count = 1 + Math.floor(random() * pick([4, 15, 50]));
+    const style = pick(['name', 'number', 'mixed']);
+    const nodes = Array.from({ length: count }, (_, i) => {
+      const numeric = style === 'number' || (style === 'mixed' && random() < 0.5);
+      return {
+        id: numeric ? String((i * 37) % 101) + (i > 100 ? '0' + i : '') : pick(['n', '0', 'Z', '-']) + i,
+        size: [10 + Math.floor(random() * 60), 8 + random() * 40],
+      };
+    });
+    const edges = [];
+    for (let i = Math.floor(random() * count * pick([1, 2, 3])); i > 0; i--) {
+      const a = Math.floor(random() * count),
+        b = pick([Math.floor(random() * count), Math.min(count - 1, a + 1), 0]);
+      if (a !== b)
+        edges.push({
+          id: 'e' + i,
+          source: nodes[a].id,
+          target: nodes[b].id,
+          data: { weight: pick([1, 1, 2, 0.3, 1.7]), minlen: pick([1, 1, 2, 3]) },
+        });
+    }
+    const options = {
+      rankdir: pick(['TB', 'BT', 'LR', 'RL', 'tb', 'lr']),
+      nodesep: pick([50, 24, 7.3]),
+      ranksep: pick([50, 90, 33.3]),
+      nodeSize: (node) => node.size,
+      ...pick([{}, { edgesep: 3, marginx: 11, marginy: 5 }, { align: pick(['UL', 'UR', 'DL', 'DR']) }]),
+      ...pick([
+        {},
+        { edgeWeight: (e) => e.data.weight },
+        { edgeWeight: (e) => e.data.weight, edgeMinLen: (e) => e.data.minlen },
+        { edgeLabelSize: [30.5, 14], edgeLabelPos: pick(['l', 'c', 'r']), edgeLabelOffset: pick([10, 0, 3]) },
+      ]),
+    };
+    const run = async (Layout) => {
+      const engine = new Layout(options);
+      const { compute } = engine;
+      if (compute)
+        engine.compute = function () {
+          const done = compute.call(this);
+          if (done) fast++;
+          return done;
+        };
+      const result = [];
+      try {
+        await engine.execute(structuredClone({ nodes, edges }));
+        engine.forEachNode((n) => result.push([n.id, n.x, n.y]));
+        engine.forEachEdge((e) => result.push([e.id, e.points.map((p) => [p[0], p[1]])]));
+      } catch (error) {
+        return error.message;
+      }
+      engine.destroy();
+      return result;
+    };
+    const [actual, expected] = [await run(Dagre), await run(DagreLayout)];
+    // Rounding of fractional weights makes the original fail now and then.
+    if (typeof expected === 'string' && /reading 'v'/.test(expected)) assert.equal(typeof actual, 'object');
+    else assert.deepEqual(actual, expected, 'round ' + round + ' ' + JSON.stringify(options));
+  }
+  assert.equal(fast, rounds, 'every round takes the fast path');
+});
+test('the radial kernel returns the same bits with and without WebAssembly', async () => {
+  const { attraction } = await source('simd.ts');
+  for (const n of [2, 7, 64, 101]) {
+    const [a, b] = [attraction(n, true), attraction(n, false)];
+    assert.notEqual(a.pull.toString(), b.pull.toString(), 'WebAssembly is in use');
+    let seed = n;
+    const random = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
+    for (let i = 0; i < n; i++) {
+      a.xs[i] = b.xs[i] = random() < 0.1 ? 5 : random() * 900 - 300;
+      a.ys[i] = b.ys[i] = random() < 0.1 ? 5 : random() * 900 - 300;
+      for (let j = 0; j < n; j++) {
+        const k = i * a.stride + j;
+        a.wanted[k] = b.wanted[k] = random() * 400;
+        a.weights[k] = b.weights[k] = i === j ? 0 : random() * 1e-3;
+      }
+    }
+    for (let i = 0; i < n; i++) {
+      a.pull(i);
+      b.pull(i);
+      assert.deepEqual([...a.sums], [...b.sums]);
+    }
+  }
+});

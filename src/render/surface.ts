@@ -1,4 +1,11 @@
-import type { ExportOptions, GraphOptions, GraphStats } from '../types.js';
+import type {
+  ExportOptions,
+  GraphOptions,
+  GraphStats,
+  Overlay,
+  OverlayOptions,
+  OverlayPainter,
+} from '../types.js';
 import { DOMNodes } from './dom.js';
 import { Device } from './device.js';
 import { Atlas, Images } from './atlas.js';
@@ -65,6 +72,9 @@ export class Surface {
   private underlay?: HTMLCanvasElement;
   readonly feedback = new Set<PaintHook>();
   private overlay?: HTMLCanvasElement;
+  private readonly live = new Set<PaintHook>();
+  private liveCanvas?: HTMLCanvasElement;
+  private liveRedraw = 0;
   private interaction?: HTMLCanvasElement;
   private scratch?: HTMLCanvasElement;
   private device: Device;
@@ -144,7 +154,10 @@ export class Surface {
   private invalidateImages() {
     if (this.disposed) return;
     this.atlas.clear();
-    if (this.redraw) return;
+    this.schedule();
+  }
+  private schedule() {
+    if (this.disposed || this.redraw) return;
     this.redraw = requestAnimationFrame(() => {
       this.redraw = 0;
       this.paint();
@@ -169,6 +182,7 @@ export class Surface {
     scene.rebase(camera.world(camera.center()), camera.zoom);
     const synced = performance.now();
     scene.pages = this.atlas.prepare(scene, camera, dpr, this.options, moving);
+    scene.trimSprites();
     const atlasReady = performance.now();
     if (this.underlays.size) {
       if (!this.underlay) {
@@ -219,11 +233,62 @@ export class Surface {
       hooks(this.overlay, this.paints, camera, dpr);
     }
     this.drawFeedback();
+    // Live overlays follow the camera and the graph within the same frame.
+    if (this.live.size) this.drawLive();
     const end = performance.now();
     if (this.stats) {
       this.stats.frameMs = end - start;
       this.stats.overlayMs += end - submitted;
     }
+  }
+  addOverlay(paint: OverlayPainter, { layer: kind = 'over' }: OverlayOptions = {}): Overlay {
+    const set = { under: this.underlays, over: this.paints, live: this.live }[kind];
+    if (!set) fail('Unknown overlay layer "' + kind + '". Use under, over or live');
+    const hook: PaintHook = (ctx, camera) => {
+      const { width, height, zoom, rotation } = camera;
+      const view = camera.clone();
+      paint(ctx, {
+        width,
+        height,
+        zoom,
+        rotation,
+        toScreen: (point) => view.screen(point),
+        toWorld: (point) => view.world(point),
+      });
+    };
+    const redraw = () => {
+      if (!set.has(hook)) return;
+      if (kind === 'live') this.scheduleLive();
+      else this.schedule();
+    };
+    set.add(hook);
+    redraw();
+    return {
+      redraw,
+      remove: () => {
+        if (!set.delete(hook) || this.disposed) return;
+        if (kind !== 'live') this.schedule();
+        else if (this.live.size) this.scheduleLive();
+        else {
+          this.liveCanvas?.remove();
+          this.liveCanvas = undefined;
+        }
+      },
+    };
+  }
+  private scheduleLive() {
+    if (this.disposed || this.liveRedraw) return;
+    this.liveRedraw = requestAnimationFrame(() => {
+      this.liveRedraw = 0;
+      this.drawLive();
+    });
+  }
+  private drawLive() {
+    if (!this.live.size || this.disposed) return;
+    const { camera, dpr } = this;
+    this.liveCanvas ??= layer(this.root, 'pointer-events:none;z-index:3');
+    dimensions(this.liveCanvas, camera.width, camera.height, dpr);
+    hooks(this.liveCanvas, this.live, camera, dpr);
   }
   drawFeedback() {
     if (!this.interaction && !this.feedback.size) return;
@@ -247,6 +312,12 @@ export class Surface {
     this.paint();
   }
   async export(options: ExportOptions) {
+    // Browsers answer an unknown type with a PNG. Callers would save it under the wrong name.
+    const type = String(options.type ?? 'png')
+      .toLowerCase()
+      .replace(/^image\//, '');
+    if (!['png', 'jpeg', 'webp'].includes(type))
+      fail('Unsupported export type "' + options.type + '". Use image/png, image/jpeg or image/webp');
     await this.ready();
     if (this.disposed || this.lost) fail('Cannot export while the canvas is unavailable');
     if (this.dom.total && options.html !== 'omit')
@@ -331,8 +402,7 @@ export class Surface {
         paint(ctx, camera);
         ctx.restore();
       }
-      const type = options.type ?? 'image/png';
-      const url = output.toDataURL(type.startsWith('image/') ? type : 'image/' + type, options.quality);
+      const url = output.toDataURL('image/' + type, options.quality);
       if (url === 'data:,') fail('Export exceeds the browser canvas limit');
       return url;
     } finally {
@@ -351,6 +421,8 @@ export class Surface {
     this.abort.abort();
     this.resizeObserver?.disconnect();
     if (this.redraw) cancelAnimationFrame(this.redraw);
+    if (this.liveRedraw) cancelAnimationFrame(this.liveRedraw);
+    this.live.clear();
     this.images.destroy();
     this.atlas.clear();
     this.dom.destroy();

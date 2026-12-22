@@ -1,6 +1,6 @@
 {
   "name": "@gaoxiaoqiqi/gl6",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Interactive 2D graphs with a WebGL2 renderer and a G6-style TypeScript API",
   "homepage": "https://gaoxiaoqiqi.github.io/GL6/",
   "repository": {
@@ -55,6 +55,7 @@
     "test:compat": "node tests/compat.mjs",
     "test:examples": "node tests/examples.mjs",
     "test:package": "node tests/consumer.mjs",
+    "bench:dense": "node bench/dense.mjs",
     "bench:layouts": "node bench/layouts.mjs",
     "bench:feedback": "node bench/feedback.mjs",
     "bench:lifecycle": "node bench/lifecycle.mjs",

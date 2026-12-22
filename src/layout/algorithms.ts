@@ -3,7 +3,6 @@ import {
   CircularLayout,
   ConcentricLayout,
   D3ForceLayout,
-  DagreLayout,
   ForceLayout,
   GridLayout,
   type GraphNode,
@@ -22,6 +21,7 @@ import type { LayoutJob, LayoutNode } from './job.js';
 import { separate, fishbone } from './placement.js';
 import { radialTree } from './radial-tree.js';
 import { layoutCombos } from './compound.js';
+import { Dagre } from './dagre.js';
 import { ForceAtlas2, Fruchterman, MDS, Radial } from './fast.js';
 import { fail, finite, padding } from '../core/util.js';
 
@@ -30,7 +30,7 @@ const algorithms: Record<string, new (options: any) => any> = {
   circular: CircularLayout,
   concentric: ConcentricLayout,
   'd3-force': D3ForceLayout,
-  dagre: DagreLayout,
+  dagre: Dagre,
   'force-atlas2': ForceAtlas2,
   force: ForceLayout,
   fruchterman: Fruchterman,

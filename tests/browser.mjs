@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
+import { PNG } from 'pngjs';
 import { launch, gpuInfo } from '../scripts/browser.mjs';
 import { serve } from '../scripts/serve.mjs';
 const directory = '.temp/tests-' + (process.env.BROWSER || 'chrome');
@@ -16,6 +17,12 @@ async function graph(page, options) {
     await g.render();
     await g.whenReady();
   }, options);
+}
+/** Number of clearly different color channels in two screenshots. */
+function differs(a, b) {
+  const [x, y] = [a, b].map((file) => PNG.sync.read(file).data);
+  assert.equal(x.length, y.length);
+  return x.reduce((sum, v, i) => sum + (Math.abs(v - y[i]) > 24), 0);
 }
 const click = (page, x, y) => page.mouse.click(40 + x, 30 + y);
 async function drag(page, x, y, a, b) {
@@ -1193,6 +1200,211 @@ test('label conflict resolution, selection priority, atlas overflow and export r
   assert.equal(result.output, result.mime);
   assert.equal(result.width, 800);
 });
+test('equal icons share one atlas tile whatever their labels, positions and colors', async (page) => {
+  const result = await page.evaluate(async () => {
+    const icon = (color) =>
+      'data:image/svg+xml,' +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"><rect width="20" height="20" fill="${color}"/></svg>`,
+      );
+    const icons = [icon('#ff0000'), icon('#0000ff')];
+    window.g = new GL6.Graph({
+      container: 'graph',
+      animation: false,
+      atlasSize: 256,
+      maxAtlasPages: 1,
+      labelBudget: 0,
+      data: {
+        nodes: Array.from({ length: 200 }, (_, i) => ({
+          id: 'n' + i,
+          style: {
+            x: 20 + (i % 20) * 38,
+            y: 20 + Math.floor(i / 20) * 50,
+            size: 30,
+            iconSrc: icons[i % 2],
+            iconWidth: 16,
+            iconHeight: 16,
+            labelText: 'node ' + i,
+            fill: i % 3 ? '#eeeeee' : '#dddddd',
+            opacity: 1 - (i % 4) * 0.01,
+          },
+        })),
+      },
+    });
+    await g.render();
+    await g.whenReady();
+    const image = new Image();
+    image.src = await g.toDataURL({ pixelRatio: 1 });
+    await image.decode();
+    const ctx = Object.assign(document.createElement('canvas'), { width: 800, height: 600 }).getContext('2d');
+    ctx.drawImage(image, 0, 0);
+    const wrong = [];
+    for (let i = 0; i < 200; i++) {
+      const [r, , b] = ctx.getImageData(20 + (i % 20) * 38, 20 + Math.floor(i / 20) * 50, 1, 1).data;
+      if (i % 2 ? b < 200 || r > 60 : r < 200 || b > 60) wrong.push(i);
+    }
+    return { dropped: g.getStats().droppedSprites, wrong };
+  });
+  assert.equal(result.dropped, 0);
+  assert.deepEqual(result.wrong, []);
+});
+test('a full atlas replaces labels that left the view and uploads only what is new', async (page) => {
+  const result = await page.evaluate(async () => {
+    window.options = () => ({
+      container: 'graph',
+      width: 800,
+      height: 600,
+      animation: false,
+      background: '#ffffff',
+      atlasSize: 1024,
+      maxAtlasPages: 1,
+      labelBudget: 100,
+      data: {
+        nodes: Array.from({ length: 600 }, (_, i) => ({
+          id: 'n' + i,
+          style: {
+            x: 50 + Math.floor(i / 6) * 100,
+            y: 50 + (i % 6) * 90,
+            size: 20,
+            labelText: 'node ' + i,
+            labelFontSize: 10 + (i % 4) * 2,
+          },
+        })),
+      },
+    });
+    window.g = new GL6.Graph(options());
+    await g.render();
+    let dropped = 0,
+      partial = 0,
+      labels = Infinity;
+    for (let i = 0; i < 180; i++) {
+      await g.translateBy([-50, 0]);
+      const s = g.getStats();
+      dropped = Math.max(dropped, s.droppedSprites);
+      labels = Math.min(labels, s.labels);
+      if (s.uploadedBytes < (1024 * 1024 * 4) / 2) partial++;
+    }
+    return { dropped, partial, labels };
+  });
+  const seen = await page.locator('#graph').screenshot();
+  await page.evaluate(async () => {
+    const position = g.getPosition();
+    g.destroy();
+    window.g = new GL6.Graph({ ...options(), atlasSize: 2048 });
+    await g.render();
+    await g.translateTo(position);
+  });
+  const fresh = await page.locator('#graph').screenshot();
+  assert.equal(result.dropped, 0);
+  assert.ok(result.labels >= 40, 'every label in view is drawn');
+  assert.ok(result.partial >= 170, 'only new tiles are uploaded, partial frames: ' + result.partial);
+  assert.ok(differs(seen, fresh) < 20, 'an atlas with reused slots renders like a new one');
+});
+test('icons and labels after random edits equal those of a fresh rebuild', async (page) => {
+  const result = await page.evaluate(async () => {
+    let seed = 11;
+    const random = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
+    const pick = (list) => list[Math.floor(random() * list.length)];
+    const icon = (color) =>
+      'data:image/svg+xml,' +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"><rect width="20" height="20" fill="${color}"/></svg>`,
+      );
+    const icons = [undefined, icon('#ff0000'), icon('#0000ff')];
+    const nodeIds = Array.from({ length: 60 }, (_, i) => 'n' + i),
+      edgeIds = Array.from({ length: 80 }, (_, i) => 'e' + i);
+    const place = () => ({ x: 30 + random() * 740, y: 30 + random() * 540 });
+    const problems = [];
+    let partial = 0;
+    for (const extra of [
+      { behaviors: ['auto-adapt-label'] },
+      { labelBudget: 30 },
+      { transforms: [{ type: 'place-radial-labels', center: [400, 300] }] },
+      { transforms: ['process-parallel-edges'] },
+    ]) {
+      const box = document.querySelector('#graph');
+      box.replaceChildren();
+      window.g = new GL6.Graph({
+        container: 'graph',
+        animation: false,
+        node: {
+          style: { labelMaxWidth: '300%', labelWordWrap: true },
+          state: { selected: { lineWidth: 5, labelFill: '#ff0000' }, hot: { size: 44, labelFontSize: 18 } },
+        },
+        edge: { state: { selected: { labelText: 'chosen' } } },
+        data: {
+          nodes: nodeIds.map((id, i) => ({
+            id,
+            type: pick(['circle', 'rect', 'hexagon', 'donut']),
+            style: { ...place(), labelText: i % 3 ? 'node ' + i : undefined, iconSrc: icons[i % 3] },
+          })),
+          edges: edgeIds.map((id, i) => ({
+            id,
+            source: pick(nodeIds),
+            target: pick(nodeIds),
+            type: pick(['line', 'quadratic']),
+            style: { labelText: i % 4 ? 'edge ' + (i % 5) : '', labelAutoRotate: i % 2 > 0 },
+          })),
+        },
+        ...extra,
+      });
+      await g.render();
+      await g.whenReady();
+      const { atlas } = g.view();
+      const state = () => {
+        const list = atlas.candidates.map(({ vertex, paint, removed, ...rest }) => [vertex?.id, rest]);
+        const drawn = g.scene.pages.reduce((sum, page) => sum + page.icons.count + page.labels.count, 0);
+        const { labels, labelCandidates, droppedSprites } = g.getStats();
+        return JSON.stringify({ list, drawn, labels, labelCandidates, droppedSprites });
+      };
+      for (let step = 0; step < 120; step++) {
+        const before = g.getStats().partialUpdates;
+        for (let i = random() < 0.2 ? 40 : 1 + Math.floor(random() * 3); i > 0; i--) {
+          const style = {};
+          if (random() < 0.5) Object.assign(style, place());
+          if (random() < 0.3) style.labelText = pick([undefined, null, '', 'x', 'longer text ' + step, 0]);
+          if (random() < 0.2) style.labelPriority = pick([0, 2, -3, Infinity]);
+          if (random() < 0.2) style.label = random() < 0.5;
+          if (random() < 0.2) style.opacity = random();
+          if (random() < 0.2) style.labelPlacement = pick(['top', 'center', 'bottom']);
+          if (random() < 0.2) style.iconSrc = pick(icons);
+          if (random() < 0.2) style.fill = pick(['#aabbcc', 'linear-gradient(90deg, #f00, #00f)']);
+          if (random() < 0.1) style.badges = pick([undefined, [{ text: '3' }]]);
+          if (random() < 0.2) style.size = pick([20, 32, [40, 24]]);
+          g.updateNodeData([{ id: pick(nodeIds), style }]);
+          if (random() < 0.4)
+            g.updateEdgeData([
+              {
+                id: pick(edgeIds),
+                style: { labelText: pick(['', 'a', 'b' + step]), labelPriority: pick([-1, 4]) },
+              },
+            ]);
+          if (random() < 0.4)
+            await g.setElementState(
+              {
+                [pick(nodeIds)]: pick([[], ['selected'], ['hot']]),
+                [pick(edgeIds)]: pick([[], ['selected']]),
+              },
+              false,
+            );
+        }
+        await g.draw();
+        partial += g.getStats().partialUpdates - before;
+        // Let changes pile up between comparisons.
+        if (step % 4 < 3) continue;
+        const seen = state();
+        g.view().scene.invalidate();
+        atlas.clear();
+        g.view().paint();
+        if (seen !== state()) problems.push([Object.keys(extra)[0], step]);
+      }
+      g.destroy();
+    }
+    return { problems, partial };
+  });
+  assert.ok(result.partial > 200, 'partial updates: ' + result.partial);
+  assert.deepEqual(result.problems, []);
+});
 test('force drag pins during the gesture, restarts on release, and pausing preserves new positions', async (page) => {
   await graph(page, { data, behaviors: ['drag-element-force'] });
   await page.evaluate(() => {
@@ -1609,6 +1821,227 @@ test('ellipse strokes and halos keep their width at every angle, diamond tips ar
     assert.ok(Math.abs(runs[key] - 8) <= 1, key + ' ' + runs[key]);
   for (const key of ['haloTip', 'haloTop']) assert.ok(Math.abs(runs[key] - 6) <= 1, key + ' ' + runs[key]);
   assert.ok(runs.diamondTip >= 37, 'diamondTip ' + runs.diamondTip);
+});
+test('overlays paint below, above and live without repainting the graph', async (page) => {
+  await graph(page, { data, background: '#ffffff' });
+  const out = await page.evaluate(async () => {
+    const frame = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+    const count = { under: 0, over: 0, live: 0 };
+    let color = '#00ff00',
+      camera;
+    const spot = (name, x, y) => (ctx, view) => {
+      count[name]++;
+      camera = view;
+      const [a, b] = view.toScreen([x, y]);
+      ctx.fillStyle = name === 'live' ? color : name === 'under' ? '#0000ff' : '#ff00ff';
+      ctx.fillRect(a - 30, b - 30, 60, 60);
+    };
+    // The lower overlay lies behind node a, the upper one covers node b.
+    const under = g.addOverlay(spot('under', 120, 130), { layer: 'under' });
+    const over = g.addOverlay(spot('over', 360, 130));
+    const live = g.addOverlay(spot('live', 500, 300), { layer: 'live' });
+    await frame();
+    const pixel = async (x, y) => {
+      const image = new Image();
+      image.src = await g.toDataURL({ pixelRatio: 1 });
+      await image.decode();
+      const ctx = Object.assign(document.createElement('canvas'), image).getContext('2d');
+      ctx.canvas.width = image.width;
+      ctx.canvas.height = image.height;
+      ctx.drawImage(image, 0, 0);
+      return [...ctx.getImageData(x, y, 1, 1).data].slice(0, 3).join();
+    };
+    const exported = {
+      node: await pixel(120, 124),
+      under: await pixel(94, 104),
+      over: await pixel(360, 130),
+      live: await pixel(500, 300),
+    };
+    const frames = () => g.getStats().renderedFrames;
+    let before = frames();
+    const painted = { ...count };
+    for (let i = 0; i < 20; i++) {
+      live.redraw();
+      live.redraw();
+      await new Promise((ok) => requestAnimationFrame(ok));
+    }
+    await frame();
+    const idle = {
+      graph: frames() - before,
+      live: count.live - painted.live,
+      other: count.under + count.over - painted.under - painted.over,
+    };
+    before = count.live;
+    await g.translateBy([40, 0]);
+    const follows = count.live - before;
+    const moved = camera.toScreen([500, 300]);
+    const world = camera.toWorld(moved);
+    before = frames();
+    over.redraw();
+    over.redraw();
+    await frame();
+    const over1 = frames() - before;
+    under.remove();
+    over.remove();
+    live.remove();
+    live.redraw();
+    await frame();
+    const last = { ...count };
+    await g.draw();
+    let error = '';
+    try {
+      g.addOverlay(() => {}, { layer: 'top' });
+    } catch (e) {
+      error = e.message;
+    }
+    return {
+      exported,
+      idle,
+      follows,
+      moved,
+      world,
+      over1,
+      gone: JSON.stringify(last) === JSON.stringify(count),
+      after: {
+        over: await pixel(400, 100),
+        live: [...document.querySelectorAll('canvas')].filter((c) => c.style.zIndex === '3').length,
+      },
+      error,
+      keys: Object.keys(camera).sort().join(),
+    };
+  });
+  assert.deepEqual(out.exported, {
+    node: '238,51,34',
+    under: '0,0,255',
+    over: '255,0,255',
+    live: '255,255,255',
+  });
+  assert.equal(out.idle.graph, 0, 'live redraws do not paint the graph');
+  assert.equal(out.idle.other, 0);
+  assert.ok(out.idle.live >= 18 && out.idle.live <= 22, 'one live paint per frame: ' + out.idle.live);
+  assert.equal(out.follows, 1, 'live overlays follow the camera in the same frame');
+  assert.deepEqual(out.moved, [540, 300]);
+  assert.deepEqual(out.world, [500, 300]);
+  assert.equal(out.over1, 1, 'redraws within one frame are merged');
+  assert.ok(out.gone, 'removed overlays are not painted');
+  assert.equal(out.after.over, '255,255,255', 'removed overlays leave nothing behind');
+  assert.equal(out.after.live, 0, 'the live canvas goes with its last overlay');
+  assert.match(out.error, /Unknown overlay layer "top"/);
+  assert.equal(out.keys, 'height,rotation,toScreen,toWorld,width,zoom');
+});
+test('viewportchange follows every camera step and stays quiet otherwise', async (page) => {
+  await graph(page, { data, behaviors: ['drag-canvas', 'zoom-canvas'] });
+  await page.evaluate(() => {
+    window.seen = [];
+    window.ended = 0;
+    g.on('viewportchange', (e) => seen.push(e.data));
+    g.on('aftertransform', () => ended++);
+  });
+  const steps = () =>
+    page.evaluate(async () => {
+      await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      const out = { seen, ended, zoom: g.getZoom(), position: g.getPosition() };
+      window.seen = [];
+      window.ended = 0;
+      return out;
+    });
+  await page.evaluate(() => g.zoomTo(1.5, { duration: 250, easing: 'linear' }));
+  let out = await steps();
+  assert.ok(out.seen.length >= 3, 'an animation reports its steps: ' + out.seen.length);
+  assert.equal(out.ended, 1, 'aftertransform still marks the end once');
+  for (let i = 1; i < out.seen.length; i++) assert.ok(out.seen[i].zoom > out.seen[i - 1].zoom);
+  assert.equal(out.seen.at(-1).zoom, 1.5);
+  assert.deepEqual(out.seen.at(-1).position, out.position);
+  await drag(page, 250, 380, 300, 420);
+  out = await steps();
+  assert.ok(out.seen.length >= 1, 'dragging the canvas reports');
+  assert.deepEqual(out.seen.at(-1).position, out.position);
+  await page.mouse.move(300, 300);
+  await page.mouse.wheel(0, -100);
+  await page.waitForFunction(() => seen.length > 0);
+  out = await steps();
+  assert.equal(out.seen.at(-1).zoom, out.zoom);
+  await page.evaluate(async () => {
+    g.updateNodeData([{ id: 'a', style: { x: 130 } }]);
+    await g.draw();
+    await g.setElementState('b', 'selected');
+  });
+  assert.equal((await steps()).seen.length, 0, 'edits without a camera move are silent');
+  await page.evaluate(() => g.resize(640, 400));
+  out = await steps();
+  assert.deepEqual([out.seen.at(-1)?.width, out.seen.at(-1)?.height], [640, 400]);
+});
+test('export rejects types it cannot write instead of returning a PNG', async (page) => {
+  await graph(page, { data });
+  const out = await page.evaluate(async () => {
+    const out = {};
+    for (const type of [
+      undefined,
+      'png',
+      'image/png',
+      'IMAGE/PNG',
+      'jpeg',
+      'image/svg+xml',
+      'svg',
+      'gif',
+      '',
+    ])
+      out[String(type)] = await g.toDataURL({ type }).then(
+        (url) => url.slice(5, url.indexOf(';')),
+        (error) => error.message,
+      );
+    return out;
+  });
+  for (const type of ['undefined', 'png', 'image/png', 'IMAGE/PNG']) assert.equal(out[type], 'image/png');
+  assert.equal(out.jpeg, 'image/jpeg');
+  for (const type of ['image/svg+xml', 'svg', 'gif', ''])
+    assert.match(out[type], /Unsupported export type/, type);
+});
+test('radial layout returns the same coordinates where a policy blocks WebAssembly', async (page) => {
+  const layout = async (policy) => {
+    const inner = await browser.newPage();
+    const logs = [];
+    inner.on('pageerror', (e) => logs.push(e.message));
+    inner.on('console', (m) => m.type() === 'error' && logs.push(m.text()));
+    await inner.route('**/policy.html', (route) =>
+      route.fulfill({
+        contentType: 'text/html',
+        body:
+          `<!doctype html><link rel="icon" href="data:,"><meta http-equiv="Content-Security-Policy" content="script-src 'self'${policy}; worker-src blob:">` +
+          '<div id="graph" style="width:600px;height:420px"></div><script src="/dist/gl6.min.js"></script>',
+      }),
+    );
+    await inner.goto(new URL('/policy.html', page.url()).href);
+    const out = await inner.evaluate(async () => {
+      let wasm = true;
+      try {
+        new WebAssembly.Module(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0]));
+      } catch {
+        wasm = false;
+      }
+      const nodes = Array.from({ length: 41 }, (_, i) => ({ id: 'n' + i }));
+      const edges = nodes
+        .slice(1)
+        .map((n, i) => ({ id: 'e' + i, source: 'n' + Math.floor(i / 3), target: n.id }));
+      const g = new GL6.Graph({ container: 'graph', animation: false, data: { nodes, edges } });
+      await g.draw();
+      await g.layout({ type: 'radial', focusNode: 'n0', preventOverlap: true, nodeSize: 20 });
+      const places = g.getNodeData().map((d) => [d.style.x, d.style.y]);
+      g.destroy();
+      return { wasm, places };
+    });
+    await inner.close();
+    return { ...out, logs };
+  };
+  const open = await layout(" 'wasm-unsafe-eval'");
+  const strict = await layout('');
+  assert.ok(open.wasm);
+  assert.deepEqual(open.logs, []);
+  assert.ok(open.places.flat().every(Number.isFinite));
+  assert.equal(strict.wasm, false, 'the policy blocks WebAssembly');
+  assert.deepEqual(strict.places, open.places);
+  // Firefox reports the blocked module itself. Nothing else may go wrong.
+  for (const text of strict.logs) assert.match(text, /WebAssembly/);
 });
 // More scenarios are registered here.
 let failed = 0;

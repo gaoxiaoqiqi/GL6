@@ -52,6 +52,7 @@ export const GraphEvent = {
   AFTER_DRAW: 'afterdraw',
   BEFORE_TRANSFORM: 'beforetransform',
   AFTER_TRANSFORM: 'aftertransform',
+  VIEWPORT_CHANGE: 'viewportchange',
   BEFORE_LAYOUT: 'beforelayout',
   AFTER_LAYOUT: 'afterlayout',
   BEFORE_STAGE_LAYOUT: 'beforestagelayout',

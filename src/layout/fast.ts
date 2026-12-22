@@ -1,3 +1,4 @@
+import { attraction } from './simd.js';
 import { ForceAtlas2Layout, FruchtermanLayout, MDSLayout, RadialLayout } from '@antv/layout';
 
 // Drop-in replacements for the hot loops of four @antv/layout 2.1.1 solvers.
@@ -97,6 +98,38 @@ function reflect(m: Float64Array, n: number, k: number) {
 }
 
 /**
+ * Apply the reflection held in e to the block from (k, k) on, from the other side.
+ * Each work[i] still sums over the rows in ascending order. Four rows share a pass to spare
+ * loading and storing the sum for every row.
+ */
+function combine(a: Float64Array, n: number, k: number, e: Float64Array, work: Float64Array) {
+  work.fill(0, k, n);
+  let j = k;
+  for (; j + 3 < n; j += 4) {
+    const p = j * n,
+      q = p + n,
+      r = q + n,
+      s = r + n;
+    const ep = e[j],
+      eq = e[j + 1],
+      er = e[j + 2],
+      es = e[j + 3];
+    for (let i = k; i < n; i++)
+      work[i] = work[i] + ep * a[p + i] + eq * a[q + i] + er * a[r + i] + es * a[s + i];
+  }
+  for (; j < n; j++) {
+    const jn = j * n,
+      ej = e[j];
+    for (let i = k; i < n; i++) work[i] += ej * a[jn + i];
+  }
+  for (let j = k; j < n; j++) {
+    const jn = j * n,
+      t = -e[j] / e[k];
+    for (let i = k; i < n; i++) a[jn + i] += t * work[i];
+  }
+}
+
+/**
  * Classical multidimensional scaling of an n by n distance matrix into the plane.
  * This is the singular value decomposition that @antv/layout takes from ml-matrix,
  * for a square matrix and without the right singular vectors, which MDS never reads.
@@ -154,18 +187,7 @@ function scale(distances: Float64Array, n: number) {
       }
       e[k] = -e[k];
       if (e[k] !== 0) {
-        for (let i = k + 1; i < n; i++) work[i] = 0;
-        // Each work[i] still sums over j in ascending order; only the loops are swapped to walk rows.
-        for (let j = k + 1; j < n; j++) {
-          const jn = j * n,
-            ej = e[j];
-          for (let i = k + 1; i < n; i++) work[i] += ej * a[jn + i];
-        }
-        for (let j = k + 1; j < n; j++) {
-          const jn = j * n,
-            t = -e[j] / e[k + 1];
-          for (let i = k + 1; i < n; i++) a[jn + i] += t * work[i];
-        }
+        combine(a, n, k + 1, e, work);
       }
     }
   }
@@ -417,8 +439,8 @@ export class Radial extends RadialLayout {
     const radii = new Float64Array(n);
     for (let i = 0; i < n; i++) radii[i] = at(focus, i) * unitRadius;
 
-    const ideal = new Float64Array(n * n),
-      weights = new Float64Array(n * n);
+    const ideal = new Float64Array(n * n);
+    const { xs, ys, wanted, weights, sums, stride, pull } = attraction(n);
     const baseLink = (linkDistance + unitRadius) / 2;
     for (let i = 0; i < n; i++) {
       const ringScale = radii[i] / unitRadius || 1;
@@ -426,17 +448,23 @@ export class Radial extends RadialLayout {
         if (i === j) continue;
         const d = radii[i] === radii[j] ? (at(i, j) * linkDistance) / ringScale : at(i, j) * baseLink;
         ideal[i * n + j] = d;
-        if (d !== 0) weights[i * n + j] = 1 / (d * d);
+        if (d !== 0) weights[i * stride + j] = 1 / (d * d);
       }
     }
 
     const points = scale(ideal, n);
-    const xs = new Float64Array(n),
-      ys = new Float64Array(n);
     for (let i = 0; i < n; i++) {
       xs[i] = points[i * 2] - points[focus * 2];
       ys[i] = points[i * 2 + 1] - points[focus * 2 + 1];
     }
+    // The weights never change, so each row adds up to the same total in every step.
+    // The solver reads the ideal distances by column. Store them by row instead.
+    const totals = new Float64Array(n);
+    for (let i = 0; i < n; i++)
+      for (let j = 0; j < n; j++) {
+        if (i !== j) totals[i] += weights[i * stride + j];
+        wanted[i * stride + j] = ideal[j * n + i];
+      }
     for (let step = 0; step <= maxIteration; step++) {
       const param = step / maxIteration;
       const vparam = 1 - param;
@@ -446,22 +474,10 @@ export class Radial extends RadialLayout {
           vy = ys[i];
         const origin = Math.sqrt(vx * vx + vy * vy);
         const reciprocal = origin === 0 ? 0 : 1 / origin;
-        let xm = 0,
-          ym = 0,
-          denominator = 0;
-        const row = i * n;
-        for (let j = 0; j < n; j++) {
-          if (i === j) continue;
-          const ux = xs[j],
-            uy = ys[j];
-          const gap = Math.sqrt((vx - ux) * (vx - ux) + (vy - uy) * (vy - uy));
-          const reciprocalGap = gap === 0 ? 0 : 1 / gap;
-          const d = ideal[j * n + i],
-            w = weights[row + j];
-          denominator += w;
-          xm += w * (ux + d * (vx - ux) * reciprocalGap);
-          ym += w * (uy + d * (vy - uy) * reciprocalGap);
-        }
+        pull(i);
+        let xm = sums[0],
+          ym = sums[1];
+        let denominator = totals[i];
         const ring = radii[i] === 0 ? 0 : 1 / radii[i];
         denominator *= vparam;
         denominator += param * ring * ring;

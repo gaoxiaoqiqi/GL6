@@ -207,6 +207,7 @@ test('G6-style HTTP paths, history, offline local documentation and reference li
     'extensions',
     'gallery',
     'performance',
+    'performance-dense',
     'migration',
     'testing',
     'architecture',

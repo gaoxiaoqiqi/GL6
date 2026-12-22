@@ -18,6 +18,9 @@ import type {
   ID,
   LayoutOptions,
   NodeOptions,
+  Overlay,
+  OverlayOptions,
+  OverlayPainter,
   PartialGraphData,
   Plugins,
   Point,
@@ -267,6 +270,29 @@ export class Graph extends DataController {
     if (this.destroyed) return;
     if (this.surface) this.surface.paint(moving);
     else this.scene.sync();
+    this.notifyViewport();
+  }
+  private lastViewport?: [number, number, number, number, number, number];
+  /** Every way of moving the camera ends in a paint, so this sees each step of a gesture or animation. */
+  private notifyViewport() {
+    const { x, y, zoom, rotation, width, height } = this.camera;
+    const last = this.lastViewport;
+    if (!last) {
+      this.lastViewport = [x, y, zoom, rotation, width, height];
+      return;
+    }
+    if (
+      last[0] === x &&
+      last[1] === y &&
+      last[2] === zoom &&
+      last[3] === rotation &&
+      last[4] === width &&
+      last[5] === height
+    )
+      return;
+    this.lastViewport = [x, y, zoom, rotation, width, height];
+    if (this.hasListener('viewportchange'))
+      this.emit('viewportchange', { data: { zoom, position: this.getPosition(), rotation, width, height } });
   }
   async render() {
     this.mount();
@@ -365,6 +391,10 @@ export class Graph extends DataController {
   }
   async whenReady() {
     await this.view().ready();
+  }
+  /** Paint freely below or above the graph. See OverlayOptions for the available layers. */
+  addOverlay(paint: OverlayPainter, options?: OverlayOptions): Overlay {
+    return this.view().addOverlay(paint, options);
   }
   async toDataURL(options: ExportOptions = {}) {
     return this.view().export(options);

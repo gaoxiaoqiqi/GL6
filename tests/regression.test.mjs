@@ -402,3 +402,127 @@ test('render lays out data that changed while its first layout was running', asy
   assert.deepEqual(events.slice(3), [true]);
   g.destroy();
 });
+test('seeded edits of nested combos agree with a fresh rebuild', async () => {
+  let seed = 90210;
+  const random = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
+  const pick = (list) => list[Math.floor(random() * list.length)];
+  const comboIds = Array.from({ length: 7 }, (_, i) => 'c' + i),
+    nodeIds = Array.from({ length: 20 }, (_, i) => 'n' + i),
+    edgeIds = Array.from({ length: 36 }, (_, i) => 'e' + i);
+  // c0 holds c1 and c2, c1 holds c3. c6 stays empty. Every fifth node is outside of all combos.
+  const data = {
+    combos: comboIds.map((id, i) => ({
+      id,
+      type: i % 2 ? 'rect' : 'circle',
+      combo: [null, 'c0', 'c0', 'c1', null, 'c4', null][i],
+      style: { x: 900 + i * 20, y: 40, padding: i * 3, labelText: i % 3 ? id : undefined },
+    })),
+    nodes: nodeIds.map((id, i) => ({
+      id,
+      type: pick(['rect', 'circle', 'hexagon']),
+      combo: i % 5 ? 'c' + (i % 6) : undefined,
+      style: { x: random() * 600, y: random() * 500, size: 20 + (i % 3) * 8 },
+    })),
+    edges: edgeIds.map((id, i) => ({
+      id,
+      type: pick(['line', 'quadratic', 'polyline']),
+      source: i % 6 ? pick(nodeIds) : pick(comboIds),
+      target: i % 7 ? pick(nodeIds) : pick(comboIds),
+      style: {
+        endArrow: true,
+        labelText: i % 4 ? undefined : 'edge',
+        router: i % 9 ? undefined : { type: 'shortest-path' },
+      },
+    })),
+  };
+  const options = {
+    data,
+    transforms: ['process-parallel-edges'],
+    combo: { state: { selected: { lineWidth: 6, padding: 30 } } },
+    node: { state: { selected: { size: 50 } } },
+  };
+  const g = new Graph(options),
+    reference = new Graph({ ...options, data: undefined });
+  await g.render();
+  // Everything that reaches the GPU, and the boxes used for picking.
+  const state = ({ scene }) => ({
+    ...Object.fromEntries(
+      ['positions', 'nodes', 'combos', 'edges'].map((name) => {
+        const stream = scene[name];
+        const data = Array.from(stream.data.subarray(0, stream.count * stream.width));
+        // Straight edges read their ends from the position texture. The coordinates here are unused.
+        if (name === 'edges')
+          for (let i = 0; i < data.length; i += 20) if (data[i] >= 0) data.fill(0, i + 4, i + 8);
+        return [name, data];
+      }),
+    ),
+    bounds: scene.bounds(),
+    links: [...scene.links.values()].map((e) => [
+      e.id,
+      e.source.id,
+      e.target.id,
+      e.path,
+      scene.get(e.id).minX,
+    ]),
+    index: scene
+      .query({ minX: 100, minY: 100, maxX: 400, maxY: 350 }, undefined, ['node', 'combo', 'edge'])
+      .sort(),
+  });
+  let partial = 0;
+  for (let step = 0; step < 600; step++) {
+    const id = pick(nodeIds),
+      combo = pick(comboIds);
+    const spot = () => ({ x: Math.round(random() * 600), y: Math.round(random() * 500) });
+    // Hidden and folded elements force full rebuilds. Reveal everything again now and then.
+    if (step % 40 === 0) {
+      g.updateNodeData(nodeIds.map((id) => ({ id, style: { visibility: 'visible' } })));
+      g.updateComboData(comboIds.map((id) => ({ id, style: { collapsed: false } })));
+    }
+    switch (step % 12) {
+      case 1:
+        g.updateNodeData([{ id, style: { size: pick([12, 30, [44, 20]]) } }]);
+        break;
+      case 2:
+        g.updateComboData([{ id: combo, style: { padding: pick([0, 12, [4, 8, 20, 30]]) } }]);
+        break;
+      case 3:
+        g.updateComboData([{ id: combo, style: { fill: '#446688', ...spot() } }]);
+        break;
+      case 4:
+        g.updateComboData([{ id: combo, states: pick([[], ['selected']]) }]);
+        g.updateNodeData([{ id, states: pick([[], ['selected']]), style: spot() }]);
+        break;
+      case 5:
+        if (step % 40 > 24) g.updateComboData([{ id: combo, style: { collapsed: true } }]);
+        break;
+      case 6:
+        if (random() < 0.3) g.updateNodeData([{ id, combo: pick([...comboIds, null]) }]);
+        break;
+      case 7:
+        if (step % 40 > 24) g.updateNodeData([{ id, style: { visibility: 'hidden' } }]);
+        break;
+      case 8:
+        g.updateEdgeData([
+          { id: pick(edgeIds), style: { lineWidth: 1 + random() * 4, controlPoints: [[9, 9]] } },
+        ]);
+        break;
+      case 9:
+        await g.translateElementBy(combo, [Math.round(random() * 60 - 30), 14], false);
+        break;
+      case 10:
+        g.updateNodeData(nodeIds.map((id) => ({ id, style: spot() })));
+        break;
+      default:
+        g.updateNodeData([id, pick(nodeIds)].map((id) => ({ id, style: spot() })));
+    }
+    const before = g.scene.partialUpdates;
+    await g.draw();
+    partial += g.scene.partialUpdates - before;
+    reference.setData(g.getData());
+    await reference.draw();
+    assert.deepEqual(state(g), state(reference), 'step ' + step);
+  }
+  assert.ok(partial > 200, 'partial updates: ' + partial);
+  g.destroy();
+  reference.destroy();
+});

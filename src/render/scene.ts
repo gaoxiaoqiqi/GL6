@@ -110,7 +110,12 @@ export class Scene {
   vertices = new Map<ID, Vertex>();
   domVertices = new Set<Vertex>();
   links = new Map<ID, Link>();
-  private tree = new RBush<Vertex>();
+  /** Links by the vertex they are drawn to. Collected when first needed after a build. */
+  private incident?: Map<Vertex, Link[]>;
+  /** Combos with their members in view, innermost first. Drawn or not. */
+  private groups = new Map<ID, { combo: Vertex; members: Vertex[]; parent?: ID }>();
+  private boxes = new RBush<Vertex>();
+  private boxesDirty = false;
   private segments = new RBush<Link>();
   private segmentsDirty = false;
   private avoidanceLinks = new Set<Link>();
@@ -130,7 +135,11 @@ export class Scene {
   fullBuilds = 0;
   partialUpdates = 0;
   revision = 0;
-  spriteRevision = 0;
+  /** Changes whenever icons and labels have to be collected from scratch. */
+  spriteEpoch = 0;
+  /** Elements whose icon or label changed since then. The first entry has the index spriteBase. */
+  spriteLog: (Vertex | Link)[] = [];
+  spriteBase = 0;
   edgesSuspended = false;
   background = '#fff';
   constructor(
@@ -153,7 +162,10 @@ export class Scene {
     this.vertices.clear();
     this.domVertices.clear();
     this.links.clear();
-    this.tree.clear();
+    this.boxes.clear();
+    this.groups.clear();
+    this.incident = undefined;
+    this.spriteLog = [];
     this.segments.clear();
     this.avoidanceLinks.clear();
     this.pages = [];
@@ -235,16 +247,18 @@ export class Scene {
   }
   private build() {
     this.fullBuilds++;
-    this.spriteRevision++;
+    this.resetSprites();
     this.styles = new Styles(this.graph, this.options);
     this.background = this.styles.background;
     const model = this.transformed();
     this.vertices.clear();
     this.domVertices.clear();
     this.links.clear();
-    this.tree.clear();
+    this.boxes.clear();
     this.segments.clear();
     this.avoidanceLinks.clear();
+    this.groups.clear();
+    this.incident = undefined;
     this.extent = undefined;
     this.padding = 4;
     this.topologyShift = false;
@@ -363,21 +377,12 @@ export class Scene {
       }
     }
     comboOrder.sort((a, b) => sizes.get(b.id)! - sizes.get(a.id)!);
-    for (const v of comboOrder) {
-      const members = (model.index.members.get(v.id) || [])
+    for (const combo of comboOrder) {
+      const members = (model.index.members.get(combo.id) || [])
         .filter((id) => !invisible.has(id))
         .map((id) => resolved.get(id)!);
-      if (members.length) {
-        const b = extents(members),
-          [t, r, bottom, l] = padding(v.style.padding);
-        v.x = (b.minX + b.maxX + r - l) / 2;
-        v.y = (b.minY + b.maxY + bottom - t) / 2;
-        v.w = b.maxX - b.minX + l + r;
-        v.h = b.maxY - b.minY + t + bottom;
-        if (v.kind === 0) v.h = v.w = Math.hypot(v.w, v.h);
-      }
-      if (v.style.collapsed) [v.w, v.h] = pair(v.style.collapsedSize, 48);
-      updateBox(v);
+      this.groups.set(combo.id, { combo, members, parent: model.index.parents.combo.get(combo.id) });
+      this.enclose(combo, members);
     }
     const nodes: Vertex[] = [],
       combos: Vertex[] = [];
@@ -402,7 +407,7 @@ export class Scene {
         this.writeVertex(v);
       }
     }
-    this.tree.load([...this.vertices.values()]);
+    this.boxesDirty = true;
     const links: Link[] = [];
     const parallel = this.styles.parallel;
     const groups = new Map<string, Link[]>();
@@ -514,20 +519,52 @@ export class Scene {
         }
       }
     }
-    let count = 0;
     this.hasRoutedEdges = false;
     links.sort(order);
     for (const link of links) {
       link.order = this.links.size;
       this.links.set(link.id, link);
       this.path(link, model.edges.get(link.id)!);
+    }
+    this.writeEdges();
+    this.segmentsDirty = true;
+  }
+  /** Assign rows to all links and write them. */
+  private writeEdges() {
+    let count = 0;
+    for (const link of this.links.values()) {
       link.start = count;
       link.count = link.path ? link.path.length - 1 : 1;
       count += link.count;
     }
     this.edges.reset(count);
-    for (const link of links) this.writeEdge(link);
-    this.segmentsDirty = true;
+    for (const link of this.links.values()) this.writeEdge(link);
+  }
+  /** Place a combo around its members. The style already gave an empty one its place. */
+  private enclose(v: Vertex, members: Vertex[]) {
+    if (members.length) {
+      const b = extents(members),
+        [t, r, bottom, l] = padding(v.style.padding);
+      v.x = (b.minX + b.maxX + r - l) / 2;
+      v.y = (b.minY + b.maxY + bottom - t) / 2;
+      v.w = b.maxX - b.minX + l + r;
+      v.h = b.maxY - b.minY + t + bottom;
+      if (v.kind === 0) v.h = v.w = Math.hypot(v.w, v.h);
+    }
+    if (v.style.collapsed) [v.w, v.h] = pair(v.style.collapsedSize, 48);
+    updateBox(v);
+  }
+  private linksOf(v: Vertex) {
+    if (!this.incident) {
+      this.incident = new Map();
+      for (const link of this.links.values())
+        for (const end of link.source === link.target ? [link.source] : [link.source, link.target]) {
+          const list = this.incident.get(end);
+          if (list) list.push(link);
+          else this.incident.set(end, [link]);
+        }
+    }
+    return this.incident.get(v) ?? [];
   }
   private path(e: Link, datum: EdgeRecord) {
     if (this.avoidanceLinks.size) this.avoidanceLinks.delete(e);
@@ -559,7 +596,6 @@ export class Scene {
     this.origin = [Math.round(center[0]), Math.round(center[1])];
     for (const vertex of this.vertices.values()) this.writeVertex(vertex);
     for (const link of this.links.values()) if (link.path) this.writeEdge(link);
-    this.spriteRevision++;
   }
   private trackDOM(v: Vertex) {
     if (v.shape === 'html' || v.style.parts?.some((p) => p.type === 'html' || p.type === 'group'))
@@ -643,16 +679,33 @@ export class Scene {
     }
     t.mark(e.start, e.count);
   }
+  private get tree() {
+    if (this.boxesDirty) {
+      this.boxes.clear().load([...this.vertices.values()]);
+      this.boxesDirty = false;
+    }
+    return this.boxes;
+  }
+  private resetSprites() {
+    this.spriteEpoch++;
+    this.spriteBase = 0;
+    this.spriteLog = [];
+  }
+  /** Drop entries that the atlas on screen has seen. An atlas that has not starts over. */
+  trimSprites() {
+    if (!this.spriteLog.length) return;
+    this.spriteBase += this.spriteLog.length;
+    this.spriteLog = [];
+  }
   private patch() {
-    if (
-      this.model.combos.size ||
-      this.styles.parallel?.mode === 'merge' ||
-      findOption(this.options.transforms, 'map-node-size')
-    )
+    if (this.styles.parallel?.mode === 'merge' || findOption(this.options.transforms, 'map-node-size'))
       return false;
     const dirty = new Set([...this.model.dirty.keys(), ...this.hoverDirty]);
-    const linksToUpdate = new Set<Link>();
-    let updateSprites = false;
+    const linksToUpdate = new Set<Link>(),
+      stretched = new Set<ID>();
+    const sprites = new Set<Vertex | Link>();
+    // Rebuilding the index costs less than moving a large part of its entries one by one.
+    if (dirty.size > 64 && dirty.size * 8 > this.vertices.size) this.boxesDirty = true;
     for (const id of dirty) {
       const d = this.model.index.get(id);
       if (!d) continue;
@@ -663,7 +716,12 @@ export class Scene {
         if (!e) return false;
         const { shape, style } = this.resolve('edge', d, states);
         if (hidden(style) || shape !== e.shape || style.zIndex !== e.style.zIndex) return false;
-        if (decorated(style) || decorated(e.style)) updateSprites = true;
+        if (decorated(style) || decorated(e.style)) sprites.add(e);
+        // An end inside a collapsed combo is drawn to the combo, without its own anchors.
+        const { source, target } = d as EdgeRecord;
+        if (e.source.id !== source) delete style.sourcePort;
+        if (e.target.id !== target) delete style.targetPort;
+        if (e.source.id !== source || e.target.id !== target) delete style.controlPoints;
         e.style = style;
         e.selected = !!states?.includes('selected');
         linksToUpdate.add(e);
@@ -673,9 +731,15 @@ export class Scene {
       const s = v.style;
       if (hidden(style) || s.collapsed !== style.collapsed || s.zIndex !== style.zIndex || shape !== v.shape)
         return false;
-      const [w, h] = pair(style.size),
+      const group = v.type === 'combo' ? this.groups.get(id) : undefined;
+      let [w, h] = pair(style.size).map((side) => Math.max(0.01, side)),
         x = finite(style.x),
         y = finite(style.y);
+      if (group) {
+        const next = { ...v, style, x, y, w, h };
+        this.enclose(next, group.members);
+        ({ x, y, w, h } = next);
+      }
       const moved = v.x !== x || v.y !== y;
       const resize =
         v.w !== w ||
@@ -684,8 +748,8 @@ export class Scene {
         s.radius !== style.radius ||
         s.ports !== style.ports;
       v.selected = !!states?.includes('selected');
-      if (!['circle', 'ellipse', 'rect', 'diamond'].includes(shape)) updateSprites = true;
-      else if (isGradient(s.fill) || isGradient(style.fill)) updateSprites = true;
+      if (!['circle', 'ellipse', 'rect', 'diamond'].includes(shape)) sprites.add(v);
+      else if (isGradient(s.fill) || isGradient(style.fill)) sprites.add(v);
       else if (decorated(s) || decorated(style)) {
         if (
           resize ||
@@ -693,49 +757,71 @@ export class Scene {
           this.model.dirty.get(id)?.states !== d.states ||
           findOption(this.options.transforms, 'place-radial-labels')
         )
-          updateSprites = true;
+          sprites.add(v);
         else {
           // A node label follows its slot. Position and simple fill changes need no atlas work.
           const affects = (key: string) =>
             key !== 'x' && key !== 'y' && key !== 'fill' && s[key] !== style[key];
-          if (Object.keys(s).some(affects) || Object.keys(style).some(affects)) updateSprites = true;
+          if (Object.keys(s).some(affects) || Object.keys(style).some(affects)) sprites.add(v);
         }
       }
       v.style = style;
       this.trackDOM(v);
       if (moved || resize) {
-        this.tree.remove(v);
-        v.x = x;
-        v.y = y;
-        v.w = Math.max(0.01, w);
-        v.h = Math.max(0.01, h);
-        updateBox(v);
-        this.tree.insert(v);
-        if (v.style.ports?.length) this.padding = Math.max(this.padding, portMargin(v));
+        this.move(v, x, y, w, h, linksToUpdate);
         // A non-adjacent vertex can enter or leave an obstacle-avoiding route.
         for (const link of this.avoidanceLinks) linksToUpdate.add(link);
-        this.extent = undefined;
-        this.topologyShift = true;
-        // Straight links read the new endpoints from the position texture without re-uploading segments.
-        if (this.hasRoutedEdges) {
-          for (const edge of this.model.adjacent(id)) {
-            const link = this.links.get(edge.id);
-            if (link && needsEndpointUpdate(link)) linksToUpdate.add(link);
-          }
-        }
+        const parent = this.model.index.parents.combo.get(id);
+        if (parent) stretched.add(parent);
       }
       this.writeVertex(v, moved || resize);
     }
+    if (stretched.size)
+      for (const [id, { combo, members, parent }] of this.groups) {
+        if (!stretched.has(id)) continue;
+        const next = { ...combo };
+        this.enclose(next, members);
+        const resized = next.w !== combo.w || next.h !== combo.h;
+        if (!resized && next.x === combo.x && next.y === combo.y) continue;
+        if (parent) stretched.add(parent);
+        // Members in view imply that the combo and everything around it are drawn too.
+        this.move(combo, next.x, next.y, next.w, next.h, linksToUpdate);
+        this.writeVertex(combo);
+        if (
+          !['circle', 'ellipse', 'rect', 'diamond'].includes(combo.shape) ||
+          (decorated(combo.style) && (resized || findOption(this.options.transforms, 'place-radial-labels')))
+        )
+          sprites.add(combo);
+      }
+    let shifted = false;
     for (const e of linksToUpdate) {
       this.path(e, this.model.edges.get(e.id)!);
-      if ((e.path ? e.path.length - 1 : 1) !== e.count) return false;
-      if (e.style.labelText !== undefined) updateSprites = true;
-      this.writeEdge(e);
+      // Curves are divided more finely as they grow. That shifts the rows of all later edges.
+      if ((e.path ? e.path.length - 1 : 1) !== e.count) shifted = true;
+      if (e.style.labelText !== undefined) sprites.add(e);
       this.segmentsDirty = true;
       this.extent = undefined;
     }
-    if (updateSprites) this.spriteRevision++;
+    if (shifted) this.writeEdges();
+    else for (const e of linksToUpdate) this.writeEdge(e);
+    for (const item of sprites) this.spriteLog.push(item);
+    if (this.spriteLog.length > 2 * (this.vertices.size + this.links.size)) this.resetSprites();
     return true;
+  }
+  private move(v: Vertex, x: number, y: number, w: number, h: number, affected: Set<Link>) {
+    if (!this.boxesDirty) this.boxes.remove(v);
+    v.x = x;
+    v.y = y;
+    v.w = w;
+    v.h = h;
+    updateBox(v);
+    if (!this.boxesDirty) this.boxes.insert(v);
+    if (v.style.ports?.length) this.padding = Math.max(this.padding, portMargin(v));
+    this.extent = undefined;
+    this.topologyShift = true;
+    // Straight links read the new endpoints from the position texture without re-uploading segments.
+    if (this.hasRoutedEdges)
+      for (const link of this.linksOf(v)) if (needsEndpointUpdate(link)) affected.add(link);
   }
   private hasRoutedEdges = false;
   private refreshLinks() {
