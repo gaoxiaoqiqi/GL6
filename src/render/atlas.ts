@@ -100,8 +100,26 @@ export class Images {
     this.cache.clear();
   }
 }
+/** Everything besides the text that decides how a label looks. */
+type Typography = [
+  fontSize: number,
+  weight: string | number,
+  family: string,
+  lineHeight: number,
+  maxWidth: number,
+  maxLines: number,
+  wrap: boolean,
+  top: number,
+  right: number,
+  bottom: number,
+  left: number,
+  background: boolean,
+  bg: string,
+  fill: string,
+];
 /** A typeset label. Equal labels share it. */
 interface Text {
+  typography: Typography;
   key: string;
   width: number;
   height: number;
@@ -127,6 +145,27 @@ interface Sprite {
   priority: number;
   paint: Painter;
   removed?: boolean;
+}
+function equal(a: Typography, b: Typography) {
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
+}
+/** Take over all fields of a newer sprite. Faster than Object.assign, which counts with thousands. */
+function update(a: Sprite, b: Sprite) {
+  a.key = b.key;
+  a.vertex = b.vertex;
+  a.rank = b.rank;
+  a.slot = b.slot;
+  a.dx = b.dx;
+  a.dy = b.dy;
+  a.width = b.width;
+  a.height = b.height;
+  a.rotation = b.rotation;
+  a.boxWidth = b.boxWidth;
+  a.boxHeight = b.boxHeight;
+  a.opacity = b.opacity;
+  a.paint = b.paint;
+  return a;
 }
 interface Entry {
   decor?: Sprite;
@@ -422,7 +461,8 @@ export class Atlas {
   private epoch = -1;
   private cursor = 0;
   private entries = new Map<Vertex | Link, Entry>();
-  private texts = new Map<string, Text>();
+  private texts = new Map<string, Text[]>();
+  private textCount = 0;
   /** One string object per distinct key makes looking up its tile a pointer comparison. */
   private keys = new Map<string, string>();
   private candidates: Sprite[] = [];
@@ -441,6 +481,7 @@ export class Atlas {
     this.candidates = [];
     this.entries.clear();
     this.texts.clear();
+    this.textCount = 0;
     this.epoch = -1;
     this.lastView = '';
   }
@@ -468,7 +509,8 @@ export class Atlas {
     const s = v.style,
       text = String(s.labelText);
     const fontSize = s.labelFontSize ?? 12;
-    const font = (s.labelFontWeight || 400) + ' ' + fontSize + 'px ' + (s.labelFontFamily || 'sans-serif');
+    const weight = s.labelFontWeight || 400,
+      family = s.labelFontFamily || 'sans-serif';
     const lineHeight = finite(s.labelLineHeight, fontSize * 1.25);
     const maxWidth =
       typeof s.labelMaxWidth === 'string'
@@ -479,20 +521,34 @@ export class Atlas {
     const background = !!s.labelBackground,
       bg = s.labelBackgroundFill || '#fff',
       fill = s.labelFill || '#27364c';
-    // Numbers and fixed names come first, so no text can imitate another field.
-    const key =
-      [lineHeight, maxWidth, maxLines, +!!s.labelWordWrap, t, r, b, l, +background].join() +
-      JSON.stringify([font, bg, fill]) +
-      text;
-    const known = this.texts.get(key);
-    if (known) return known;
+    const wrap = !!s.labelWordWrap;
+    const typography: Typography = [
+      fontSize,
+      weight,
+      family,
+      lineHeight,
+      maxWidth,
+      maxLines,
+      wrap,
+      t,
+      r,
+      b,
+      l,
+      background,
+      bg,
+      fill,
+    ];
+    let known = this.texts.get(text);
+    if (known) for (const it of known) if (equal(it.typography, typography)) return it;
+    const font = weight + ' ' + fontSize + 'px ' + family;
     this.measure.font = font;
-    const content = lines(this.measure, text, maxWidth, !!s.labelWordWrap, maxLines);
+    const content = lines(this.measure, text, maxWidth, wrap, maxLines);
     const width = Math.ceil(
       Math.max(...content.map((str) => this.measure.measureText(str).width), 1) + l + r + 3,
     );
     const height = Math.ceil(Math.max(1, content.length) * lineHeight + t + b + 2);
     const result: Text = {
+      typography,
       key: this.intern(
         JSON.stringify([content, font, width, height, lineHeight, l, r, t, b, background, bg, fill]),
       ),
@@ -513,8 +569,14 @@ export class Atlas {
         );
       },
     };
-    if (this.texts.size > 2 * this.entries.size + 1000) this.texts.clear();
-    this.texts.set(key, result);
+    // One text in ever new styles, or ever new texts, must not grow without bound.
+    if (++this.textCount > 2 * this.entries.size + 1000) {
+      this.texts.clear();
+      this.textCount = 1;
+      known = undefined;
+    }
+    if (known && known.length < 32) known.push(result);
+    else this.texts.set(text, [result]);
     return result;
   }
   private intern(key: string) {
@@ -623,7 +685,7 @@ export class Atlas {
       removed = false;
     // Replace a sprite in place unless it has to move within the list.
     const swap = (old: Sprite | undefined, next: Sprite | undefined) => {
-      if (old && next && old.priority === next.priority) return Object.assign(old, next);
+      if (old && next && old.priority === next.priority) return update(old, next);
       if (old) removed = old.removed = true;
       if (next) added.push(next);
       return next;
