@@ -14,7 +14,7 @@ import {
   type Link,
   type Vertex,
 } from './geometry.js';
-import { Stream, type Page } from './device.js';
+import { TilePool, type Tile } from './tiles.js';
 import type { Scene } from './scene.js';
 import RBush from 'rbush';
 
@@ -99,17 +99,6 @@ export class Images {
     for (const record of this.cache.values()) record.cancel?.();
     this.cache.clear();
   }
-}
-interface AtlasPage extends Page {
-  ctx: Ctx;
-  x: number;
-  y: number;
-  row: number;
-  rows: number[];
-}
-interface Tile {
-  page: AtlasPage;
-  uv: [number, number, number, number];
 }
 interface Sprite {
   key: string;
@@ -405,61 +394,33 @@ function lines(ctx: Ctx, text: string, width: number, wrap: boolean, max: number
 }
 
 export class Atlas {
-  pages: AtlasPage[] = [];
-  private tiles = new Map<string, Tile>();
+  private pool = new TilePool();
   private measure = document.createElement('canvas').getContext('2d')!;
   private revision = -1;
   private candidates: Sprite[] = [];
   private lastView = '';
-  private rasterScale = 2;
-  private limit = 4;
-  private size = 1024;
+  private warned = false;
   labels = 0;
   labelCandidates = 0;
   dropped = 0;
 
   constructor(private images: Images) {}
   clear() {
-    this.pages = [];
-    this.tiles.clear();
+    this.pool.clear();
     this.candidates = [];
     this.revision = -1;
     this.lastView = '';
   }
-  private page() {
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = this.size;
-    const page: AtlasPage = {
-      canvas,
-      ctx: canvas.getContext('2d')!,
-      x: 1,
-      y: 1,
-      row: 0,
-      rows: [],
-      changed: true,
-      sprites: new Stream(12),
-    };
-    this.pages.push(page);
-    return page;
-  }
-  private tile(item: Sprite): Tile | undefined {
-    const existing = this.tiles.get(item.key);
-    if (existing) return existing;
-    const scale = Math.min(this.rasterScale, (this.size - 4) / Math.max(item.width, item.height));
-    const w = Math.ceil(item.width * scale),
-      h = Math.ceil(item.height * scale);
-    let page = this.pages.at(-1) ?? this.page();
-    if (page.x + w + 1 > this.size) {
-      page.x = 1;
-      page.y += page.row + 2;
-      page.row = 0;
-    }
-    if (page.y + h + 1 > this.size) {
-      if (this.pages.length >= this.limit) return;
-      page = this.page();
-    }
-    const { x, y, ctx } = page;
-    const size = this.size;
+  private tile(item: Sprite, index: Map<string, Tile>, scale: number): Tile | undefined {
+    const { pool } = this;
+    const fitted = Math.min(scale, (pool.size - 4) / Math.max(item.width, item.height));
+    const w = Math.ceil(item.width * fitted),
+      h = Math.ceil(item.height * fitted);
+    const tile = pool.add(index, item.key, w, h);
+    if (!tile) return;
+    const { ctx } = tile.page;
+    const x = tile.x + 1,
+      y = tile.band.y + 1;
     ctx.save();
     ctx.beginPath();
     ctx.rect(x, y, w, h);
@@ -468,11 +429,6 @@ export class Atlas {
     ctx.scale(w / item.width, h / item.height);
     item.paint(ctx);
     ctx.restore();
-    page.x += w + 2;
-    page.row = Math.max(h, page.row);
-    page.changed = true;
-    const tile: Tile = { page, uv: [x / size, y / size, (x + w) / size, (y + h) / size] };
-    this.tiles.set(item.key, tile);
     return tile;
   }
   private label(v: Vertex | Link, options: GraphOptions) {
@@ -616,14 +572,15 @@ export class Atlas {
   prepare(scene: Scene, camera: Camera, dpr: number, options: GraphOptions, moving = false) {
     const adapt = findOption(options.behaviors, 'auto-adapt-label');
     const optimize = moving && findOption(options.behaviors, 'optimize-viewport-transform');
-    const scale = clamp(Math.pow(2, Math.round(Math.log2(camera.zoom * dpr))), 2, 4);
-    const size = clamp(Math.floor(options.atlasSize ?? 1024), 256, 4096);
-    if (size !== this.size || scale !== this.rasterScale) {
-      this.clear();
-      this.size = size;
-      this.rasterScale = scale;
-    }
-    this.limit = clamp(options.maxAtlasPages ?? 8, 1, 64);
+    // Below half size one texel per unit still oversamples the screen at least twice.
+    const scale =
+      camera.zoom * dpr <= 0.5 ? 1 : clamp(Math.pow(2, Math.round(Math.log2(camera.zoom * dpr))), 2, 4);
+    const size = clamp(Math.floor(options.atlasSize ?? 1024), 256, 4096),
+      limit = clamp(options.maxAtlasPages ?? 8, 1, 64);
+    const { pool } = this;
+    if (size !== pool.size || limit < pool.pages.length) this.clear();
+    pool.size = size;
+    pool.limit = limit;
     const dirty = this.revision !== scene.spriteRevision;
     if (dirty) {
       this.collect(scene, options);
@@ -644,10 +601,10 @@ export class Atlas {
           ].join(',')
         : '',
     ].join(';');
-    if (!dirty && this.lastView === key) return this.pages;
+    if (!dirty && this.lastView === key) return pool.pages;
     this.lastView = key;
     const selected: Sprite[] = [],
-      index = new RBush<Bounds>();
+      taken = new RBush<Bounds>();
     this.labels = 0;
     this.dropped = 0;
     const budget = options.labelBudget ?? 2000;
@@ -669,10 +626,10 @@ export class Atlas {
           if (
             item.priority !== Infinity &&
             adapt &&
-            (index.collides(rect) || camera.zoom < finite(adapt.minZoom, 0.15))
+            (taken.collides(rect) || camera.zoom < finite(adapt.minZoom, 0.15))
           )
             continue;
-          index.insert(rect);
+          taken.insert(rect);
         }
       }
       if (item.label) {
@@ -681,46 +638,97 @@ export class Atlas {
       }
       selected.push(item);
     }
-    // Repack once on eviction so that previously offscreen labels cannot monopolize a full atlas.
-    let remaining = 0,
-      shown = 0;
-    for (let attempt = 0; attempt < 2; attempt++) {
-      if (attempt) {
-        this.pages = [];
-        this.tiles.clear();
+    const tiles = this.place(selected, scale);
+    const { origin } = scene;
+    const rows = new Map(pool.pages.map((page) => [page, { icons: [] as number[], labels: [] as number[] }]));
+    for (const item of selected) {
+      const tile = tiles.get(item.key);
+      if (!tile) {
+        this.dropped++;
+        if (item.label) this.labels--;
+        continue;
       }
-      for (const page of this.pages) page.rows = [];
-      const oldCount = this.tiles.size;
-      remaining = 0;
-      shown = 0;
-      for (const item of selected) {
-        const tile = this.tile(item);
-        if (!tile) {
-          remaining++;
-          continue;
-        }
-        if (item.label) shown++;
-        tile.page.rows.push(
+      const fixed = item.slot < 0;
+      rows
+        .get(tile.page)!
+        [item.label ? 'labels' : 'icons'].push(
           item.slot,
-          item.slot < 0 ? item.dx - scene.origin[0] : item.dx,
-          item.slot < 0 ? item.dy - scene.origin[1] : item.dy,
+          fixed ? item.dx - origin[0] : item.dx,
+          fixed ? item.dy - origin[1] : item.dy,
           item.rotation,
           item.width,
           item.height,
           item.opacity,
           0,
-          ...tile.uv,
+          tile.uv[0],
+          tile.uv[1],
+          tile.uv[2],
+          tile.uv[3],
         );
+    }
+    for (const [page, data] of rows)
+      for (const kind of ['icons', 'labels'] as const) {
+        page[kind].reset(data[kind].length / 12);
+        page[kind].data.set(data[kind]);
       }
-      if (!remaining || !oldCount) break;
+    if (this.dropped && !this.warned) {
+      this.warned = true;
+      console.warn(
+        '[GL6] The sprite atlas is full: ' +
+          this.dropped +
+          ' icons or labels are not drawn. Raise maxAtlasPages or atlasSize, or lower labelBudget. ' +
+          'See droppedSprites in getStats().',
+      );
     }
-    this.labels = shown;
-    this.dropped = remaining;
-    for (const page of this.pages) {
-      page.sprites.reset(page.rows.length / 12);
-      page.sprites.data.set(page.rows);
+    return pool.pages;
+  }
+  /** Texels that the sprites need without any waste between them. */
+  private area(selected: Sprite[], scale: number) {
+    const seen = new Set<string>();
+    let sum = 0;
+    for (const { key, width, height } of selected) {
+      if (seen.has(key)) continue;
+      seen.add(key);
+      sum += this.pool.cost(Math.ceil(width * scale), Math.ceil(height * scale));
     }
-    return this.pages;
+    return sum;
+  }
+  /** Give every selected sprite a tile, most important first, and return the tiles by key. */
+  private place(selected: Sprite[], scale: number) {
+    const { pool } = this;
+    for (let attempt = 0; ; attempt++) {
+      const index = pool.at(scale);
+      const missing: number[] = [];
+      pool.begin();
+      // Mark what is already cached first. Only the rest may be evicted.
+      for (let i = 0; i < selected.length; i++) {
+        const tile = index.get(selected[i].key);
+        if (!tile) missing.push(i);
+        else if (tile.used !== pool.frame) {
+          tile.used = pool.frame;
+          tile.first = i;
+        }
+      }
+      let last = selected.length - 1,
+        full = false;
+      for (const i of missing) {
+        const item = selected[i];
+        if (index.has(item.key)) continue;
+        let tile = this.tile(item, index, scale);
+        // Everything left is visible. Take the place of the least important sprites.
+        while (!tile && last > i) {
+          const victim = index.get(selected[last].key);
+          if (victim && victim.first === last) {
+            pool.release(victim);
+            tile = this.tile(item, index, scale);
+          }
+          last--;
+        }
+        if (tile) tile.first = i;
+        else full = true;
+      }
+      if (!full || attempt || !pool.repack(this.area(selected, scale))) return index;
+    }
   }
   overall(scene: Scene, options: GraphOptions) {
     // Text and parts follow slots on the GPU. Compute their world-space bounds only for fit/export.

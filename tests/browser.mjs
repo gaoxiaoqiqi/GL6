@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
+import { PNG } from 'pngjs';
 import { launch, gpuInfo } from '../scripts/browser.mjs';
 import { serve } from '../scripts/serve.mjs';
 const directory = '.temp/tests-' + (process.env.BROWSER || 'chrome');
@@ -16,6 +17,12 @@ async function graph(page, options) {
     await g.render();
     await g.whenReady();
   }, options);
+}
+/** Number of clearly different color channels in two screenshots. */
+function differs(a, b) {
+  const [x, y] = [a, b].map((file) => PNG.sync.read(file).data);
+  assert.equal(x.length, y.length);
+  return x.reduce((sum, v, i) => sum + (Math.abs(v - y[i]) > 24), 0);
 }
 const click = (page, x, y) => page.mouse.click(40 + x, 30 + y);
 async function drag(page, x, y, a, b) {
@@ -1240,6 +1247,58 @@ test('equal icons share one atlas tile whatever their labels, positions and colo
   });
   assert.equal(result.dropped, 0);
   assert.deepEqual(result.wrong, []);
+});
+test('a full atlas replaces labels that left the view and uploads only what is new', async (page) => {
+  const result = await page.evaluate(async () => {
+    window.options = () => ({
+      container: 'graph',
+      width: 800,
+      height: 600,
+      animation: false,
+      background: '#ffffff',
+      atlasSize: 1024,
+      maxAtlasPages: 1,
+      labelBudget: 100,
+      data: {
+        nodes: Array.from({ length: 600 }, (_, i) => ({
+          id: 'n' + i,
+          style: {
+            x: 50 + Math.floor(i / 6) * 100,
+            y: 50 + (i % 6) * 90,
+            size: 20,
+            labelText: 'node ' + i,
+            labelFontSize: 10 + (i % 4) * 2,
+          },
+        })),
+      },
+    });
+    window.g = new GL6.Graph(options());
+    await g.render();
+    let dropped = 0,
+      partial = 0,
+      labels = Infinity;
+    for (let i = 0; i < 180; i++) {
+      await g.translateBy([-50, 0]);
+      const s = g.getStats();
+      dropped = Math.max(dropped, s.droppedSprites);
+      labels = Math.min(labels, s.labels);
+      if (s.uploadedBytes < (1024 * 1024 * 4) / 2) partial++;
+    }
+    return { dropped, partial, labels };
+  });
+  const seen = await page.locator('#graph').screenshot();
+  await page.evaluate(async () => {
+    const position = g.getPosition();
+    g.destroy();
+    window.g = new GL6.Graph({ ...options(), atlasSize: 2048 });
+    await g.render();
+    await g.translateTo(position);
+  });
+  const fresh = await page.locator('#graph').screenshot();
+  assert.equal(result.dropped, 0);
+  assert.ok(result.labels >= 40, 'every label in view is drawn');
+  assert.ok(result.partial >= 170, 'only new tiles are uploaded, partial frames: ' + result.partial);
+  assert.ok(differs(seen, fresh) < 20, 'an atlas with reused slots renders like a new one');
 });
 test('force drag pins during the gesture, restarts on release, and pausing preserves new positions', async (page) => {
   await graph(page, { data, behaviors: ['drag-element-force'] });

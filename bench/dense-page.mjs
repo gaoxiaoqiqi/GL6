@@ -100,7 +100,10 @@ export function install() {
         const s = g.getStats();
         // Call this only while the whole graph is in view: icons outside it are culled, not lost.
         // Sprites on the pages are icons plus labels, in every build measured so far.
-        const drawn = g.scene.pages.reduce((sum, p) => sum + p.sprites.count, 0);
+        const drawn = g.scene.pages.reduce(
+          (sum, p) => sum + (p.sprites?.count ?? p.icons.count + p.labels.count),
+          0,
+        );
         const icons = Math.max(0, n - (drawn - s.labels));
         const now = {
           droppedIcons: icons,

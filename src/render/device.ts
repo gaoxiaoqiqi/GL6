@@ -71,8 +71,13 @@ export class EdgeStream extends Stream {
 }
 export interface Page {
   canvas: HTMLCanvasElement;
+  /** The whole canvas has to be uploaded. */
   changed: boolean;
-  sprites: Stream;
+  /** Otherwise only these areas, as x, y, width and height. */
+  dirty: [number, number, number, number][];
+  /** Labels of all pages are drawn after the icons of all pages. */
+  icons: Stream;
+  labels: Stream;
 }
 export interface RenderList {
   origin: Point;
@@ -255,6 +260,37 @@ export class Device {
     }
     stream.clean();
   }
+  private uploadPage(page: Page, size: number) {
+    const { gl } = this,
+      { dirty, canvas } = page;
+    if (!page.changed && !dirty.length) return;
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    // Neighbors in a row are usually written together. Merge them to save calls.
+    const areas: Page['dirty'] = [];
+    let bytes = 0;
+    if (!page.changed)
+      for (const [x, y, w, h] of dirty) {
+        const last = areas.at(-1);
+        if (last && last[1] === y && last[3] === h && last[0] + last[2] === x) last[2] += w;
+        else areas.push([x, y, w, h]);
+        bytes += w * h * 4;
+      }
+    if (page.changed || bytes > size / 2 || areas.length > 128) {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
+      bytes = size;
+    } else {
+      for (const [x, y, w, h] of areas) {
+        gl.pixelStorei(gl.UNPACK_SKIP_PIXELS, x);
+        gl.pixelStorei(gl.UNPACK_SKIP_ROWS, y);
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, x, y, w, h, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
+      }
+      gl.pixelStorei(gl.UNPACK_SKIP_PIXELS, 0);
+      gl.pixelStorei(gl.UNPACK_SKIP_ROWS, 0);
+    }
+    page.changed = false;
+    dirty.length = 0;
+    this.uploadedBytes += bytes;
+  }
   private drawBatch(stream: Stream, program: Program, camera: Camera, dpr: number) {
     if (!stream.count) {
       this.buffers.get(stream)?.destroy();
@@ -297,8 +333,10 @@ export class Device {
     for (const [page, texture] of this.textures) {
       if (!list.pages.includes(page)) {
         gl.deleteTexture(texture);
-        this.buffers.get(page.sprites)?.destroy();
-        this.buffers.delete(page.sprites);
+        for (const stream of [page.icons, page.labels]) {
+          this.buffers.get(stream)?.destroy();
+          this.buffers.delete(stream);
+        }
         this.textures.delete(page);
       }
     }
@@ -313,13 +351,12 @@ export class Device {
       gl.bindTexture(gl.TEXTURE_2D, texture);
       const bytes = page.canvas.width * page.canvas.height * 4;
       textureBytes += bytes;
-      if (page.changed) {
-        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, page.canvas);
-        page.changed = false;
-        this.uploadedBytes += bytes;
-      }
-      this.drawBatch(page.sprites, this.sprite, camera, dpr);
+      this.uploadPage(page, bytes);
+      this.drawBatch(page.icons, this.sprite, camera, dpr);
+    }
+    for (const page of list.pages) {
+      if (page.labels.count) gl.bindTexture(gl.TEXTURE_2D, this.textures.get(page)!);
+      this.drawBatch(page.labels, this.sprite, camera, dpr);
     }
     gl.bindVertexArray(null);
     let bufferBytes = 0;
