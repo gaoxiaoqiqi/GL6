@@ -169,6 +169,7 @@ export class Surface {
     scene.rebase(camera.world(camera.center()), camera.zoom);
     const synced = performance.now();
     scene.pages = this.atlas.prepare(scene, camera, dpr, this.options, moving);
+    scene.trimSprites();
     const atlasReady = performance.now();
     if (this.underlays.size) {
       if (!this.underlay) {

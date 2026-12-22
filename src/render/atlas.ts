@@ -100,9 +100,19 @@ export class Images {
     this.cache.clear();
   }
 }
+/** A typeset label. Equal labels share it. */
+interface Text {
+  key: string;
+  width: number;
+  height: number;
+  paint: Painter;
+}
 interface Sprite {
   key: string;
-  id: string;
+  /** The node or combo it moves with. Edge labels have a place of their own instead. */
+  vertex?: Vertex;
+  /** Drawing order of the element. */
+  rank: number;
   slot: number;
   dx: number;
   dy: number;
@@ -113,7 +123,17 @@ interface Sprite {
   label: boolean;
   priority: number;
   paint: Painter;
+  removed?: boolean;
 }
+interface Entry {
+  decor?: Sprite;
+  label?: Sprite;
+}
+/** Icons first, then labels by priority. Elements drawn first win ties. */
+const before = (a: Sprite, b: Sprite) =>
+  Number(a.label) - Number(b.label) ||
+  (a.priority === b.priority ? 0 : b.priority - a.priority) ||
+  a.rank - b.rank;
 function round(ctx: Ctx, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, Math.max(0, r));
@@ -396,7 +416,12 @@ function lines(ctx: Ctx, text: string, width: number, wrap: boolean, max: number
 export class Atlas {
   private pool = new TilePool();
   private measure = document.createElement('canvas').getContext('2d')!;
-  private revision = -1;
+  private epoch = -1;
+  private cursor = 0;
+  private entries = new Map<Vertex | Link, Entry>();
+  private texts = new Map<string, Text>();
+  /** One string object per distinct key makes looking up its tile a pointer comparison. */
+  private keys = new Map<string, string>();
   private candidates: Sprite[] = [];
   private lastView = '';
   private warned = false;
@@ -408,7 +433,9 @@ export class Atlas {
   clear() {
     this.pool.clear();
     this.candidates = [];
-    this.revision = -1;
+    this.entries.clear();
+    this.texts.clear();
+    this.epoch = -1;
     this.lastView = '';
   }
   private tile(item: Sprite, index: Map<string, Tile>, scale: number): Tile | undefined {
@@ -431,80 +458,42 @@ export class Atlas {
     ctx.restore();
     return tile;
   }
-  private label(v: Vertex | Link, options: GraphOptions) {
+  private text(v: Vertex | Link): Text {
     const s = v.style,
       text = String(s.labelText);
     const fontSize = s.labelFontSize ?? 12;
     const font = (s.labelFontWeight || 400) + ' ' + fontSize + 'px ' + (s.labelFontFamily || 'sans-serif');
-    this.measure.font = font;
     const lineHeight = finite(s.labelLineHeight, fontSize * 1.25);
     const maxWidth =
       typeof s.labelMaxWidth === 'string'
         ? (parseFloat(s.labelMaxWidth) * (v.type === 'edge' ? 160 : v.w)) / 100
         : (s.labelMaxWidth ?? Infinity);
-    const content = lines(this.measure, text, maxWidth, !!s.labelWordWrap, s.labelMaxLines ?? Infinity);
+    const maxLines = s.labelMaxLines ?? Infinity;
     const [t, r, b, l] = padding(s.labelPadding ?? (s.labelBackground ? [2, 5] : 0));
+    const background = !!s.labelBackground,
+      bg = s.labelBackgroundFill || '#fff',
+      fill = s.labelFill || '#27364c';
+    // Numbers and fixed names come first, so no text can imitate another field.
+    const key =
+      [lineHeight, maxWidth, maxLines, +!!s.labelWordWrap, t, r, b, l, +background].join() +
+      JSON.stringify([font, bg, fill]) +
+      text;
+    const known = this.texts.get(key);
+    if (known) return known;
+    this.measure.font = font;
+    const content = lines(this.measure, text, maxWidth, !!s.labelWordWrap, maxLines);
     const width = Math.ceil(
       Math.max(...content.map((str) => this.measure.measureText(str).width), 1) + l + r + 3,
     );
     const height = Math.ceil(Math.max(1, content.length) * lineHeight + t + b + 2);
-    let dx = s.labelOffsetX ?? 0,
-      dy = s.labelOffsetY ?? 0,
-      rotation = (finite(s.labelRotation) * Math.PI) / 180;
-    if (v.type === 'edge') {
-      const p = pathAt(
-        v.path ?? simplePath(v),
-        s.labelPlacement === 'start' ? 0.1 : s.labelPlacement === 'end' ? 0.9 : finite(s.labelPlacement, 0.5),
-      );
-      dx += p.x;
-      dy += p.y;
-      if (s.labelAutoRotate) rotation += p.angle + (Math.cos(p.angle) < 0 ? Math.PI : 0);
-    } else {
-      const radial = findOption(options.transforms, 'place-radial-labels');
-      if (radial) {
-        const [cx, cy] = radial.center || [0, 0];
-        const angle = Math.atan2(v.y - cy, v.x - cx);
-        dx += (Math.cos(angle) * (v.w + width + 8)) / 2;
-        dy += (Math.sin(angle) * (v.h + width + 8)) / 2;
-        rotation += angle + (Math.cos(angle) < 0 ? Math.PI : 0);
-      } else {
-        const p = s.labelPlacement ?? (s.collapsed ? 'center' : 'bottom');
-        if (typeof p === 'string' && p !== 'start' && p !== 'end') {
-          const [a, b] = anchor(p, v.w + width + 4, v.h + height + 4);
-          dx += a;
-          dy += b;
-        }
-      }
-    }
-    const bg = s.labelBackgroundFill || '#fff',
-      fill = s.labelFill || '#27364c';
-    this.candidates.push({
-      key: JSON.stringify([
-        content,
-        font,
-        width,
-        height,
-        lineHeight,
-        l,
-        r,
-        t,
-        b,
-        s.labelBackground,
-        bg,
-        fill,
-      ]),
-      id: v.id,
-      slot: v.type === 'edge' ? -1 : v.slot,
-      dx,
-      dy,
+    const result: Text = {
+      key: this.intern(
+        JSON.stringify([content, font, width, height, lineHeight, l, r, t, b, background, bg, fill]),
+      ),
       width,
       height,
-      rotation,
-      opacity: finite(s.opacity, 1),
-      label: true,
-      priority: v.selected ? Infinity : finite(s.labelPriority, v.type === 'edge' ? -1 : 0),
       paint: (ctx) => {
-        if (s.labelBackground) {
+        if (background) {
           round(ctx, -width / 2, -height / 2, width, height, 4);
           ctx.fillStyle = bg;
           ctx.fill();
@@ -517,57 +506,148 @@ export class Atlas {
           ctx.fillText(str, (l - r) / 2, (i - (content.length - 1) / 2) * lineHeight + (t - b) / 2),
         );
       },
-    });
-  }
-  private collect(scene: Scene, options: GraphOptions) {
-    this.images.retain(scene, options);
-    this.candidates = [];
-    this.labelCandidates = 0;
-    const labels = (item: Vertex | Link) => {
-      if (item.style.label !== false && item.style.labelText != null && item.style.labelText !== '') {
-        this.label(item, options);
-        this.labelCandidates++;
-      }
     };
-    for (const v of scene.vertices.values()) {
-      const s = v.style;
-      if (
-        !isSimple(v.shape) ||
-        isGradient(s.fill) ||
-        s.src ||
-        s.img ||
-        s.badges?.length ||
-        s.iconText ||
-        s.iconSrc ||
-        s.parts?.length ||
-        s.ports?.length
-      ) {
-        const margin = Math.max(
-          3,
-          finite(s.lineWidth) + outerHalo(v) + 1,
-          s.badges?.length ? 28 : 0,
-          s.ports?.length ? portMargin(v) : 0,
-        );
-        const key = decorKey(v, margin);
-        this.candidates.push({
-          key,
-          id: v.id,
-          slot: v.slot,
-          dx: 0,
-          dy: 0,
-          width: v.w + margin * 2,
-          height: v.h + margin * 2,
-          opacity: finite(s.opacity, 1),
-          rotation: 0,
-          label: false,
-          priority: Infinity,
-          paint: (ctx) => drawDecor(ctx, v, this.images, options),
-        });
+    if (this.texts.size > 2 * this.entries.size + 1000) this.texts.clear();
+    this.texts.set(key, result);
+    return result;
+  }
+  private intern(key: string) {
+    const known = this.keys.get(key);
+    if (known !== undefined) return known;
+    if (this.keys.size > 4 * this.entries.size + 1000) this.keys.clear();
+    this.keys.set(key, key);
+    return key;
+  }
+  private label(v: Vertex | Link, rank: number, radial?: Record<string, any>): Sprite {
+    const s = v.style;
+    const { key, width, height, paint } = this.text(v);
+    let dx = s.labelOffsetX ?? 0,
+      dy = s.labelOffsetY ?? 0,
+      rotation = (finite(s.labelRotation) * Math.PI) / 180;
+    if (v.type === 'edge') {
+      const p = pathAt(
+        v.path ?? simplePath(v),
+        s.labelPlacement === 'start' ? 0.1 : s.labelPlacement === 'end' ? 0.9 : finite(s.labelPlacement, 0.5),
+      );
+      dx += p.x;
+      dy += p.y;
+      if (s.labelAutoRotate) rotation += p.angle + (Math.cos(p.angle) < 0 ? Math.PI : 0);
+    } else if (radial) {
+      const [cx, cy] = radial.center || [0, 0];
+      const angle = Math.atan2(v.y - cy, v.x - cx);
+      dx += (Math.cos(angle) * (v.w + width + 8)) / 2;
+      dy += (Math.sin(angle) * (v.h + width + 8)) / 2;
+      rotation += angle + (Math.cos(angle) < 0 ? Math.PI : 0);
+    } else {
+      const p = s.labelPlacement ?? (s.collapsed ? 'center' : 'bottom');
+      if (typeof p === 'string' && p !== 'start' && p !== 'end') {
+        const [a, b] = anchor(p, v.w + width + 4, v.h + height + 4);
+        dx += a;
+        dy += b;
       }
-      labels(v);
     }
-    for (const link of scene.links.values()) labels(link);
-    this.candidates.sort((a, b) => Number(a.label) - Number(b.label) || b.priority - a.priority);
+    return {
+      key,
+      vertex: v.type === 'edge' ? undefined : v,
+      rank,
+      slot: v.type === 'edge' ? -1 : v.slot,
+      dx,
+      dy,
+      width,
+      height,
+      rotation,
+      opacity: finite(s.opacity, 1),
+      label: true,
+      priority: v.selected ? Infinity : finite(s.labelPriority, v.type === 'edge' ? -1 : 0),
+      paint,
+    };
+  }
+  private decor(v: Vertex, options: GraphOptions): Sprite | undefined {
+    const s = v.style;
+    if (
+      isSimple(v.shape) &&
+      !isGradient(s.fill) &&
+      !s.src &&
+      !s.img &&
+      !s.badges?.length &&
+      !s.iconText &&
+      !s.iconSrc &&
+      !s.parts?.length &&
+      !s.ports?.length
+    )
+      return;
+    const margin = Math.max(
+      3,
+      finite(s.lineWidth) + outerHalo(v) + 1,
+      s.badges?.length ? 28 : 0,
+      s.ports?.length ? portMargin(v) : 0,
+    );
+    return {
+      key: this.intern(decorKey(v, margin)),
+      vertex: v,
+      rank: v.slot,
+      slot: v.slot,
+      dx: 0,
+      dy: 0,
+      width: v.w + margin * 2,
+      height: v.h + margin * 2,
+      opacity: finite(s.opacity, 1),
+      rotation: 0,
+      label: false,
+      priority: Infinity,
+      paint: (ctx) => drawDecor(ctx, v, this.images, options),
+    };
+  }
+  /** Follow the scene. Returns whether any icon or label changed. */
+  private collect(scene: Scene, options: GraphOptions) {
+    const { spriteLog: log, spriteBase: base } = scene;
+    const all = this.epoch !== scene.spriteEpoch || this.cursor < base;
+    const end = base + log.length;
+    if (!all && this.cursor === end) return false;
+    const radial = findOption(options.transforms, 'place-radial-labels');
+    const count = scene.vertices.size;
+    const added: Sprite[] = [];
+    let retain = all,
+      removed = false;
+    // Replace a sprite in place unless it has to move within the list.
+    const swap = (old: Sprite | undefined, next: Sprite | undefined) => {
+      if (old && next && old.priority === next.priority) return Object.assign(old, next);
+      if (old) removed = old.removed = true;
+      if (next) added.push(next);
+      return next;
+    };
+    const visit = (item: Vertex | Link) => {
+      let entry = this.entries.get(item);
+      if (!entry) this.entries.set(item, (entry = {}));
+      if (item.type !== 'edge') {
+        const next = this.decor(item, options);
+        if (entry.decor?.key !== next?.key) retain = true;
+        entry.decor = swap(entry.decor, next);
+      }
+      const { label, labelText } = item.style;
+      const next =
+        label !== false && labelText != null && labelText !== ''
+          ? this.label(item, item.type === 'edge' ? count + item.order : item.slot, radial)
+          : undefined;
+      this.labelCandidates += Number(!!next) - Number(!!entry.label);
+      entry.label = swap(entry.label, next);
+    };
+    if (all) {
+      this.candidates = [];
+      this.entries.clear();
+      this.labelCandidates = 0;
+      for (const v of scene.vertices.values()) visit(v);
+      for (const link of scene.links.values()) visit(link);
+    } else for (const item of new Set(log.slice(this.cursor - base))) visit(item);
+    if (removed) this.candidates = this.candidates.filter((item) => !item.removed);
+    if (added.length) {
+      for (const item of added) this.candidates.push(item);
+      this.candidates.sort(before);
+    }
+    if (retain) this.images.retain(scene, options);
+    this.epoch = scene.spriteEpoch;
+    this.cursor = end;
+    return true;
   }
   prepare(scene: Scene, camera: Camera, dpr: number, options: GraphOptions, moving = false) {
     const adapt = findOption(options.behaviors, 'auto-adapt-label');
@@ -581,14 +661,11 @@ export class Atlas {
     if (size !== pool.size || limit < pool.pages.length) this.clear();
     pool.size = size;
     pool.limit = limit;
-    const dirty = this.revision !== scene.spriteRevision;
-    if (dirty) {
-      this.collect(scene, options);
-      this.revision = scene.spriteRevision;
-    }
+    const dirty = this.collect(scene, options);
     const dynamic = adapt || this.labelCandidates > (options.labelBudget ?? 2000) || this.dropped > 0;
     const key = [
       !!optimize,
+      scene.origin,
       dynamic
         ? [
             camera.x,
@@ -610,9 +687,9 @@ export class Atlas {
     const budget = options.labelBudget ?? 2000;
     for (const item of this.candidates) {
       if (optimize && optimize.hideEdges !== false && item.slot < 0) continue;
-      const vertex = scene.vertices.get(item.id);
-      const wx = (item.slot < 0 ? 0 : vertex!.x) + item.dx,
-        wy = (item.slot < 0 ? 0 : vertex!.y) + item.dy;
+      const { vertex } = item;
+      const wx = (vertex?.x ?? 0) + item.dx,
+        wy = (vertex?.y ?? 0) + item.dy;
       const c = Math.abs(Math.cos(item.rotation)),
         s = Math.abs(Math.sin(item.rotation));
       const w = c * item.width + s * item.height,
@@ -732,10 +809,10 @@ export class Atlas {
   }
   overall(scene: Scene, options: GraphOptions) {
     // Text and parts follow slots on the GPU. Compute their world-space bounds only for fit/export.
-    if (this.revision !== scene.spriteRevision) this.collect(scene, options);
+    if (this.collect(scene, options)) this.lastView = '';
     const bounds = { ...scene.bounds() };
     for (const item of this.candidates) {
-      const vertex = scene.vertices.get(item.id);
+      const { vertex } = item;
       const x = (vertex?.x ?? 0) + item.dx,
         y = (vertex?.y ?? 0) + item.dy;
       const c = Math.abs(Math.cos(item.rotation)),

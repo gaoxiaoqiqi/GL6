@@ -1300,6 +1300,111 @@ test('a full atlas replaces labels that left the view and uploads only what is n
   assert.ok(result.partial >= 170, 'only new tiles are uploaded, partial frames: ' + result.partial);
   assert.ok(differs(seen, fresh) < 20, 'an atlas with reused slots renders like a new one');
 });
+test('icons and labels after random edits equal those of a fresh rebuild', async (page) => {
+  const result = await page.evaluate(async () => {
+    let seed = 11;
+    const random = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
+    const pick = (list) => list[Math.floor(random() * list.length)];
+    const icon = (color) =>
+      'data:image/svg+xml,' +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"><rect width="20" height="20" fill="${color}"/></svg>`,
+      );
+    const icons = [undefined, icon('#ff0000'), icon('#0000ff')];
+    const nodeIds = Array.from({ length: 60 }, (_, i) => 'n' + i),
+      edgeIds = Array.from({ length: 80 }, (_, i) => 'e' + i);
+    const place = () => ({ x: 30 + random() * 740, y: 30 + random() * 540 });
+    const problems = [];
+    let partial = 0;
+    for (const extra of [
+      { behaviors: ['auto-adapt-label'] },
+      { labelBudget: 30 },
+      { transforms: [{ type: 'place-radial-labels', center: [400, 300] }] },
+      { transforms: ['process-parallel-edges'] },
+    ]) {
+      const box = document.querySelector('#graph');
+      box.replaceChildren();
+      window.g = new GL6.Graph({
+        container: 'graph',
+        animation: false,
+        node: {
+          style: { labelMaxWidth: '300%', labelWordWrap: true },
+          state: { selected: { lineWidth: 5, labelFill: '#ff0000' }, hot: { size: 44, labelFontSize: 18 } },
+        },
+        edge: { state: { selected: { labelText: 'chosen' } } },
+        data: {
+          nodes: nodeIds.map((id, i) => ({
+            id,
+            type: pick(['circle', 'rect', 'hexagon', 'donut']),
+            style: { ...place(), labelText: i % 3 ? 'node ' + i : undefined, iconSrc: icons[i % 3] },
+          })),
+          edges: edgeIds.map((id, i) => ({
+            id,
+            source: pick(nodeIds),
+            target: pick(nodeIds),
+            type: pick(['line', 'quadratic']),
+            style: { labelText: i % 4 ? 'edge ' + (i % 5) : '', labelAutoRotate: i % 2 > 0 },
+          })),
+        },
+        ...extra,
+      });
+      await g.render();
+      await g.whenReady();
+      const { atlas } = g.view();
+      const state = () => {
+        const list = atlas.candidates.map(({ vertex, paint, removed, ...rest }) => [vertex?.id, rest]);
+        const drawn = g.scene.pages.reduce((sum, page) => sum + page.icons.count + page.labels.count, 0);
+        const { labels, labelCandidates, droppedSprites } = g.getStats();
+        return JSON.stringify({ list, drawn, labels, labelCandidates, droppedSprites });
+      };
+      for (let step = 0; step < 120; step++) {
+        const before = g.getStats().partialUpdates;
+        for (let i = random() < 0.2 ? 40 : 1 + Math.floor(random() * 3); i > 0; i--) {
+          const style = {};
+          if (random() < 0.5) Object.assign(style, place());
+          if (random() < 0.3) style.labelText = pick([undefined, null, '', 'x', 'longer text ' + step, 0]);
+          if (random() < 0.2) style.labelPriority = pick([0, 2, -3, Infinity]);
+          if (random() < 0.2) style.label = random() < 0.5;
+          if (random() < 0.2) style.opacity = random();
+          if (random() < 0.2) style.labelPlacement = pick(['top', 'center', 'bottom']);
+          if (random() < 0.2) style.iconSrc = pick(icons);
+          if (random() < 0.2) style.fill = pick(['#aabbcc', 'linear-gradient(90deg, #f00, #00f)']);
+          if (random() < 0.1) style.badges = pick([undefined, [{ text: '3' }]]);
+          if (random() < 0.2) style.size = pick([20, 32, [40, 24]]);
+          g.updateNodeData([{ id: pick(nodeIds), style }]);
+          if (random() < 0.4)
+            g.updateEdgeData([
+              {
+                id: pick(edgeIds),
+                style: { labelText: pick(['', 'a', 'b' + step]), labelPriority: pick([-1, 4]) },
+              },
+            ]);
+          if (random() < 0.4)
+            await g.setElementState(
+              {
+                [pick(nodeIds)]: pick([[], ['selected'], ['hot']]),
+                [pick(edgeIds)]: pick([[], ['selected']]),
+              },
+              false,
+            );
+        }
+        await g.draw();
+        partial += g.getStats().partialUpdates - before;
+        // Let changes pile up between comparisons.
+        if (step % 4 < 3) continue;
+        const seen = state();
+        g.view().scene.invalidate();
+        atlas.clear();
+        g.view().paint();
+        if (seen !== state()) problems.push([Object.keys(extra)[0], step]);
+      }
+      g.destroy();
+    }
+    return { problems, partial };
+  });
+  assert.ok(result.partial > 200, 'partial updates: ' + result.partial);
+  assert.deepEqual(result.problems, []);
+});
 test('force drag pins during the gesture, restarts on release, and pausing preserves new positions', async (page) => {
   await graph(page, { data, behaviors: ['drag-element-force'] });
   await page.evaluate(() => {

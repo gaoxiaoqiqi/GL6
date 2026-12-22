@@ -110,7 +110,8 @@ export class Scene {
   vertices = new Map<ID, Vertex>();
   domVertices = new Set<Vertex>();
   links = new Map<ID, Link>();
-  private tree = new RBush<Vertex>();
+  private boxes = new RBush<Vertex>();
+  private boxesDirty = false;
   private segments = new RBush<Link>();
   private segmentsDirty = false;
   private avoidanceLinks = new Set<Link>();
@@ -130,7 +131,11 @@ export class Scene {
   fullBuilds = 0;
   partialUpdates = 0;
   revision = 0;
-  spriteRevision = 0;
+  /** Changes whenever icons and labels have to be collected from scratch. */
+  spriteEpoch = 0;
+  /** Elements whose icon or label changed since then. The first entry has the index spriteBase. */
+  spriteLog: (Vertex | Link)[] = [];
+  spriteBase = 0;
   edgesSuspended = false;
   background = '#fff';
   constructor(
@@ -153,7 +158,8 @@ export class Scene {
     this.vertices.clear();
     this.domVertices.clear();
     this.links.clear();
-    this.tree.clear();
+    this.boxes.clear();
+    this.spriteLog = [];
     this.segments.clear();
     this.avoidanceLinks.clear();
     this.pages = [];
@@ -235,14 +241,14 @@ export class Scene {
   }
   private build() {
     this.fullBuilds++;
-    this.spriteRevision++;
+    this.resetSprites();
     this.styles = new Styles(this.graph, this.options);
     this.background = this.styles.background;
     const model = this.transformed();
     this.vertices.clear();
     this.domVertices.clear();
     this.links.clear();
-    this.tree.clear();
+    this.boxes.clear();
     this.segments.clear();
     this.avoidanceLinks.clear();
     this.extent = undefined;
@@ -402,7 +408,7 @@ export class Scene {
         this.writeVertex(v);
       }
     }
-    this.tree.load([...this.vertices.values()]);
+    this.boxesDirty = true;
     const links: Link[] = [];
     const parallel = this.styles.parallel;
     const groups = new Map<string, Link[]>();
@@ -559,7 +565,6 @@ export class Scene {
     this.origin = [Math.round(center[0]), Math.round(center[1])];
     for (const vertex of this.vertices.values()) this.writeVertex(vertex);
     for (const link of this.links.values()) if (link.path) this.writeEdge(link);
-    this.spriteRevision++;
   }
   private trackDOM(v: Vertex) {
     if (v.shape === 'html' || v.style.parts?.some((p) => p.type === 'html' || p.type === 'group'))
@@ -643,6 +648,24 @@ export class Scene {
     }
     t.mark(e.start, e.count);
   }
+  private get tree() {
+    if (this.boxesDirty) {
+      this.boxes.clear().load([...this.vertices.values()]);
+      this.boxesDirty = false;
+    }
+    return this.boxes;
+  }
+  private resetSprites() {
+    this.spriteEpoch++;
+    this.spriteBase = 0;
+    this.spriteLog = [];
+  }
+  /** Drop entries that the atlas on screen has seen. An atlas that has not starts over. */
+  trimSprites() {
+    if (!this.spriteLog.length) return;
+    this.spriteBase += this.spriteLog.length;
+    this.spriteLog = [];
+  }
   private patch() {
     if (
       this.model.combos.size ||
@@ -652,7 +675,9 @@ export class Scene {
       return false;
     const dirty = new Set([...this.model.dirty.keys(), ...this.hoverDirty]);
     const linksToUpdate = new Set<Link>();
-    let updateSprites = false;
+    const sprites = new Set<Vertex | Link>();
+    // Rebuilding the index costs less than moving a large part of its entries one by one.
+    if (dirty.size > 64 && dirty.size * 8 > this.vertices.size) this.boxesDirty = true;
     for (const id of dirty) {
       const d = this.model.index.get(id);
       if (!d) continue;
@@ -663,7 +688,7 @@ export class Scene {
         if (!e) return false;
         const { shape, style } = this.resolve('edge', d, states);
         if (hidden(style) || shape !== e.shape || style.zIndex !== e.style.zIndex) return false;
-        if (decorated(style) || decorated(e.style)) updateSprites = true;
+        if (decorated(style) || decorated(e.style)) sprites.add(e);
         e.style = style;
         e.selected = !!states?.includes('selected');
         linksToUpdate.add(e);
@@ -684,8 +709,8 @@ export class Scene {
         s.radius !== style.radius ||
         s.ports !== style.ports;
       v.selected = !!states?.includes('selected');
-      if (!['circle', 'ellipse', 'rect', 'diamond'].includes(shape)) updateSprites = true;
-      else if (isGradient(s.fill) || isGradient(style.fill)) updateSprites = true;
+      if (!['circle', 'ellipse', 'rect', 'diamond'].includes(shape)) sprites.add(v);
+      else if (isGradient(s.fill) || isGradient(style.fill)) sprites.add(v);
       else if (decorated(s) || decorated(style)) {
         if (
           resize ||
@@ -693,24 +718,24 @@ export class Scene {
           this.model.dirty.get(id)?.states !== d.states ||
           findOption(this.options.transforms, 'place-radial-labels')
         )
-          updateSprites = true;
+          sprites.add(v);
         else {
           // A node label follows its slot. Position and simple fill changes need no atlas work.
           const affects = (key: string) =>
             key !== 'x' && key !== 'y' && key !== 'fill' && s[key] !== style[key];
-          if (Object.keys(s).some(affects) || Object.keys(style).some(affects)) updateSprites = true;
+          if (Object.keys(s).some(affects) || Object.keys(style).some(affects)) sprites.add(v);
         }
       }
       v.style = style;
       this.trackDOM(v);
       if (moved || resize) {
-        this.tree.remove(v);
+        if (!this.boxesDirty) this.boxes.remove(v);
         v.x = x;
         v.y = y;
         v.w = Math.max(0.01, w);
         v.h = Math.max(0.01, h);
         updateBox(v);
-        this.tree.insert(v);
+        if (!this.boxesDirty) this.boxes.insert(v);
         if (v.style.ports?.length) this.padding = Math.max(this.padding, portMargin(v));
         // A non-adjacent vertex can enter or leave an obstacle-avoiding route.
         for (const link of this.avoidanceLinks) linksToUpdate.add(link);
@@ -729,12 +754,13 @@ export class Scene {
     for (const e of linksToUpdate) {
       this.path(e, this.model.edges.get(e.id)!);
       if ((e.path ? e.path.length - 1 : 1) !== e.count) return false;
-      if (e.style.labelText !== undefined) updateSprites = true;
+      if (e.style.labelText !== undefined) sprites.add(e);
       this.writeEdge(e);
       this.segmentsDirty = true;
       this.extent = undefined;
     }
-    if (updateSprites) this.spriteRevision++;
+    for (const item of sprites) this.spriteLog.push(item);
+    if (this.spriteLog.length > 2 * (this.vertices.size + this.links.size)) this.resetSprites();
     return true;
   }
   private hasRoutedEdges = false;
