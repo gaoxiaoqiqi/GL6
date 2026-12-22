@@ -14,7 +14,7 @@
 | `snake` | 蛇形折返网格。单链数据按边的方向排序，其他数据按数据顺序。`cols` 默认 5，`colGap`、`rowGap` 设定间距，未设定时铺满 `width`、`height`；显式 `nodeSpacing` 作为间距。另有 `clockwise`、`padding` |
 | `dagre`、`antv-dagre` | 有向层次图。`rankdir` 取 `LR`、`RL`、`TB` 或 `BT`，另有 `nodesep`、`ranksep`。默认对 polyline 写入布局折点，`controlPoints: false` 可以关闭 |
 | `force`、`d3-force`、`force-atlas2`、`fruchterman` | 力导向布局。`iterations` 控制迭代上限。已有坐标作为起始值，缺失或重合时用种子初始化。引擎参数不同，`linkDistance`、`link`、`prune` 仅用于相应引擎 |
-| `radial` | 根据图距离围绕 `focusNode` 排列。适合局部网络 |
+| `radial` | 根据图距离围绕 `focusNode` 排列。适合局部网络。热点循环使用 WebAssembly，内容安全策略未放行 `wasm-unsafe-eval` 时自动改用 JavaScript，坐标不变但较慢，浏览器可能在控制台记录一条策略提示 |
 | `mds` | 以节点间图距离做二维投影。可传 `linkDistance`，对称结构建议打开 `preventOverlap` |
 | `compact-box`、`dendrogram`、`mindmap`、`indented` | 紧凑树、谱系树、思维导图、缩进树。可传 `direction`、`hGap`、`vGap`、`getWidth`、`getHeight` 等 |
 | `fishbone` | 鱼骨图，移植自 G6 5.1.1，节点坐标和折线控制点与 G6 一致。`RL`（默认）鱼头在右，`LR` 鱼头在左。`hGap`、`vGap` 默认取最大节点宽高，`getRibSep(node)` 控制相邻主骨间距（默认 60），推荐搭配折线边。G6 只排第一棵树，GL6 把其余树依次排在下方 |
@@ -255,7 +255,7 @@ register('plugin', 'selection-log', (graph, options) => {
 graph.setPlugins(current => [...current, { type: 'selection-log', key: 'log' }])
 ```
 
-`register(category, name, factory)` 注册全局实现，`unregister` 取消，`extensions` 可为单个图覆盖。`builtins` 列出内置名称，`hasExtension` 检查内置或注册名称，`getExtension` 和 `getExtensions` 读取工厂表。直接内置在渲染或交互管线里的功能不一定有可调用的注册工厂。
+`register(category, name, factory)` 注册全局实现，`unregister` 取消，`extensions` 可为单个图覆盖。`builtins` 列出内置名称，`hasExtension` 检查内置或注册名称，`getExtension` 和 `getExtensions` 读取工厂表。直接内置在渲染或交互管线里的功能不一定有可调用的注册工厂。只需在图上叠加绘制时不必写插件，见[覆盖层](./api.md#覆盖层)。
 
 | category | 工厂或定义 |
 | --- | --- |

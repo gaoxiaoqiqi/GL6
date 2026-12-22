@@ -141,7 +141,7 @@
   const docGroups = [
     ['groupStart', ['README', 'gallery', 'playground']],
     ['groupGuides', ['api', 'extensions', 'migration']],
-    ['groupDeep', ['architecture', 'performance', 'testing']],
+    ['groupDeep', ['architecture', 'performance', 'performance-dense', 'testing']],
   ];
   const icons = {
     feature: 'M12 2l3.1 6.5 7 1-5.1 5 1.25 7L12 18l-6.25 3.5L7 14.5l-5-5 6.9-1Z',

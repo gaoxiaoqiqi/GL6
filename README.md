@@ -89,7 +89,7 @@ await graph.draw()
 - [布局、编辑、分析和插件](./docs/extensions.md) 包含内置清单、参数、扩展示例和限制。
 - [从 G6 迁移入门](./docs/getting-started-from-g6.md) 按步骤把现有 G6 页面改成 GL6，附检查清单。
 - [G6 5.1.1 迁移](./docs/migration.md) 列出方法覆盖、行为对照、配置诊断和差异。
-- [性能报告](./docs/performance.md) 区分固定画质、可选导航预览和容量探索。
+- [性能报告](./docs/performance.md) 区分固定画质、可选导航预览和容量探索。[标签密集图的性能](./docs/performance-dense.md)是核显机器上 0.3.0 与 0.2.1 的对比。
 - [功能测试与复现](./docs/testing.md) 记录浏览器、测试范围和命令。完整源码包中双击 `reports/verification/index.html` 查看可筛选的功能验收记录，双击 `reports/index.html` 可交互查看基准数据和原图。
 - [内核与性能取舍](./docs/architecture.md) 说明更新成本、适用条件和模块边界。
 - [第三方声明](./THIRD_PARTY.md) 列出打包进运行文件的库。布局适配采用 @antv/layout 和 @antv/hierarchy，图索引与 WebGL2 渲染由 GL6 实现。

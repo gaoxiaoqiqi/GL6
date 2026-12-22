@@ -20,7 +20,7 @@
 | `layout` | 布局对象或顺序执行的对象数组。省略时保留业务坐标 |
 | `plugins`、`behaviors`、`transforms` | 字符串或配置对象的数组，同类型多个实例需指定不同的 `key` |
 | `animation` | 默认关闭。`true` 使用 250 ms，或传 `{ duration, easing }`。相机动画由每次操作的动画参数控制 |
-| `labelBudget`、`atlasSize`、`maxAtlasPages` | 默认最多 2,000 个普通标签，每页 1,024 × 1,024，最多 8 页。实际容纳数还取决于内容尺寸和缩放 |
+| `labelBudget`、`atlasSize`、`maxAtlasPages` | 默认最多 2,000 个普通标签，每页 1,024 × 1,024，最多 8 页。实际容纳数还取决于内容尺寸和缩放。外观相同的图标共用一格。图集满时先淘汰最久没有显示的内容，当前画面仍放不下时舍弃优先级低的标签，并在控制台警告一次 |
 | `maxDOMNodes`、`allowHTML` | 默认最多挂载 200 个可见 DOM 项，字符串默认当纯文本 |
 | `workerURL` | 自行部署时使用的布局 Worker 文件路径。省略时使用内置源码创建 Blob Worker |
 | `strict`、`extensions` | 可选严格配置检查和实例局部扩展 |
@@ -195,7 +195,36 @@ graph.once('afterlayout', e => console.log(e.data.cancelled))
 graph.off('node:click', inspect)
 ```
 
-支持 `on`、`once`、`off`、`emit`。可用 `node:click`、`edge:pointerenter`、`combo:drop`、`canvas:click` 等分类型事件，或监听无前缀的事件。目标包含业务 ID 和类型，`originalEvent` 为原始输入。`GraphEvent` 提供生命周期常量。常用通知包括 `afterdraw`、`afterrender`、`beforelayout`、`afterlayout`、`aftertransform`、`datachange`、`selectionchange`、`contextlost` 与 `contextrestored`。使用 `off(name, callback)` 只移除自己注册的监听器。`off(name)` 和 `off()` 清除相应的公开订阅，内置历史、布局调度和编辑器仍然工作。定制插件如果通过 `on` 注册回调，也属于公开订阅。
+支持 `on`、`once`、`off`、`emit`。可用 `node:click`、`edge:pointerenter`、`combo:drop`、`canvas:click` 等分类型事件，或监听无前缀的事件。目标包含业务 ID 和类型，`originalEvent` 为原始输入。`GraphEvent` 提供生命周期常量。常用通知包括 `afterdraw`、`afterrender`、`beforelayout`、`afterlayout`、`aftertransform`、`viewportchange`、`datachange`、`selectionchange`、`contextlost` 与 `contextrestored`。使用 `off(name, callback)` 只移除自己注册的监听器。`off(name)` 和 `off()` 清除相应的公开订阅，内置历史、布局调度和编辑器仍然工作。定制插件如果通过 `on` 注册回调，也属于公开订阅。
+
+`aftertransform` 在一次相机动画或手势结束时触发一次。需要逐帧跟随画布的外部 HTML 请监听 `viewportchange`：每当画出的一帧用了新的相机就触发，平移、缩放、旋转、动画和改变尺寸都算，`data` 含 `zoom`、`position`、`rotation`、`width`、`height`。只改数据或状态不会触发。
+
+## 覆盖层
+
+`addOverlay` 在图的下方、上方或独立的实时层上用 Canvas 2D 自由绘制，适合时间标记、选区提示、流动高亮这类应用自己的图形。
+
+```ts
+const pulse = graph.addOverlay((ctx, camera) => {
+  const [x, y] = camera.toScreen([120, 80])
+  ctx.strokeStyle = '#f5222d'
+  ctx.lineWidth = 2
+  ctx.beginPath()
+  ctx.arc(x, y, 12 + 6 * Math.sin(performance.now() / 200), 0, Math.PI * 2)
+  ctx.stroke()
+}, { layer: 'live' })
+const timer = setInterval(() => pulse.redraw(), 50)
+// 不再需要时
+clearInterval(timer)
+pulse.remove()
+```
+
+| `layer` | 位置 | `redraw()` 的开销 | 导出 |
+| --- | --- | --- | --- |
+| `under` | 图的下方 | 重绘一帧主图 | 包含 |
+| `over`（默认） | 图的上方 | 重绘一帧主图 | 包含 |
+| `live` | 最上方的独立画布 | 只重绘实时层，主图不重绘 | 不包含 |
+
+绘制函数使用 CSS 像素，每次调用前画布已清空，调用后恢复画布状态。`camera` 是只读快照，提供 `width`、`height`、`zoom`、`rotation`、`toScreen` 和 `toWorld`。图或相机变化时三种层都在同一帧更新，同一帧内多次 `redraw()` 只画一次。覆盖层不参与拾取。`live` 层每次重绘整张画布，绘制内容越多越慢。
 
 ## 动画与导出
 
@@ -210,7 +239,7 @@ const png = await graph.toDataURL({ mode: 'overall', pixelRatio: 2, padding: 24 
 
 命名动画还有 `node-collapse`、`node-expand`、`combo-collapse` 和 `combo-expand`。`setElementState` 支持数值与颜色过渡。`beforeanimate`、`animationframe`、`afteranimate` 报告元素动画。`stopAnimation()` 停止当前动画。新的元素写入会取消旧元素过渡，元素和相机各有一条独立的动画通道。
 
-`toDataURL` 支持默认 `viewport` 和全图 `overall` 或 `full`。全图按未旋转的世界坐标、缩放 1 计算，`pixelRatio` 控制输出分辨率。可指定 `type` 为 `image/png`、`image/jpeg`、`image/webp`，有损格式使用 `quality`，以浏览器编码能力为准。`background` 可覆盖默认背景。网格、水印、标题等绘制层可包含在输出中，菜单、工具栏、缩略图、反馈框等界面不会导出。
+`toDataURL` 支持默认 `viewport` 和全图 `overall` 或 `full`。全图按未旋转的世界坐标、缩放 1 计算，`pixelRatio` 控制输出分辨率。可指定 `type` 为 `image/png`、`image/jpeg`、`image/webp`，也可省略 `image/` 前缀，其他类型会报错。有损格式使用 `quality`。浏览器不能编码 WebP 时返回 PNG，请以返回的 data URL 前缀为准。`background` 可覆盖默认背景。网格、水印、标题等绘制层可包含在输出中，菜单、工具栏、缩略图、反馈框等界面不会导出。
 
 - 浏览器需要能以匿名 CORS 方式访问图片。不可用资源会在导出时报告，移除对应图片后可重试。
 - WebGL 按最长 4,096 像素分块重绘，最终合成为一张 Canvas。默认上限为 32 × 1,024² 像素，单边不超过 32,767 像素，实际限制视设备而定。减小 `pixelRatio`、导出当前视口或限制 `maxPixels` 可控制内存。
@@ -220,4 +249,4 @@ const png = await graph.toDataURL({ mode: 'overall', pixelRatio: 2, padding: 24 
 
 `getStats()` 在绘制后返回最近一帧的副本。`nodes`、`edges`、`combos` 表示逻辑可见数量，`renderedEdges` 和 `renderedSegments` 为已提交边和线段。`labels`、`labelCandidates` 与 `droppedSprites` 区分显示数、候选数、图集无法容纳的项。`domMounted` 和 `domTotal` 报告 DOM 项。
 
-`sceneMs`、`atlasMs`、`submitMs`、`overlayMs` 和 `frameMs` 是 CPU 侧时长。`drawCalls` 统计 WebGL 实例化绘制，`uploadedBytes` 是本帧新传输的数据量。`bufferBytes` 和 `textureBytes` 只覆盖自有 GPU 缓冲和纹理，未统计浏览器帧缓冲、驱动缓存或 JS 堆。`fullBuilds`、`partialUpdates` 和 `renderedFrames` 是累计计数。过滤器、复杂路由、组合、全局样式变换等场景允许整图刷新。
+`sceneMs`、`atlasMs`、`submitMs`、`overlayMs` 和 `frameMs` 是 CPU 侧时长。`drawCalls` 统计 WebGL 实例化绘制，`uploadedBytes` 是本帧新传输的数据量。`bufferBytes` 和 `textureBytes` 只覆盖自有 GPU 缓冲和纹理，未统计浏览器帧缓冲、驱动缓存或 JS 堆。`fullBuilds`、`partialUpdates` 和 `renderedFrames` 是累计计数。过滤器、折叠、聚合样式和全局样式变换等场景允许整图刷新。

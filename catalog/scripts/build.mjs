@@ -80,6 +80,7 @@ const chapters = [
   'gallery',
   'migration',
   'performance',
+  'performance-dense',
   'testing',
 ];
 const docs = {};
