@@ -1929,6 +1929,48 @@ test('overlays paint below, above and live without repainting the graph', async 
   assert.match(out.error, /Unknown overlay layer "top"/);
   assert.equal(out.keys, 'height,rotation,toScreen,toWorld,width,zoom');
 });
+test('viewportchange follows every camera step and stays quiet otherwise', async (page) => {
+  await graph(page, { data, behaviors: ['drag-canvas', 'zoom-canvas'] });
+  await page.evaluate(() => {
+    window.seen = [];
+    window.ended = 0;
+    g.on('viewportchange', (e) => seen.push(e.data));
+    g.on('aftertransform', () => ended++);
+  });
+  const steps = () =>
+    page.evaluate(async () => {
+      await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      const out = { seen, ended, zoom: g.getZoom(), position: g.getPosition() };
+      window.seen = [];
+      window.ended = 0;
+      return out;
+    });
+  await page.evaluate(() => g.zoomTo(1.5, { duration: 250, easing: 'linear' }));
+  let out = await steps();
+  assert.ok(out.seen.length >= 3, 'an animation reports its steps: ' + out.seen.length);
+  assert.equal(out.ended, 1, 'aftertransform still marks the end once');
+  for (let i = 1; i < out.seen.length; i++) assert.ok(out.seen[i].zoom > out.seen[i - 1].zoom);
+  assert.equal(out.seen.at(-1).zoom, 1.5);
+  assert.deepEqual(out.seen.at(-1).position, out.position);
+  await drag(page, 250, 380, 300, 420);
+  out = await steps();
+  assert.ok(out.seen.length >= 1, 'dragging the canvas reports');
+  assert.deepEqual(out.seen.at(-1).position, out.position);
+  await page.mouse.move(300, 300);
+  await page.mouse.wheel(0, -100);
+  await page.waitForFunction(() => seen.length > 0);
+  out = await steps();
+  assert.equal(out.seen.at(-1).zoom, out.zoom);
+  await page.evaluate(async () => {
+    g.updateNodeData([{ id: 'a', style: { x: 130 } }]);
+    await g.draw();
+    await g.setElementState('b', 'selected');
+  });
+  assert.equal((await steps()).seen.length, 0, 'edits without a camera move are silent');
+  await page.evaluate(() => g.resize(640, 400));
+  out = await steps();
+  assert.deepEqual([out.seen.at(-1)?.width, out.seen.at(-1)?.height], [640, 400]);
+});
 // More scenarios are registered here.
 let failed = 0;
 try {
