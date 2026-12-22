@@ -1,6 +1,6 @@
-import type { Bounds, GraphOptions, Part } from '../types.js';
+import type { GraphOptions, Part } from '../types.js';
 import type { Camera } from '../core/camera.js';
-import { box, clamp, fail, findOption, finite, padding } from '../core/util.js';
+import { clamp, fail, findOption, finite, padding } from '../core/util.js';
 import { isGradient } from './color.js';
 import { getExtension } from '../core/registry.js';
 import {
@@ -14,9 +14,9 @@ import {
   type Link,
   type Vertex,
 } from './geometry.js';
-import { TilePool, type Tile } from './tiles.js';
+import { Occupancy } from './occupancy.js';
+import { TilePool, type Tile, type TilePage } from './tiles.js';
 import type { Scene } from './scene.js';
-import RBush from 'rbush';
 
 type Ctx = CanvasRenderingContext2D;
 type Painter = (ctx: Ctx) => void;
@@ -119,6 +119,9 @@ interface Sprite {
   width: number;
   height: number;
   rotation: number;
+  /** Size of the upright box around the rotated sprite. */
+  boxWidth: number;
+  boxHeight: number;
   opacity: number;
   label: boolean;
   priority: number;
@@ -424,6 +427,9 @@ export class Atlas {
   private keys = new Map<string, string>();
   private candidates: Sprite[] = [];
   private lastView = '';
+  private taken = new Occupancy();
+  /** Screen box of each sprite in view, as minX, minY, maxX, maxY. */
+  private boxes = new Float64Array(0);
   private warned = false;
   labels = 0;
   labelCandidates = 0;
@@ -546,6 +552,8 @@ export class Atlas {
         dy += b;
       }
     }
+    const c = Math.abs(Math.cos(rotation)),
+      q = Math.abs(Math.sin(rotation));
     return {
       key,
       vertex: v.type === 'edge' ? undefined : v,
@@ -556,6 +564,8 @@ export class Atlas {
       width,
       height,
       rotation,
+      boxWidth: c * width + q * height,
+      boxHeight: q * width + c * height,
       opacity: finite(s.opacity, 1),
       label: true,
       priority: v.selected ? Infinity : finite(s.labelPriority, v.type === 'edge' ? -1 : 0),
@@ -591,6 +601,8 @@ export class Atlas {
       dy: 0,
       width: v.w + margin * 2,
       height: v.h + margin * 2,
+      boxWidth: v.w + margin * 2,
+      boxHeight: v.h + margin * 2,
       opacity: finite(s.opacity, 1),
       rotation: 0,
       label: false,
@@ -680,74 +692,48 @@ export class Atlas {
     ].join(';');
     if (!dirty && this.lastView === key) return pool.pages;
     this.lastView = key;
-    const selected: Sprite[] = [],
-      taken = new RBush<Bounds>();
     this.labels = 0;
     this.dropped = 0;
-    const budget = options.labelBudget ?? 2000;
-    for (const item of this.candidates) {
-      if (optimize && optimize.hideEdges !== false && item.slot < 0) continue;
-      const { vertex } = item;
-      const wx = (vertex?.x ?? 0) + item.dx,
-        wy = (vertex?.y ?? 0) + item.dy;
-      const c = Math.abs(Math.cos(item.rotation)),
-        s = Math.abs(Math.sin(item.rotation));
-      const w = c * item.width + s * item.height,
-        h = s * item.width + c * item.height;
-
-      if (dynamic) {
-        const [x, y] = camera.screen([wx, wy]);
-        const rect = box(x, y, w * camera.zoom, h * camera.zoom);
-        if (rect.maxX < 0 || rect.maxY < 0 || rect.minX > camera.width || rect.minY > camera.height) continue;
-        if (item.label) {
-          if (
-            item.priority !== Infinity &&
-            adapt &&
-            (taken.collides(rect) || camera.zoom < finite(adapt.minZoom, 0.15))
-          )
-            continue;
-          taken.insert(rect);
-        }
-      }
-      if (item.label) {
-        if (item.priority !== Infinity && (optimize || this.labels >= budget)) continue;
-        this.labels++;
-      }
-      selected.push(item);
-    }
+    const selected = this.select(camera, options, !!dynamic, adapt, optimize);
     const tiles = this.place(selected, scale);
-    const { origin } = scene;
-    const rows = new Map(pool.pages.map((page) => [page, { icons: [] as number[], labels: [] as number[] }]));
-    for (const item of selected) {
-      const tile = tiles.get(item.key);
-      if (!tile) {
+    const [ox, oy] = scene.origin;
+    const found = selected.map((item) => tiles.get(item.key));
+    const counts = new Map<TilePage, [number, number]>(pool.pages.map((page) => [page, [0, 0]]));
+    for (let i = 0; i < selected.length; i++) {
+      const tile = found[i],
+        { label } = selected[i];
+      if (tile) counts.get(tile.page)![+label]++;
+      else {
         this.dropped++;
-        if (item.label) this.labels--;
-        continue;
+        if (label) this.labels--;
       }
-      const fixed = item.slot < 0;
-      rows
-        .get(tile.page)!
-        [item.label ? 'labels' : 'icons'].push(
-          item.slot,
-          fixed ? item.dx - origin[0] : item.dx,
-          fixed ? item.dy - origin[1] : item.dy,
-          item.rotation,
-          item.width,
-          item.height,
-          item.opacity,
-          0,
-          tile.uv[0],
-          tile.uv[1],
-          tile.uv[2],
-          tile.uv[3],
-        );
     }
-    for (const [page, data] of rows)
-      for (const kind of ['icons', 'labels'] as const) {
-        page[kind].reset(data[kind].length / 12);
-        page[kind].data.set(data[kind]);
-      }
+    for (const [page, count] of counts) {
+      page.icons.reset(count[0]);
+      page.labels.reset(count[1]);
+      count[0] = count[1] = 0;
+    }
+    for (let i = 0; i < selected.length; i++) {
+      const tile = found[i],
+        item = selected[i];
+      if (!tile) continue;
+      const count = counts.get(tile.page)!;
+      const { data } = item.label ? tile.page.labels : tile.page.icons;
+      const k = count[+item.label]++ * 12,
+        fixed = item.slot < 0;
+      data[k] = item.slot;
+      data[k + 1] = fixed ? item.dx - ox : item.dx;
+      data[k + 2] = fixed ? item.dy - oy : item.dy;
+      data[k + 3] = item.rotation;
+      data[k + 4] = item.width;
+      data[k + 5] = item.height;
+      data[k + 6] = item.opacity;
+      data[k + 7] = 0;
+      data[k + 8] = tile.uv[0];
+      data[k + 9] = tile.uv[1];
+      data[k + 10] = tile.uv[2];
+      data[k + 11] = tile.uv[3];
+    }
     if (this.dropped && !this.warned) {
       this.warned = true;
       console.warn(
@@ -758,6 +744,71 @@ export class Atlas {
       );
     }
     return pool.pages;
+  }
+  /** Sprites to draw: those in view, without labels that overlap or exceed the budget. */
+  private select(
+    camera: Camera,
+    options: GraphOptions,
+    dynamic: boolean,
+    adapt?: Record<string, any>,
+    optimize?: Record<string, any> | false,
+  ) {
+    const { candidates, taken } = this;
+    const { x: cx, y: cy, zoom, width, height, angle } = camera;
+    const c = Math.cos(angle),
+      s = Math.sin(angle);
+    const budget = options.labelBudget ?? 2000;
+    const skipEdges = !!optimize && optimize.hideEdges !== false;
+    const crowded = !!adapt && zoom < finite(adapt.minZoom, 0.15);
+    if (this.boxes.length < candidates.length * 4) this.boxes = new Float64Array(candidates.length * 5);
+    const { boxes } = this;
+    let visible: Sprite[] = candidates,
+      labelWidth = 0,
+      labelHeight = 0,
+      labels = 0;
+    if (dynamic) {
+      visible = [];
+      for (const item of candidates) {
+        const { vertex } = item;
+        const wx = (vertex ? vertex.x : 0) + item.dx,
+          wy = (vertex ? vertex.y : 0) + item.dy;
+        // The same operations as in Camera.screen and box, without their arrays and objects.
+        const x = cx + (c * wx - s * wy) * zoom,
+          y = cy + (s * wx + c * wy) * zoom;
+        const w = item.boxWidth * zoom,
+          h = item.boxHeight * zoom;
+        if (x + w / 2 < 0 || y + h / 2 < 0 || x - w / 2 > width || y - h / 2 > height) continue;
+        const k = visible.length * 4;
+        boxes[k] = x - w / 2;
+        boxes[k + 1] = y - h / 2;
+        boxes[k + 2] = x + w / 2;
+        boxes[k + 3] = y + h / 2;
+        if (item.label) {
+          labels++;
+          labelWidth += w;
+          labelHeight += h;
+        }
+        visible.push(item);
+      }
+      if (adapt) taken.reset(width, height, labelWidth / labels || 1, labelHeight / labels || 1);
+    }
+    const selected: Sprite[] = [];
+    for (let i = 0; i < visible.length; i++) {
+      const item = visible[i];
+      if (skipEdges && item.slot < 0) continue;
+      if (item.label) {
+        const forced = item.priority === Infinity;
+        // Labels are sorted by priority. None of the remaining ones can be drawn.
+        if (!forced && (optimize || crowded || this.labels >= budget)) break;
+        if (dynamic && adapt) {
+          const k = i * 4;
+          if (!taken.claim(boxes[k], boxes[k + 1], boxes[k + 2], boxes[k + 3], forced)) continue;
+        }
+        this.labels++;
+      }
+      selected.push(item);
+    }
+    return selected;
   }
   /** Texels that the sprites need without any waste between them. */
   private area(selected: Sprite[], scale: number) {
