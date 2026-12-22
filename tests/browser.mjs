@@ -1971,6 +1971,32 @@ test('viewportchange follows every camera step and stays quiet otherwise', async
   out = await steps();
   assert.deepEqual([out.seen.at(-1)?.width, out.seen.at(-1)?.height], [640, 400]);
 });
+test('export rejects types it cannot write instead of returning a PNG', async (page) => {
+  await graph(page, { data });
+  const out = await page.evaluate(async () => {
+    const out = {};
+    for (const type of [
+      undefined,
+      'png',
+      'image/png',
+      'IMAGE/PNG',
+      'jpeg',
+      'image/svg+xml',
+      'svg',
+      'gif',
+      '',
+    ])
+      out[String(type)] = await g.toDataURL({ type }).then(
+        (url) => url.slice(5, url.indexOf(';')),
+        (error) => error.message,
+      );
+    return out;
+  });
+  for (const type of ['undefined', 'png', 'image/png', 'IMAGE/PNG']) assert.equal(out[type], 'image/png');
+  assert.equal(out.jpeg, 'image/jpeg');
+  for (const type of ['image/svg+xml', 'svg', 'gif', ''])
+    assert.match(out[type], /Unsupported export type/, type);
+});
 // More scenarios are registered here.
 let failed = 0;
 try {

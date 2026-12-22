@@ -312,6 +312,12 @@ export class Surface {
     this.paint();
   }
   async export(options: ExportOptions) {
+    // Browsers answer an unknown type with a PNG. Callers would save it under the wrong name.
+    const type = String(options.type ?? 'png')
+      .toLowerCase()
+      .replace(/^image\//, '');
+    if (!['png', 'jpeg', 'webp'].includes(type))
+      fail('Unsupported export type "' + options.type + '". Use image/png, image/jpeg or image/webp');
     await this.ready();
     if (this.disposed || this.lost) fail('Cannot export while the canvas is unavailable');
     if (this.dom.total && options.html !== 'omit')
@@ -396,8 +402,7 @@ export class Surface {
         paint(ctx, camera);
         ctx.restore();
       }
-      const type = options.type ?? 'image/png';
-      const url = output.toDataURL(type.startsWith('image/') ? type : 'image/' + type, options.quality);
+      const url = output.toDataURL('image/' + type, options.quality);
       if (url === 'data:,') fail('Export exceeds the browser canvas limit');
       return url;
     } finally {
